@@ -1,5 +1,16 @@
 # Dead Frequency
 
+## ▶ Jogar / Play — Windows
+
+**[⬇ Baixar o jogo / Download the game (DeadFrequency_demo_windows.zip, 44 MB)](https://github.com/Davijitsu/dead-frequency/raw/main/downloads/DeadFrequency_demo_windows.zip)**
+
+**Não precisa instalar o Godot nem nada.** Extraia o zip e abra `DeadFrequency.exe`.
+Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**.
+
+*No Godot needed: unzip and run `DeadFrequency.exe` (Windows 64-bit).*
+
+---
+
 **Dead Frequency** is a 2D beat 'em up game set in Brazil, currently in development with **Godot 4** (GDScript).
 
 Fighters from different martial arts traditions walk, run, jump, punch and kick their way through Brazilian locations, starting with a martial arts gym.
@@ -26,7 +37,7 @@ Fighters from different martial arts traditions walk, run, jump, punch and kick 
 | Jorge Nascimento | Capoeira |
 | Valentina Costa | MMA / Vale Tudo |
 
-Akemi Sato is the first playable fighter in the current prototype.
+Davi Silva and Akemi Sato are playable in the current demo (Davi alternates jab and cross when punch is pressed repeatedly or held).
 
 ### Current features
 
@@ -54,7 +65,9 @@ Akemi Sato is the first playable fighter in the current prototype.
 | `CHARACTER/` | Character art |
 | `STAGE/` | Stage / background art |
 
-## Running the game
+## Editing the project (developers only)
+
+To just play, use the download link at the top. To open and edit the source:
 
 1. Install [Godot 4.7](https://godotengine.org/).
 2. In Godot, choose **Import** and select `Dead_Frequency _ teste 2/DeadFrequency/project.godot`.
