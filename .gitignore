@@ -1,0 +1,15 @@
+# Godot cache / arquivos gerados
+.godot/
+*.tmp
+*.translation
+export_presets.cfg
+mono_crash.*.json
+
+# Backups manuais e zips (o Git ja guarda o historico)
+**/backups/
+*.zip
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,519 @@
+class_name AkemiSato
+extends CharacterBody2D
+## Akemi Sato — movimento 2.5D, pulo, golpes no chão e no ar.
+##
+## Coordenadas:
+##  - position (do nó)  = ponto da personagem NO PISO. Colisão, Y-sort e perspectiva usam este ponto.
+##  - altura            = altura do pulo acima do piso (px). Só o desenho e as caixas de combate sobem;
+##                        a sombra e a colisão dos pés ficam no chão.
+##
+## Máquina de estados: cada estado tem _entrar_<estado>() (opcional) e _estado_<estado>(delta).
+## Troque de estado sempre por _mudar_estado().
+
+signal estado_mudou(anterior: Estado, novo: Estado)
+signal ataque_iniciado(dados: DadosAtaque)
+signal golpe_acertou(hurtbox: Hurtbox, dados: DadosAtaque)
+signal aterrissou
+
+enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING }
+
+const ANIM_IDLE := &"idle"
+const ANIM_COMBAT_IDLE := &"combat_idle"
+const ANIM_WALK := &"walk"
+const ANIM_RUN := &"run"
+const ANIM_JUMP := &"jump"
+const ANIM_LANDING := &"landing"
+
+const ACAO_PULAR := &"pular"
+const ACAO_SOCO := &"soco"
+const ACAO_CHUTE := &"chute"
+
+@export_group("Movimento")
+## Velocidade de caminhada, em px/s (no tamanho 1.0).
+@export_range(10.0, 600.0, 1.0, "suffix:px/s") var velocidade_movimento: float = 190.0
+## Velocidade da corrida (toque duplo para os lados), em px/s.
+@export_range(10.0, 900.0, 1.0, "suffix:px/s") var velocidade_corrida: float = 340.0
+## Tempo máximo entre os dois toques para começar a correr.
+@export_range(0.1, 0.6, 0.01, "suffix:s") var janela_toque_duplo: float = 0.28
+## Fator da velocidade vertical (profundidade). Beat 'em ups costumam usar menos que 1.
+@export_range(0.1, 1.0, 0.05) var fator_profundidade: float = 0.7
+## Quão rápido ela atinge a velocidade (maior = mais seco).
+@export_range(1.0, 60.0, 0.5) var aceleracao: float = 18.0
+## Quão rápido ela freia ao começar um golpe no chão.
+@export_range(1.0, 80.0, 0.5) var frenagem_golpe: float = 30.0
+
+@export_group("Pulo")
+## Altura máxima do pulo, em px (tamanho 1.0).
+@export_range(20.0, 400.0, 1.0, "suffix:px") var altura_pulo: float = 120.0
+## Tempo total no ar (subida + descida).
+@export_range(0.2, 1.5, 0.01, "suffix:s") var tempo_no_ar: float = 0.62
+## Agachamento antes de sair do chão (antecipação).
+@export_range(0.0, 0.2, 0.005, "suffix:s") var agachamento_pulo: float = 0.05
+## Controle horizontal no ar (0 = trajetória fixa, 1 = igual ao chão).
+@export_range(0.0, 1.0, 0.05) var controle_aereo: float = 0.45
+
+@export_group("Combate")
+@export var ataque_soco: DadosAtaque
+@export var ataque_chute: DadosAtaque
+@export var ataque_soco_voador: DadosAtaque
+@export var ataque_chute_voador: DadosAtaque
+## Comando apertado um pouco antes da hora é guardado por este tempo (input buffer).
+@export_range(0.0, 0.4, 0.01, "suffix:s") var buffer_entrada: float = 0.12
+## Golpe e Espaço "juntos": se o pulo vier até este tempo depois do golpe, vira golpe aéreo.
+@export_range(0.0, 0.15, 0.005, "suffix:s") var janela_simultaneo: float = 0.07
+## Segundos sem atacar (no chão) para sair do modo de combate.
+@export_range(0.5, 30.0, 0.5, "suffix:s") var tempo_sair_combate: float = 5.0
+
+@export_group("Perspectiva")
+@export var usar_perspectiva: bool = true
+## Y dos pés no ponto mais ao fundo do piso.
+@export var y_fundo: float = 318.0
+## Y dos pés no ponto mais à frente do piso.
+@export var y_frente: float = 536.0
+@export_range(0.3, 2.0, 0.01) var escala_fundo: float = 0.78
+@export_range(0.3, 2.0, 0.01) var escala_frente: float = 1.08
+## A velocidade também encolhe no fundo (passos menores de longe).
+@export var velocidade_acompanha_escala: bool = true
+
+@export_group("Animação")
+@export_range(0.1, 4.0, 0.05) var velocidade_anim_idle: float = 1.0
+## Ajuste fino do walk/run (1 = sincronizado com os pés).
+@export_range(0.1, 4.0, 0.05) var velocidade_anim_walk: float = 1.0
+## Multiplicador das animações de golpe e pulo.
+@export_range(0.1, 4.0, 0.05) var velocidade_anim_golpes: float = 1.0
+## Distância de um ciclo do walk (dois passos), no tamanho 1.0.
+@export_range(40.0, 400.0, 1.0, "suffix:px") var passada_ciclo: float = 140.0
+## Distância de um ciclo da corrida, no tamanho 1.0.
+@export_range(40.0, 600.0, 1.0, "suffix:px") var passada_ciclo_corrida: float = 300.0
+## Ligado se o desenho original olha para a direita.
+@export var sprite_olha_para_direita: bool = true
+
+@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var sombra: Node2D = $Sombra
+@onready var hitbox: Hitbox = $Hitbox
+@onready var hurtbox: Hurtbox = $Hurtbox
+
+var estado: Estado = Estado.IDLE
+var altura := 0.0           # acima do piso, em px
+var vel_altura := 0.0       # px/s, positivo = subindo
+var em_combate := false
+var correndo := false
+var olhando_esquerda := false
+
+var _escala_atual := 1.0
+var _tempo_no_estado := 0.0
+var _tempo_sem_atacar := 0.0
+var _anim_terminou := false
+var _ataque_atual: DadosAtaque
+var _ataque_aereo_usado := false
+var _hitstop := 0.0
+var _buffer := {}            # ação -> segundos restantes
+var _tempo_ultimo_golpe_chao := -1.0
+var _ultimo_toque_dir := 0
+var _ultimo_toque_tempo := -10.0
+var _hurtbox_base_y := 0.0
+
+
+func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	sprite.animation_finished.connect(func() -> void: _anim_terminou = true)
+	hitbox.dono = self
+	hurtbox.dono = self
+	hitbox.acertou.connect(_ao_acertar)
+	_hurtbox_base_y = hurtbox.position.y
+	_atualizar_perspectiva()
+	_mudar_estado(Estado.IDLE)
+
+
+func _physics_process(delta: float) -> void:
+	if _hitstop > 0.0:
+		_hitstop -= delta
+		sprite.speed_scale = 0.0
+		if _hitstop <= 0.0:
+			_restaurar_velocidade_anim()
+		return
+
+	_ler_comandos(delta)
+	_tempo_no_estado += delta
+
+	match estado:
+		Estado.IDLE, Estado.WALK, Estado.COMBAT_IDLE:
+			_estado_chao(delta)
+		Estado.PUNCH, Estado.KICK:
+			_estado_golpe_chao(delta)
+		Estado.JUMP:
+			_estado_pulo(delta)
+		Estado.FLYING_PUNCH, Estado.FLYING_KICK:
+			_estado_golpe_aereo(delta)
+		Estado.LANDING:
+			_estado_aterrissagem(delta)
+
+	move_and_slide()
+	_atualizar_modo_combate(delta)
+	_atualizar_perspectiva()
+	_atualizar_caixas_combate()
+
+
+# --------------------------------------------------------------------------- comandos
+
+func _direcao() -> Vector2:
+	return Input.get_vector(&"mover_esquerda", &"mover_direita", &"mover_cima", &"mover_baixo")
+
+
+func _ler_comandos(delta: float) -> void:
+	for acao in _buffer.keys():
+		_buffer[acao] -= delta
+		if _buffer[acao] <= 0.0:
+			_buffer.erase(acao)
+	for acao in [ACAO_PULAR, ACAO_SOCO, ACAO_CHUTE]:
+		if Input.is_action_just_pressed(acao):
+			_buffer[acao] = buffer_entrada
+	_verificar_corrida()
+
+
+func _tem(acao: StringName) -> bool:
+	return _buffer.has(acao)
+
+
+func _consumir(acao: StringName) -> void:
+	_buffer.erase(acao)
+
+
+## Toque duplo para a esquerda/direita liga a corrida enquanto segurar o mesmo lado.
+func _verificar_corrida() -> void:
+	var toque := 0
+	if Input.is_action_just_pressed(&"mover_esquerda"):
+		toque = -1
+	elif Input.is_action_just_pressed(&"mover_direita"):
+		toque = 1
+	if toque != 0:
+		var agora := Time.get_ticks_msec() / 1000.0
+		if toque == _ultimo_toque_dir and agora - _ultimo_toque_tempo <= janela_toque_duplo:
+			correndo = true
+		_ultimo_toque_dir = toque
+		_ultimo_toque_tempo = agora
+	if correndo:
+		var lado := signf(_direcao().x)
+		if lado == 0.0 or int(lado) != _ultimo_toque_dir:
+			correndo = false
+
+
+# --------------------------------------------------------------------------- estados
+
+func _mudar_estado(novo: Estado) -> void:
+	var anterior := estado
+	estado = novo
+	_tempo_no_estado = 0.0
+	hitbox.desligar()
+	match novo:
+		Estado.IDLE:
+			_tocar(ANIM_IDLE)
+		Estado.COMBAT_IDLE:
+			_tocar(ANIM_COMBAT_IDLE)
+		Estado.WALK:
+			_tocar(ANIM_RUN if correndo else ANIM_WALK)
+		Estado.JUMP:
+			_entrar_pulo()
+		Estado.PUNCH:
+			_iniciar_ataque(ataque_soco)
+		Estado.KICK:
+			_iniciar_ataque(ataque_chute)
+		Estado.FLYING_PUNCH:
+			_iniciar_ataque(ataque_soco_voador)
+		Estado.FLYING_KICK:
+			_iniciar_ataque(ataque_chute_voador)
+		Estado.LANDING:
+			_tocar(ANIM_LANDING)
+	if anterior != novo:
+		estado_mudou.emit(anterior, novo)
+
+
+## IDLE / WALK / COMBAT_IDLE: andar, correr, iniciar pulo ou golpe.
+func _estado_chao(delta: float) -> void:
+	if _tentar_acao_no_chao():
+		return
+	var dir := _direcao()
+	_mover_no_chao(dir, delta)
+	_virar_para(dir.x)
+	var andando := dir != Vector2.ZERO and get_real_velocity().length() > 5.0
+	if andando:
+		if estado != Estado.WALK:
+			_mudar_estado(Estado.WALK)
+		_tocar(ANIM_RUN if correndo else ANIM_WALK)
+		_sincronizar_passos()
+	else:
+		var parado := Estado.COMBAT_IDLE if em_combate else Estado.IDLE
+		if estado != parado:
+			_mudar_estado(parado)
+
+
+## Pulo ou golpe a partir do chão. Devolve true se trocou de estado.
+func _tentar_acao_no_chao() -> bool:
+	if _tem(ACAO_PULAR):
+		_consumir(ACAO_PULAR)
+		_mudar_estado(Estado.JUMP)  # soco/chute no buffer viram golpe aéreo
+		return true
+	if _tem(ACAO_SOCO) and ataque_soco:
+		_consumir(ACAO_SOCO)
+		_tempo_ultimo_golpe_chao = 0.0
+		_mudar_estado(Estado.PUNCH)
+		return true
+	if _tem(ACAO_CHUTE) and ataque_chute:
+		_consumir(ACAO_CHUTE)
+		_tempo_ultimo_golpe_chao = 0.0
+		_mudar_estado(Estado.KICK)
+		return true
+	return false
+
+
+## PUNCH / KICK: parada, direção travada, termina na guarda ou caminhando.
+func _estado_golpe_chao(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	_atualizar_hitbox_por_quadro()
+
+	# Golpe + Espaço quase juntos: vira golpe aéreo.
+	if _tem(ACAO_PULAR) and _tempo_no_estado <= janela_simultaneo:
+		_consumir(ACAO_PULAR)
+		_buffer[ACAO_SOCO if estado == Estado.PUNCH else ACAO_CHUTE] = buffer_entrada
+		_mudar_estado(Estado.JUMP)
+		return
+
+	var pode_cancelar := _ataque_atual and _ataque_atual.cancelar_a_partir_do_quadro >= 0 \
+		and sprite.frame >= _ataque_atual.cancelar_a_partir_do_quadro
+	if _anim_terminou or pode_cancelar:
+		if _tentar_acao_no_chao():
+			return
+	if _anim_terminou:
+		_voltar_ao_chao()
+
+
+func _entrar_pulo() -> void:
+	_ataque_aereo_usado = false
+	altura = 0.0
+	vel_altura = 0.0
+	sprite.play(ANIM_JUMP)
+	sprite.pause()
+	sprite.frame = 0
+	_restaurar_velocidade_anim()
+
+
+## JUMP: agachamento curto, depois balística. O quadro do desenho segue a velocidade vertical.
+func _estado_pulo(delta: float) -> void:
+	if _tempo_no_estado < agachamento_pulo and altura <= 0.0:
+		velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta)) if not correndo else velocity
+		return
+	if altura <= 0.0 and vel_altura <= 0.0:
+		vel_altura = _velocidade_decolagem()
+		altura = 0.01
+	_controle_no_ar(delta)
+	if _fisica_vertical(delta):
+		return
+	sprite.frame = _quadro_do_pulo()
+	if not _ataque_aereo_usado:
+		if _tem(ACAO_SOCO) and ataque_soco_voador:
+			_consumir(ACAO_SOCO)
+			_ataque_aereo_usado = true
+			_mudar_estado(Estado.FLYING_PUNCH)
+		elif _tem(ACAO_CHUTE) and ataque_chute_voador:
+			_consumir(ACAO_CHUTE)
+			_ataque_aereo_usado = true
+			_mudar_estado(Estado.FLYING_KICK)
+
+
+## FLYING_PUNCH / FLYING_KICK: a física do pulo continua; ao acabar, segura o último quadro até o chão.
+func _estado_golpe_aereo(delta: float) -> void:
+	_controle_no_ar(delta)
+	_atualizar_hitbox_por_quadro()
+	_fisica_vertical(delta)
+
+
+## LANDING: amortece; pode ser cancelada por um comando depois do primeiro quadro.
+func _estado_aterrissagem(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if sprite.frame >= 1 or _anim_terminou:
+		if _tentar_acao_no_chao():
+			return
+	if _anim_terminou:
+		_voltar_ao_chao()
+
+
+func _voltar_ao_chao() -> void:
+	var dir := _direcao()
+	if dir != Vector2.ZERO:
+		_virar_para(dir.x)
+		_mudar_estado(Estado.WALK)
+	else:
+		_mudar_estado(Estado.COMBAT_IDLE if em_combate else Estado.IDLE)
+
+
+# --------------------------------------------------------------------------- movimento
+
+func _velocidade_base() -> float:
+	var base := velocidade_corrida if correndo else velocidade_movimento
+	return base * (_escala_atual if velocidade_acompanha_escala else 1.0)
+
+
+func _mover_no_chao(dir: Vector2, delta: float) -> void:
+	var alvo := Vector2(dir.x, dir.y * fator_profundidade) * _velocidade_base()
+	velocity = velocity.lerp(alvo, 1.0 - exp(-aceleracao * delta))
+	if dir == Vector2.ZERO and velocity.length() < 2.0:
+		velocity = Vector2.ZERO
+
+
+func _controle_no_ar(delta: float) -> void:
+	var dir := _direcao()
+	var alvo := Vector2(dir.x, dir.y * fator_profundidade) * _velocidade_base()
+	# Sem comando, mantém o embalo; com comando, ajusta aos poucos.
+	if dir != Vector2.ZERO:
+		velocity = velocity.lerp(alvo, 1.0 - exp(-aceleracao * controle_aereo * delta))
+
+
+func _velocidade_decolagem() -> float:
+	return 4.0 * altura_pulo / tempo_no_ar
+
+
+func _gravidade() -> float:
+	return 8.0 * altura_pulo / (tempo_no_ar * tempo_no_ar)
+
+
+## Integra a altura. Devolve true se aterrissou neste quadro (e já trocou para LANDING).
+func _fisica_vertical(delta: float) -> bool:
+	# Integração exata da parábola (a altura máxima bate com altura_pulo em qualquer FPS).
+	var g := _gravidade()
+	altura += (vel_altura - 0.5 * g * delta) * delta
+	vel_altura -= g * delta
+	if altura <= 0.0 and vel_altura < 0.0:
+		altura = 0.0
+		vel_altura = 0.0
+		correndo = false
+		aterrissou.emit()
+		_mudar_estado(Estado.LANDING)
+		return true
+	return false
+
+
+## Quadros 1..5 do sheet de pulo conforme a fase do voo (subida -> topo -> descida).
+func _quadro_do_pulo() -> int:
+	var v0 := _velocidade_decolagem()
+	var t := clampf(vel_altura / v0, -1.0, 1.0)  # 1 = decolando, 0 = topo, -1 = chegando
+	if t > 0.55: return 1
+	if t > 0.15: return 2
+	if t > -0.15: return 3
+	if t > -0.55: return 4
+	return 5
+
+
+func _virar_para(x: float) -> void:
+	if not is_zero_approx(x):
+		olhando_esquerda = x < 0.0
+		sprite.flip_h = olhando_esquerda == sprite_olha_para_direita
+
+
+# --------------------------------------------------------------------------- combate
+
+func _iniciar_ataque(dados: DadosAtaque) -> void:
+	_ataque_atual = dados
+	em_combate = true
+	_tempo_sem_atacar = 0.0
+	hitbox.iniciar_golpe(dados)
+	_tocar(dados.animacao, true)
+	ataque_iniciado.emit(dados)
+
+
+func _atualizar_hitbox_por_quadro() -> void:
+	if _ataque_atual == null:
+		return
+	var ativo := _ataque_atual.quadros_ativos.has(sprite.frame) and not _anim_terminou
+	if ativo and not hitbox.esta_ligada():
+		hitbox.ligar()
+	elif not ativo and hitbox.esta_ligada():
+		hitbox.desligar()
+
+
+func _ao_acertar(alvo: Hurtbox, dados: DadosAtaque) -> void:
+	aplicar_hitstop(dados.hitstop)
+	golpe_acertou.emit(alvo, dados)
+
+
+## Congela a personagem por alguns instantes (impacto). Inimigos chamarão o deles.
+func aplicar_hitstop(segundos: float) -> void:
+	_hitstop = maxf(_hitstop, segundos)
+
+
+func _atualizar_modo_combate(delta: float) -> void:
+	var atacando := estado in [Estado.PUNCH, Estado.KICK, Estado.FLYING_PUNCH, Estado.FLYING_KICK]
+	if not em_combate or atacando or altura > 0.0:
+		_tempo_sem_atacar = 0.0
+		return
+	_tempo_sem_atacar += delta
+	if _tempo_sem_atacar >= tempo_sair_combate:
+		em_combate = false
+		if estado == Estado.COMBAT_IDLE:
+			_mudar_estado(Estado.IDLE)
+
+
+# --------------------------------------------------------------------------- visual
+
+## Desenho, sombra e caixas de combate escalam com a profundidade; o desenho sobe com a altura.
+func _atualizar_perspectiva() -> void:
+	if usar_perspectiva and not is_equal_approx(y_fundo, y_frente):
+		var t := clampf(inverse_lerp(y_fundo, y_frente, global_position.y), 0.0, 1.0)
+		_escala_atual = lerpf(escala_fundo, escala_frente, t)
+	else:
+		_escala_atual = 1.0
+	sprite.scale = Vector2.ONE * _escala_atual
+	sprite.position = Vector2(0.0, -roundf(altura * _escala_atual))
+	# A sombra fica no chão e diminui um pouco quanto mais alto o pulo.
+	var encolhe := lerpf(1.0, 0.65, clampf(altura / maxf(altura_pulo, 1.0), 0.0, 1.0))
+	sombra.scale = Vector2.ONE * _escala_atual * encolhe
+
+
+func _atualizar_caixas_combate() -> void:
+	var lado := -1.0 if olhando_esquerda else 1.0
+	var elevar := Vector2(0.0, -altura * _escala_atual)
+	hitbox.position = elevar
+	hitbox.scale = Vector2(lado * _escala_atual, _escala_atual)
+	hurtbox.position = elevar + Vector2(0.0, _hurtbox_base_y * _escala_atual)
+	hurtbox.scale = Vector2.ONE * _escala_atual
+
+
+func _sincronizar_passos() -> void:
+	var anim := sprite.animation
+	var frames := sprite.sprite_frames
+	var quadros := frames.get_frame_count(anim)
+	var fps_base := frames.get_animation_speed(anim)
+	if quadros == 0 or fps_base <= 0.0:
+		return
+	var passada := passada_ciclo_corrida if anim == ANIM_RUN else passada_ciclo
+	var v := get_real_velocity()
+	var dist := Vector2(v.x, v.y * 1.5).length()
+	var ciclos_por_seg := dist / (passada * _escala_atual)
+	sprite.speed_scale = maxf(0.5, ciclos_por_seg * quadros / fps_base) * velocidade_anim_walk
+
+
+## Toca uma animação. reiniciar=true força começar do quadro 0 (golpes).
+func _tocar(anim: StringName, reiniciar: bool = false) -> void:
+	if not sprite.sprite_frames.has_animation(anim):
+		push_warning("Animação inexistente: %s" % anim)
+		return
+	if reiniciar or sprite.animation != anim or not sprite.is_playing():
+		_anim_terminou = false
+		sprite.play(anim)
+		if reiniciar:
+			sprite.frame = 0
+	_restaurar_velocidade_anim()
+
+
+func _restaurar_velocidade_anim() -> void:
+	match sprite.animation:
+		ANIM_IDLE, ANIM_COMBAT_IDLE:
+			sprite.speed_scale = velocidade_anim_idle
+		ANIM_WALK, ANIM_RUN:
+			sprite.speed_scale = velocidade_anim_walk
+		_:
+			sprite.speed_scale = velocidade_anim_golpes
+
+
+## Nome do estado atual (debug).
+func nome_estado() -> String:
+	return Estado.keys()[estado]

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Soco de karatê"
+animacao = &"karate_punch"
+quadros_ativos = PackedInt32Array(3, 4)
+area = Rect2(30, -162, 78, 40)
+dano = 8
+knockback = Vector2(50, 0)
+hitstop = 0.05
+aereo = false

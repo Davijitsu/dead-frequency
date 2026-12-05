@@ -1,0 +1,68 @@
+{
+  "stat_order": [
+    "POWER",
+    "SPEED",
+    "DEFENSE",
+    "GRAPPLING",
+    "TECHNIQUE"
+  ],
+  "fighters": [
+    {
+      "name": "DAVI SILVA",
+      "style": "MUAY THAI",
+      "age": 40,
+      "height_m": 1.8,
+      "portrait": "portrait_davi.png",
+      "stats": [
+        9,
+        6,
+        8,
+        6,
+        7
+      ],
+      "demo": true
+    },
+    {
+      "name": "AKEMI SATO",
+      "style": "KYOKUSHIN KARATE",
+      "age": 27,
+      "portrait": "portrait_akemi.png",
+      "stats": [
+        7,
+        8,
+        9,
+        5,
+        10
+      ],
+      "demo": true
+    },
+    {
+      "name": "JORGE NASCIMENTO",
+      "style": "CAPOEIRA",
+      "age": 25,
+      "portrait": "portrait_jorge.png",
+      "stats": [
+        6,
+        10,
+        6,
+        7,
+        8
+      ],
+      "demo": false
+    },
+    {
+      "name": "VALENTINA COSTA",
+      "style": "MMA / VALE TUDO",
+      "age": 29,
+      "portrait": "portrait_viper.png",
+      "stats": [
+        8,
+        7,
+        8,
+        10,
+        7
+      ],
+      "demo": false
+    }
+  ]
+}

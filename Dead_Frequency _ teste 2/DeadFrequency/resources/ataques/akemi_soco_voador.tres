@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Soco voador"
+animacao = &"flying_punch"
+quadros_ativos = PackedInt32Array(1, 2)
+area = Rect2(30, -128, 82, 46)
+dano = 10
+knockback = Vector2(80, -40)
+hitstop = 0.06
+aereo = true

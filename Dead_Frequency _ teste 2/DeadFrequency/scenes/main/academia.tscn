@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://2hei6s7fyph3" path="res://assets/backgrounds/academia.png" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/personagens/akemi_sato.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/academia_bancos.png" id="3"]
+
+[node name="Academia" type="Node2D"]
+texture_filter = 1
+
+[node name="Cenario" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+centered = false
+
+[node name="Piso" type="StaticBody2D" parent="."]
+
+[node name="LimitesPiso" type="CollisionPolygon2D" parent="Piso"]
+build_mode = 1
+polygon = PackedVector2Array(352, 318, 866, 318, 874, 338, 956, 338, 956, 536, 4, 536, 4, 354, 346, 354)
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="BancoEsquerdo" type="StaticBody2D" parent="Mundo"]
+position = Vector2(0, 490)
+
+[node name="Sprite" type="Sprite2D" parent="Mundo/BancoEsquerdo"]
+texture = ExtResource("3")
+centered = false
+offset = Vector2(0, -120)
+region_enabled = true
+region_rect = Rect2(0, 370, 168, 170)
+
+[node name="Colisao" type="CollisionPolygon2D" parent="Mundo/BancoEsquerdo"]
+polygon = PackedVector2Array(0, 5, 165, -8, 165, 26, 0, 55)
+
+[node name="BancoDireito" type="StaticBody2D" parent="Mundo"]
+position = Vector2(0, 472)
+
+[node name="Sprite" type="Sprite2D" parent="Mundo/BancoDireito"]
+position = Vector2(880, 0)
+texture = ExtResource("3")
+centered = false
+offset = Vector2(0, -71)
+region_enabled = true
+region_rect = Rect2(880, 401, 80, 92)
+
+[node name="Colisao" type="CollisionPolygon2D" parent="Mundo/BancoDireito"]
+polygon = PackedVector2Array(884, -10, 960, -10, 960, 14, 884, 22)
+
+[node name="AkemiSato" parent="Mundo" instance=ExtResource("2")]
+position = Vector2(560, 440)

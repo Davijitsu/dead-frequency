@@ -1,0 +1,146 @@
+# Dead Frequency — Protótipo 03: combate e pulo
+
+Akemi Sato anda, corre, pula, soca, chuta e ataca no ar dentro da academia. Ainda sem inimigos, vida ou menus.
+
+Feito para **Godot 4.7** (GDScript, renderer Compatibility).
+
+## Abertura (menu → seleção → história → capítulo → academia)
+
+O jogo começa em `scenes/ui/menu_principal.tscn`. Recursos em `assets/ui/` (do `dead_frequency_ui.zip`; as imagens de referência ficaram em `ferramentas/originais/ui_referencias/`).
+
+- **Menu:** ↑/↓ navegam, **Enter** só ativa START GAME (as outras opções mostram "NOT AVAILABLE IN DEMO").
+- **Seleção:** ←/→ navegam, **Enter** confirma, **Esc** volta. Dados em `assets/ui/fighters.json`.
+  Só quem está em `JOGAVEIS` (em `scripts/ui/selecao_personagem.gd`) confirma; `"demo": true` sem gameplay aparece como TEMPORARILY UNAVAILABLE.
+- **História:** linhas surgem com fade; Enter completa o texto, Enter de novo vai ao capítulo, e depois à academia. Esc volta à seleção.
+- Autoload **`Jogo`** (`scripts/jogo.gd`): troca de cena com fade (`Jogo.trocar_cena`) e guarda `lutador_escolhido`.
+- Fontes: do Windows por enquanto (Impact, Consolas, Bahnschrift), em `scripts/ui/estilo_ui.gd` — troque ali por .ttf próprios.
+
+## Controles (ações do Input Map)
+
+| Ação | Teclas | Nome da ação |
+|---|---|---|
+| Mover | WASD / setas | `mover_*` |
+| Correr | toque duplo ← ou → e segurar | — |
+| Pular | Espaço | `pular` |
+| Soco | O | `soco` |
+| Chute | P | `chute` |
+
+No ar: **O** = soco voador, **P** = chute voador (um por pulo). Espaço + O/P quase juntos também vira golpe aéreo.
+
+Dica: em **Debug → Visible Collision Shapes** você vê o piso, os pés, a hurtbox (azul) e a hitbox (vermelha, só nos quadros ativos).
+
+## Máquina de estados (`scripts/personagens/akemi_sato.gd`)
+
+`IDLE · WALK · COMBAT_IDLE · JUMP · PUNCH · KICK · FLYING_PUNCH · FLYING_KICK · LANDING`
+
+- Toda troca passa por `_mudar_estado()`; o sinal `estado_mudou` avisa (bom para sons e debug).
+- **Input buffer** (`buffer_entrada`, 0,12 s): golpe/pulo apertado um pouco antes da hora é guardado.
+- Golpe no chão: para, trava a direção; ao terminar volta para `COMBAT_IDLE` ou `WALK`. Martelar o botão não reinicia o golpe.
+- **Pulo**: `position` é o ponto no piso (colisão, Y-sort, perspectiva); `altura` é só visual. A sombra fica no chão.
+  Ajuste `altura_pulo`, `tempo_no_ar`, `controle_aereo`, `agachamento_pulo`. Sem pulo duplo.
+  Os sheets aéreos já tinham a subida desenhada; o processador ancora esses quadros pelo cinto (quadril), então a altura vem só do código.
+- **Modo de combate**: qualquer golpe liga; parada usa `combat_idle`. Depois de `tempo_sair_combate` (5 s) sem atacar, no chão, volta ao `idle`.
+
+## Estrutura de combate (pronta para inimigos)
+
+- `scripts/combate/dados_ataque.gd` (`DadosAtaque`): um `.tres` por golpe em `resources/ataques/` —
+  animação, quadros ativos, área da hitbox, alcance de profundidade, dano, knockback, hitstop, quadro de cancelamento (combos), sons.
+- `scripts/combate/hitbox.gd` (`Hitbox`): liga só nos quadros ativos, acerta cada alvo uma vez por golpe e ignora quem está em outra faixa de profundidade.
+- `scripts/combate/hurtbox.gd` (`Hurtbox`): emite `golpe_recebido`; o dono decide dano, reação, contra-ataque. `vulneravel = false` = invencível.
+- Camadas de física: 1 mundo · 2 hitbox_jogador · 3 hurtbox_jogador · 4 hitbox_inimigo · 5 hurtbox_inimigo.
+- Hitstop: `aplicar_hitstop()` já é chamado quando a hitbox acerta. Sinais `ataque_iniciado`, `golpe_acertou`, `aterrissou` para sons/efeitos.
+
+## Backup
+
+`backups/2026-12-05_antes_combate/` tem os scripts, cenas, sprites e o `project.godot` de antes desta etapa (o Godot ignora a pasta).
+Os sheets originais ficam em `ferramentas/originais/` com os nomes `akemi_*.png/webp`.
+
+## Estrutura
+
+```
+DeadFrequency/
+├── project.godot
+├── assets/
+│   ├── backgrounds/
+│   │   └── academia.png              ← cenário 960x540
+│   └── characters/akemi/
+│       ├── idle.png                  ← Akemi, 104x220, fundo transparente
+│       └── akemi_frames.tres         ← SpriteFrames (por enquanto só "idle")
+├── scenes/
+│   ├── main/academia.tscn            ← cenário, limites do piso, personagem
+│   └── personagens/akemi_sato.tscn   ← CharacterBody2D + sombra + sprite + colisão dos pés
+├── scripts/
+│   ├── personagens/akemi_sato.gd     ← movimentação, espelhamento, idle/walk
+│   └── efeitos/sombra_oval.gd        ← sombra oval configurável
+└── ferramentas/                      ← ignorada pelo Godot
+    ├── originais/                    ← PNGs originais, sem tratamento
+    └── processar_recursos.py         ← script que gerou os PNGs do jogo
+```
+
+## O que foi feito com os recursos
+
+- **Cenário:** o original tinha 1672x941. Foi reduzido para 960x540, a resolução interna, e preenche a tela inteira.
+- **Akemi:** o PNG original **não tinha transparência real**. O xadrez do fundo estava desenhado na imagem. O script `processar_recursos.py`:
+  - removeu o xadrez, inclusive os buracos no cabelo e entre o braço e o corpo;
+  - limpou a franja clara do contorno;
+  - recortou a personagem;
+  - reduziu para 220 px de altura;
+  - deixou o alfa binário, com bordas duras de pixel art.
+
+## Ajustes no Inspector
+
+Selecione **AkemiSato**:
+
+| Propriedade | O que faz |
+|---|---|
+| Velocidade Movimento | Pixels por segundo (padrão 140) |
+| Fator Profundidade | Velocidade vertical relativa (padrão 0.7, estilo beat 'em up) |
+| Aceleracao | Quão rápido arranca/para (maior = mais seco) |
+| Passos Por Segundo / Altura Passo / Inclinacao Passo | Balanço procedural usado enquanto não existe a animação `walk` |
+| Respiracao | Leve sobe-e-desce parada (0 desliga) |
+| Velocidade Anim Idle / Walk | Multiplicador do FPS das animações |
+| Sprite Olha Para Direita | Ligado, porque a Akemi original olha para a direita |
+
+No nó **Sombra**: `Tamanho` (padrão 104x20), `Cor` e `Pixelado`.
+
+## Limites do piso
+
+O nó `Piso/LimitesPiso` contorna o chão livre:
+- a base da parede do fundo;
+- a frente do ringue;
+- a frente dos armários;
+- os dois bancos da frente.
+
+Para ajustar, abra `academia.tscn`, selecione o nó e arraste os pontos do polígono. A colisão é feita só nos pés (retângulo de 56x10), então o corpo pode passar por cima da parede, como deve ser em perspectiva.
+
+## Bancos em primeiro plano (sobreposição)
+
+- `academia.png` agora é o cenário **sem** os bancos; os bancos ficam em `academia_bancos.png` (transparente).
+- Cada banco é um `StaticBody2D` dentro de `Mundo` (que tem Y-sort). A posição Y do nó é a "linha de profundidade":
+  pés da Akemi acima dela → banco desenhado na frente; abaixo → ela na frente.
+- O `Colisao` de cada banco é a área que ele ocupa no chão, então não dá para atravessar, só passar atrás ou na frente.
+- Para um objeto novo de primeiro plano: copie um banco, troque o `region_rect` do Sprite e ajuste Y do nó + polígono.
+
+## Sprites e perspectiva
+
+- `idle_0..7.png` (7 FPS) e `walk_0..9.png` (10 FPS) vêm de `ferramentas/originais/akemi_*_sheet.webp`,
+  processados por `ferramentas/processar_sprites.gd` (roda no próprio Godot, sem Python):
+  `Godot_console.exe --headless --path . -s "<caminho absoluto>/ferramentas/processar_sprites.gd"`.
+  Todos os quadros de todas as animações ficam numa tela de 240x236 com os pés no pixel (120, 228); offset do Sprite = (0, -110).
+  Escalas: idle/walk ≈0,60 (220 px), corrida 0,672, sheets 192x224 de combate 1,30 (guarda ≈202 px).
+- **Retoques manuais** (ex.: tirar pixel branco): edite o PNG direto em `assets/characters/akemi/`.
+  Ao reprocessar, quadros editados à mão são detectados (registro MD5 em `ferramentas/retoques/_gerados.json`),
+  copiados para `ferramentas/retoques/` e preservados. Arquivo em `retoques/` sempre vence o gerado;
+  apague-o para voltar ao automático. Detalhes em `ferramentas/retoques/COMO_USAR.txt`.
+- **Perspectiva** (grupo no Inspector da AkemiSato): o desenho e a sombra vão de `Escala Fundo` (0.78, em `Y Fundo` 318)
+  até `Escala Frente` (1.08, em `Y Frente` 536). A colisão dos pés não muda.
+
+## Quando a animação de caminhada chegar (histórico)
+
+1. Coloque a tira em `assets/characters/akemi/walk.png`.
+2. Abra `akemi_frames.tres` no painel SpriteFrames e crie uma animação chamada **`walk`**.
+3. Use **Add frames from sprite sheet** nessa animação.
+
+O script troca para `walk` sozinho quando ela existir. Enquanto não existir, a personagem desliza em `idle`.
+
+Os quadros precisam ter a mesma escala da `idle.png` (cerca de 220 px de altura) e os pés na base do quadro. Se o novo PNG vier do mesmo jeito que o anterior, com xadrez falso, o `processar_recursos.py` trata do mesmo jeito.
