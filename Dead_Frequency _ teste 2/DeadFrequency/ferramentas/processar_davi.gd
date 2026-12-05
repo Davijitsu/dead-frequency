@@ -24,14 +24,14 @@ const MARGEM_PES := 8          # px entre os pés e a base da tela
 const LIMIAR_ALFA := 0.5
 
 const SHEETS := [
-	{"nome": "combat_idle", "arquivo": "davi_combat_idle.webp", "n": 8, "escala": 0.484, "ancora": "celula"},
-	{"nome": "walk", "arquivo": "davi_walk.webp", "n": 10, "escala": 0.619, "ancora": "tronco"},
-	{"nome": "run", "arquivo": "davi_run.webp", "n": 8, "escala": 0.572, "ancora": "tronco"},
-	{"nome": "jab", "arquivo": "davi_soco_b.webp", "n": 8, "escala": 0.484, "ancora": "celula"},
-	{"nome": "cross", "arquivo": "davi_soco_a.webp", "n": 8, "escala": 0.484, "ancora": "celula"},
-	{"nome": "power_cross", "arquivo": "davi_soco_c.webp", "n": 8, "escala": 0.58, "ancora": "celula"},
-	{"nome": "kick", "arquivo": "davi_kick.webp", "n": 8, "escala": 0.484, "ancora": "celula"},
-	{"nome": "jump", "arquivo": "davi_jump.webp", "n": 8, "escala": 0.583, "ancora": "pes"},
+	{"nome": "combat_idle", "arquivo": "davi_combat_idle.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
+	{"nome": "walk", "arquivo": "davi_walk.webp", "n": 10, "escala": 0.635, "ancora": "tronco"},
+	{"nome": "run", "arquivo": "davi_run.webp", "n": 8, "escala": 0.618, "ancora": "tronco"},
+	{"nome": "jab", "arquivo": "davi_soco_b.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
+	{"nome": "cross", "arquivo": "davi_soco_a.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
+	{"nome": "power_cross", "arquivo": "davi_soco_c.webp", "n": 8, "escala": 0.551, "ancora": "celula"},
+	{"nome": "kick", "arquivo": "davi_kick.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
+	{"nome": "jump", "arquivo": "davi_jump.webp", "n": 8, "escala": 0.554, "ancora": "pes"},
 ]
 
 ## Animações do SpriteFrames: nome, quadros [sheet, índice], fps, loop.
