@@ -1,6 +1,11 @@
-class_name AkemiSato
+class_name Lutador
 extends CharacterBody2D
-## Akemi Sato — movimento 2.5D, pulo, golpes no chão e no ar.
+## Lutador jogável (Akemi Sato, Davi Silva…) — movimento 2.5D, pulo, golpes no chão e no ar.
+## Cada personagem é uma cena própria (scenes/personagens/) com este script, o seu SpriteFrames
+## e os seus DadosAtaque. Golpe sem DadosAtaque (null) simplesmente não existe para aquele lutador.
+##
+## Soco alternado: se `ataque_soco_2` existir, apertar soco de novo (ou segurar) alterna
+## soco 1 / soco 2 (ex.: jab de esquerda e direto de direita do Davi).
 ##
 ## Coordenadas:
 ##  - position (do nó)  = ponto da personagem NO PISO. Colisão, Y-sort e perspectiva usam este ponto.
@@ -55,6 +60,12 @@ const ACAO_CHUTE := &"chute"
 @export_group("Combate")
 @export var ataque_soco: DadosAtaque
 @export var ataque_chute: DadosAtaque
+## Segundo soco da sequência. Vazio = o soco é sempre o mesmo.
+@export var ataque_soco_2: DadosAtaque
+## Tempo, depois de um soco acabar, em que o próximo ainda alterna (senão recomeça no soco 1).
+@export_range(0.0, 2.0, 0.05, "suffix:s") var janela_alternar_soco: float = 0.45
+## Segurar o botão de soco repete os socos alternados (só quando existe ataque_soco_2).
+@export var segurar_repete_soco: bool = true
 @export var ataque_soco_voador: DadosAtaque
 @export var ataque_chute_voador: DadosAtaque
 ## Comando apertado um pouco antes da hora é guardado por este tempo (input buffer).
@@ -112,6 +123,8 @@ var _tempo_ultimo_golpe_chao := -1.0
 var _ultimo_toque_dir := 0
 var _ultimo_toque_tempo := -10.0
 var _hurtbox_base_y := 0.0
+var _proximo_e_soco_2 := false  # alternância do soco
+var _tempo_pos_soco := 99.0     # segundos desde o fim do último soco
 
 
 func _ready() -> void:
@@ -135,6 +148,7 @@ func _physics_process(delta: float) -> void:
 
 	_ler_comandos(delta)
 	_tempo_no_estado += delta
+	_tempo_pos_soco = 0.0 if estado == Estado.PUNCH else _tempo_pos_soco + delta
 
 	match estado:
 		Estado.IDLE, Estado.WALK, Estado.COMBAT_IDLE:
@@ -168,6 +182,9 @@ func _ler_comandos(delta: float) -> void:
 	for acao in [ACAO_PULAR, ACAO_SOCO, ACAO_CHUTE]:
 		if Input.is_action_just_pressed(acao):
 			_buffer[acao] = buffer_entrada
+	# Durante um soco alternável, o próximo soco fica guardado até o quadro de emenda.
+	if estado == Estado.PUNCH and ataque_soco_2 and Input.is_action_just_pressed(ACAO_SOCO):
+		_buffer[ACAO_SOCO] = maxf(buffer_entrada, 0.35)
 	_verificar_corrida()
 
 
@@ -215,7 +232,7 @@ func _mudar_estado(novo: Estado) -> void:
 		Estado.JUMP:
 			_entrar_pulo()
 		Estado.PUNCH:
-			_iniciar_ataque(ataque_soco)
+			_iniciar_ataque(_escolher_soco())
 		Estado.KICK:
 			_iniciar_ataque(ataque_chute)
 		Estado.FLYING_PUNCH:
@@ -280,6 +297,10 @@ func _estado_golpe_chao(delta: float) -> void:
 
 	var pode_cancelar := _ataque_atual and _ataque_atual.cancelar_a_partir_do_quadro >= 0 \
 		and sprite.frame >= _ataque_atual.cancelar_a_partir_do_quadro
+	# Segurando soco: emenda o próximo soco da alternância.
+	if (_anim_terminou or pode_cancelar) and estado == Estado.PUNCH and ataque_soco_2 \
+			and segurar_repete_soco and Input.is_action_pressed(ACAO_SOCO) and not _tem(ACAO_CHUTE):
+		_buffer[ACAO_SOCO] = buffer_entrada
 	if _anim_terminou or pode_cancelar:
 		if _tentar_acao_no_chao():
 			return
@@ -418,6 +439,15 @@ func _iniciar_ataque(dados: DadosAtaque) -> void:
 	hitbox.iniciar_golpe(dados)
 	_tocar(dados.animacao, true)
 	ataque_iniciado.emit(dados)
+
+
+## Soco 1 ou soco 2: alterna enquanto os socos vierem em sequência.
+func _escolher_soco() -> DadosAtaque:
+	if ataque_soco_2 == null:
+		return ataque_soco
+	var usar_2 := _proximo_e_soco_2 and _tempo_pos_soco <= janela_alternar_soco
+	_proximo_e_soco_2 = not usar_2
+	return ataque_soco_2 if usar_2 else ataque_soco
 
 
 func _atualizar_hitbox_por_quadro() -> void:

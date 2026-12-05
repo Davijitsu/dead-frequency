@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Jab (esquerda)"
+animacao = &"jab"
+quadros_ativos = PackedInt32Array(3, 4)
+area = Rect2(30, -218, 86, 42)
+dano = 7
+knockback = Vector2(35, 0)
+hitstop = 0.04
+cancelar_a_partir_do_quadro = 5
+aereo = false

@@ -3,9 +3,11 @@
 [ext_resource type="Texture2D" uid="uid://2hei6s7fyph3" path="res://assets/backgrounds/academia.png" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/personagens/akemi_sato.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/academia_bancos.png" id="3"]
+[ext_resource type="Script" path="res://scripts/main/academia.gd" id="4"]
 
 [node name="Academia" type="Node2D"]
 texture_filter = 1
+script = ExtResource("4")
 
 [node name="Cenario" type="Sprite2D" parent="."]
 texture = ExtResource("1")

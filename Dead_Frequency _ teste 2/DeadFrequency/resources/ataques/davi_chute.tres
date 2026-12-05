@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Chute de muay thai"
+animacao = &"kick"
+quadros_ativos = PackedInt32Array(4)
+area = Rect2(30, -200, 92, 64)
+dano = 14
+knockback = Vector2(110, 0)
+hitstop = 0.08
+cancelar_a_partir_do_quadro = -1
+aereo = false

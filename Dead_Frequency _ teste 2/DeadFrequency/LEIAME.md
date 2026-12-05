@@ -1,6 +1,6 @@
 # Dead Frequency — Protótipo 03: combate e pulo
 
-Akemi Sato anda, corre, pula, soca, chuta e ataca no ar dentro da academia. Ainda sem inimigos, vida ou menus.
+Akemi Sato e Davi Silva andam, correm, pulam, socam e chutam dentro da academia (a Akemi também ataca no ar). Ainda sem inimigos ou vida.
 
 Feito para **Godot 4.7** (GDScript, renderer Compatibility).
 
@@ -29,7 +29,21 @@ No ar: **O** = soco voador, **P** = chute voador (um por pulo). Espaço + O/P qu
 
 Dica: em **Debug → Visible Collision Shapes** você vê o piso, os pés, a hurtbox (azul) e a hitbox (vermelha, só nos quadros ativos).
 
-## Máquina de estados (`scripts/personagens/akemi_sato.gd`)
+## Lutadores
+
+Os dois usam o mesmo script, `scripts/personagens/lutador.gd` (`class_name Lutador`). Cada um é uma cena:
+`scenes/personagens/akemi_sato.tscn` e `scenes/personagens/davi_silva.tscn`, com o seu SpriteFrames e os seus golpes (`resources/ataques/`).
+Golpe vazio no Inspector = o lutador não tem aquele golpe (o Davi não tem soco/chute voador).
+
+- A academia (`scripts/main/academia.gd`) troca a Akemi da cena pelo lutador escolhido na seleção (`CENAS_LUTADORES`).
+  Rodando a academia direto (F6), aparece a Akemi.
+- **Soco alternado (Davi):** com `Ataque Soco 2` preenchido, apertar **O** de novo — ou segurar **O** — alterna
+  **jab de esquerda** (`davi_jab.tres`) e **direto de direita** (`davi_direto.tres`). Parou por mais de
+  `Janela Alternar Soco` (0,45 s), recomeça no jab. `Segurar Repete Soco` liga/desliga a repetição segurando.
+- Quadros do Davi: `ferramentas/processar_davi.gd` (originais em `ferramentas/originais/davi/`, retoques em `ferramentas/retoques/davi/`).
+  Tela 232x278, pés em (116, 270), offset do Sprite (0, -131). O sheet `davi_soco_c` (direto longo) virou a animação `power_cross`, ainda sem uso.
+
+## Máquina de estados (`scripts/personagens/lutador.gd`)
 
 `IDLE · WALK · COMBAT_IDLE · JUMP · PUNCH · KICK · FLYING_PUNCH · FLYING_KICK · LANDING`
 

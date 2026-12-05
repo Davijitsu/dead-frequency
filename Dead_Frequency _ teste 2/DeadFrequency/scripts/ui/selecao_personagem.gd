@@ -4,7 +4,7 @@ extends Control
 
 const DADOS := "res://assets/ui/fighters.json"
 ## Lutadores com gameplay pronto nesta build. "demo": true no JSON sem estar aqui = TEMPORARILY UNAVAILABLE.
-const JOGAVEIS := ["AKEMI SATO"]
+const JOGAVEIS := ["AKEMI SATO", "DAVI SILVA"]
 
 const CARTA := Vector2(212, 318)
 const CARTA_Y := 80.0
@@ -84,7 +84,11 @@ func _estado_de(l: Dictionary) -> String:
 	return "jogavel" if JOGAVEIS.has(l.name) else "temporario"
 
 
+## Começa no último lutador escolhido; senão, no primeiro jogável.
 func _indice_jogavel() -> int:
+	for i in _lutadores.size():
+		if _lutadores[i].name == Jogo.lutador_escolhido and _estado_de(_lutadores[i]) == "jogavel":
+			return i
 	for i in _lutadores.size():
 		if _estado_de(_lutadores[i]) == "jogavel":
 			return i
