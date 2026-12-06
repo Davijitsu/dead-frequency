@@ -108,6 +108,40 @@
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_6.png" id="t6"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_7.png" id="t7"]
 
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_head_1.png" id="rx_hurt_head_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_head_2.png" id="rx_hurt_head_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_head_3.png" id="rx_hurt_head_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_head_4.png" id="rx_hurt_head_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_head_5.png" id="rx_hurt_head_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_body_1.png" id="rx_hurt_body_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_body_2.png" id="rx_hurt_body_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_body_3.png" id="rx_hurt_body_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_body_4.png" id="rx_hurt_body_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/hurt_body_5.png" id="rx_hurt_body_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/fall_1.png" id="rx_fall_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/fall_2.png" id="rx_fall_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/fall_3.png" id="rx_fall_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/fall_4.png" id="rx_fall_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/fall_5.png" id="rx_fall_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/fall_6.png" id="rx_fall_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/fall_7.png" id="rx_fall_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_0.png" id="rx_get_up_strong_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_1.png" id="rx_get_up_strong_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_2.png" id="rx_get_up_strong_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_3.png" id="rx_get_up_strong_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_4.png" id="rx_get_up_strong_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_5.png" id="rx_get_up_strong_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_6.png" id="rx_get_up_strong_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_7.png" id="rx_get_up_strong_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_strong_8.png" id="rx_get_up_strong_8"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_0.png" id="rx_get_up_tired_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_1.png" id="rx_get_up_tired_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_2.png" id="rx_get_up_tired_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_3.png" id="rx_get_up_tired_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_4.png" id="rx_get_up_tired_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_5.png" id="rx_get_up_tired_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_6.png" id="rx_get_up_tired_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_7.png" id="rx_get_up_tired_7"]
 [resource]
 animations = [{
 "frames": [{
@@ -514,4 +548,131 @@ animations = [{
 "loop": false,
 "name": &"throw",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_head_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_head_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_head_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_head_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_head_5")
+}],
+"loop": false,
+"name": &"hurt_head",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_body_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_body_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_body_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_body_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_hurt_body_5")
+}],
+"loop": false,
+"name": &"hurt_body",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_fall_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_fall_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_fall_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_fall_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_fall_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_fall_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_fall_7")
+}],
+"loop": false,
+"name": &"fall",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_strong_8")
+}],
+"loop": false,
+"name": &"get_up_strong",
+"speed": 13.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_get_up_tired_7")
+}],
+"loop": false,
+"name": &"get_up_tired",
+"speed": 7.0
 }]

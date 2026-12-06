@@ -111,9 +111,16 @@ func _montar_hud() -> void:
 			else:
 				estado.registrar_defesa_comum())
 	# Sem vida: o inimigo para de atacar.
+	# Energia da Akemi (vida) para escolher como ela levanta; sem vida ela cai e o Andread ri.
+	if j:
+		estado.mudou.connect(func() -> void:
+			j.energia = float(estado.hp) / maxf(float(estado.regras.hp_max), 1.0))
 	estado.derrota.connect(func() -> void:
+		if j:
+			j.derrotar()
 		if is_instance_valid(andread):
-			andread.alvo = null)
+			andread.alvo = null
+			andread.rir())
 
 
 ## Atalhos de teste do HUD (só em build de depuração): ainda não há inimigos,

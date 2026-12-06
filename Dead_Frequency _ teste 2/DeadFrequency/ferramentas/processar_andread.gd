@@ -37,6 +37,18 @@ const SHEETS := [
 	{"nome": "jab", "arquivo": "andread_jab.png", "colunas": 6, "linhas": 1, "ancora": "pe_tras", "juntar": 6},
 	# Chute frontal (perna da frente): 4x2; 3..5 perna esticada.
 	{"nome": "front_kick", "arquivo": "andread_chute_frontal.png", "colunas": 4, "linhas": 2, "ancora": "pe_tras", "juntar": 6},
+	# Pulo e golpes no ar: "arco" = x do tronco (alinhado ao quadro 0) e y no chão da fileira,
+	# preservando a altura desenhada do pulo; o avanço para a frente é feito no código.
+	{"nome": "jump", "arquivo": "andread_jump.png", "colunas": 11, "linhas": 1, "quadros": 11, "ancora": "arco", "juntar": 6},
+	{"nome": "air_kick", "arquivo": "andread_air_kick.png", "colunas": 12, "linhas": 1, "quadros": 12, "ancora": "arco", "juntar": 6},
+	# Soco no ar: o quadro 1 do sheet está errado (fica de fora das animações).
+	{"nome": "air_punch", "arquivo": "andread_air_punch.png", "colunas": 9, "linhas": 1, "quadros": 9, "ancora": "arco", "juntar": 6},
+	# Agarrão, derrubar (poeira no fim), rir e levantar.
+	{"nome": "grab", "arquivo": "andread_grab.png", "colunas": 8, "linhas": 1, "quadros": 8, "ancora": "pe_tras", "juntar": 6},
+	{"nome": "takedown", "arquivo": "andread_takedown.png", "colunas": 9, "linhas": 1, "quadros": 9, "ancora": "pe_tras", "juntar": 60},
+	{"nome": "taunt", "arquivo": "andread_taunt.png", "colunas": 9, "linhas": 1, "quadros": 9, "ancora": "pe_tras", "juntar": 6},
+	# Levantar: 6 quadros só na parte esquerda do sheet; escala pelo quadro em pé (5).
+	{"nome": "get_up", "arquivo": "andread_get_up.png", "colunas": 8, "linhas": 1, "quadros": 6, "ref": 5, "ancora": "pe_tras", "juntar": 6},
 ]
 
 ## Animações: nome, sheet, quadros, fps, loop.
@@ -56,6 +68,17 @@ const ANIMACOES := [
 	["kick", "kick", [0, 1, 2, 3, 4, 5, 6, 7], 12.0, false],
 	["jab", "jab", [0, 1, 2, 3, 4, 5], 14.0, false],
 	["front_kick", "front_kick", [0, 1, 2, 3, 4, 5, 6, 7], 13.0, false],
+	# Pulo simples (11 quadros): 0 e 10 são a guarda (ficam de fora); 1-2 agacha, 3-8 no ar, 9 aterrissa.
+	["jump", "jump", [1, 2, 3, 4, 5, 6, 7, 8, 9], 13.0, false],
+	["air_kick", "air_kick", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 13.0, false],
+	# Soco no ar sem o quadro 1 (errado).
+	["air_punch", "air_punch", [0, 2, 3, 4, 5, 6, 7, 8], 12.0, false],
+	# Agarrão: 0-4 avança e pega; 5-7 volta (errou).
+	["grab", "grab", [0, 1, 2, 3, 4], 14.0, false],
+	["grab_end", "grab", [5, 6, 7], 12.0, false],
+	["takedown", "takedown", [0, 1, 2, 3, 4, 5, 6, 7, 8], 12.0, false],
+	["taunt", "taunt", [0, 1, 2, 3, 4, 5, 6, 7, 8], 8.0, false],
+	["get_up", "get_up", [0, 1, 2, 3, 4, 5], 9.0, false],
 ]
 
 
@@ -64,8 +87,9 @@ func _initialize() -> void:
 	var todos := {}
 	for s: Dictionary in SHEETS:
 		var q := _extrair(s)
-		if q.size() != s.colunas * s.linhas:
-			push_error("%s: esperava %d quadros, achei %d" % [s.nome, s.colunas * s.linhas, q.size()])
+		var esperado: int = s.get("quadros", s.colunas * s.linhas)
+		if q.size() != esperado:
+			push_error("%s: esperava %d quadros, achei %d" % [s.nome, esperado, q.size()])
 			quit(1)
 			return
 		todos[s.nome] = q
@@ -79,7 +103,7 @@ func _initialize() -> void:
 	var parado: float = todos.walk[0].img.get_height() * escalas.walk
 	for s: Dictionary in SHEETS:
 		if s.nome != "walk":
-			escalas[s.nome] = parado * FATOR_GUARDA / float(todos[s.nome][0].img.get_height())
+			escalas[s.nome] = parado * FATOR_GUARDA / float(todos[s.nome][s.get("ref", 0)].img.get_height())
 
 	var esq := 0.0
 	var dir := 0.0
@@ -153,12 +177,35 @@ func _extrair(s: Dictionary) -> Array:
 
 	var cel_de := PackedInt32Array()
 	var corpo := {}
-	for id in comps.size():
-		var c: Dictionary = comps[id]
-		var cel := clampi(int(c.sy / c.n / ch), 0, linhas - 1) * colunas + clampi(int(c.sx / c.n / cw), 0, colunas - 1)
-		cel_de.append(cel)
-		if not corpo.has(cel) or comps[corpo[cel]].n < c.n:
-			corpo[cel] = id
+	if s.has("quadros"):
+		# Sheets de uma fileira com espaçamento irregular: os N maiores pedaços são os corpos
+		# (em ordem de x) e cada pedaço menor vai para o corpo mais perto.
+		var ordem: Array = range(comps.size())
+		ordem.sort_custom(func(a: int, b: int) -> bool: return comps[a].n > comps[b].n)
+		var corpos: Array = ordem.slice(0, s.quadros)
+		corpos.sort_custom(func(a: int, b: int) -> bool: return comps[a].sx / comps[a].n < comps[b].sx / comps[b].n)
+		for k in corpos.size():
+			corpo[k] = corpos[k]
+		for id in comps.size():
+			var cx: float = comps[id].sx / comps[id].n
+			var melhor := 0
+			var dist := INF
+			for k in corpos.size():
+				var b: Dictionary = comps[corpos[k]]
+				var d := maxf(0.0, maxf(b.x0 - cx, cx - b.x1))
+				if d < dist:
+					dist = d
+					melhor = k
+			cel_de.append(melhor)
+		colunas = corpos.size()
+		linhas = 1
+	else:
+		for id in comps.size():
+			var c: Dictionary = comps[id]
+			var cel := clampi(int(c.sy / c.n / ch), 0, linhas - 1) * colunas + clampi(int(c.sx / c.n / cw), 0, colunas - 1)
+			cel_de.append(cel)
+			if not corpo.has(cel) or comps[corpo[cel]].n < c.n:
+				corpo[cel] = id
 	var manter := PackedByteArray()
 	manter.resize(comps.size())
 	var caixas := {}
@@ -212,6 +259,9 @@ func _extrair(s: Dictionary) -> Array:
 		var ancora: Vector2
 		if s.ancora == "tronco":
 			ancora = Vector2(tronco_x - caixa.position.x, caixa.size.y)
+		elif s.ancora == "arco":
+			# x do tronco, y no chão da fileira: a altura do pulo desenhada no sheet é preservada.
+			ancora = Vector2(tronco_x - caixa.position.x, chao[cel / colunas] - caixa.position.y)
 		elif s.ancora == "pe_tras":
 			ancora = Vector2(pe_tras - caixa.position.x, caixa.size.y)  # ajustado abaixo
 		else:
@@ -219,8 +269,9 @@ func _extrair(s: Dictionary) -> Array:
 			ancora = Vector2(centro - caixa.position.x, chao[cel / colunas] - caixa.position.y)
 		quadros.append({"img": q, "ancora": ancora, "tronco_rel": tronco_x - pe_tras})
 	# pe_tras: todos os quadros deslocados como o quadro 0, para a guarda ficar alinhada ao idle
+	var ref: int = s.get("ref", 0)
 	if s.ancora == "pe_tras" and not quadros.is_empty():
-		var desloc: float = quadros[0].tronco_rel
+		var desloc: float = quadros[ref].tronco_rel
 		for q: Dictionary in quadros:
 			q.ancora.x += desloc
 	return quadros

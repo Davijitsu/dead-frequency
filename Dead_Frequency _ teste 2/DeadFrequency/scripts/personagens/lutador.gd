@@ -28,7 +28,7 @@ signal golpe_bloqueado(dados: DadosAtaque, tempo_na_guarda: float)
 ## Levou um golpe (sem defender).
 signal atingido(dados: DadosAtaque)
 
-enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT, GRAB, GRAB_HOLD, GRAB_END, THROW }
+enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT, GRAB, GRAB_HOLD, GRAB_END, THROW, AGARRADA, CAIDA, LEVANTANDO }
 
 const ANIM_BLOCK := &"block"          # levanta a guarda e segura no último quadro
 const ANIM_BLOCK_END := &"block_end"  # abaixa a guarda
@@ -37,6 +37,11 @@ const ANIM_GRAB := &"grab"            # estica os braços para agarrar
 const ANIM_GRAB_HOLD := &"grab_hold"  # segurando o oponente
 const ANIM_GRAB_END := &"grab_end"    # errou / soltou: volta à guarda
 const ANIM_THROW := &"throw"          # arremesso (soco enquanto segura)
+const ANIM_HURT_HEAD := &"hurt_head"    # apanhou no rosto (soco)
+const ANIM_HURT_BODY := &"hurt_body"    # apanhou no corpo (chute)
+const ANIM_FALL := &"fall"              # vai ao chão e fica deitada
+const ANIM_GET_UP_STRONG := &"get_up_strong"  # levanta com muita energia (salto)
+const ANIM_GET_UP_TIRED := &"get_up_tired"    # levanta cansada, devagar
 const ACAO_AGARRAR := &"agarrar"
 
 const ANIM_IDLE := &"idle"
@@ -173,6 +178,22 @@ var _atordoado := 0.0           # HURT: segundos até voltar a se mexer
 @export_group("Defesa")
 ## Segundos sem controle depois de levar um golpe.
 @export_range(0.05, 1.0, 0.01, "suffix:s") var tempo_atordoado: float = 0.35
+
+@export_group("Queda")
+## Deitada no chão (s) antes de levantar.
+@export var tempo_deitada: float = 0.6
+## Empurrão para trás ao cair (px/s no tamanho 1.0).
+@export var empurrao_queda: float = 170.0
+## Com mais energia (fração da vida) que isto, levanta com o salto; com menos, levanta cansada.
+@export_range(0.0, 1.0, 0.05) var energia_levantar_forte: float = 0.5
+
+## Fração da vida (0..1) — a fase atualiza a partir do HUD.
+var energia := 1.0
+## Perdeu (vida 0): cai e não levanta mais.
+var derrotada := false
+var _quem_segura: Node2D
+var _anim_dano: StringName = ANIM_HURT_HEAD
+var _tempo_deitada := 0.0
 ## Empurrão ao levar golpe / ao defender (multiplica o knockback do golpe).
 @export var fator_empurrao_recebido: float = 2.0
 @export var fator_empurrao_defesa: float = 0.8
@@ -253,6 +274,12 @@ func _physics_process(delta: float) -> void:
 			_estado_fim_agarrar(delta)
 		Estado.THROW:
 			_estado_arremesso(delta)
+		Estado.AGARRADA:
+			velocity = Vector2.ZERO
+		Estado.CAIDA:
+			_estado_caida(delta)
+		Estado.LEVANTANDO:
+			_estado_levantando(delta)
 
 	var vel_antes := velocity
 	var pos_antes := global_position
@@ -320,6 +347,12 @@ func _mudar_estado(novo: Estado) -> void:
 	# Saiu do agarrão sem arremessar (apanhou, etc.): o oponente fica livre.
 	if _agarrado and novo != Estado.GRAB_HOLD and novo != Estado.THROW:
 		_soltar_agarrado()
+	# Saiu de agarrada / caída / levantando: volta a colidir com quem a derrubou.
+	var no_chao := [Estado.AGARRADA, Estado.CAIDA, Estado.LEVANTANDO]
+	if _quem_segura and not novo in no_chao:
+		_colidir_com(_quem_segura, true)
+		_quem_segura = null
+	hurtbox.vulneravel = not novo in no_chao
 	estado = novo
 	_tempo_no_estado = 0.0
 	hitbox.desligar()
@@ -348,7 +381,25 @@ func _mudar_estado(novo: Estado) -> void:
 			_tocar(ANIM_BLOCK, true)
 		Estado.HURT:
 			em_combate = true
-			_tocar(ANIM_COMBAT_IDLE, true)
+			_tocar(_anim_dano if sprite.sprite_frames.has_animation(_anim_dano) else ANIM_COMBAT_IDLE, true)
+		Estado.AGARRADA:
+			em_combate = true
+			if sprite.sprite_frames.has_animation(ANIM_HURT_BODY):
+				_tocar(ANIM_HURT_BODY, true)
+				sprite.frame = 1
+				sprite.pause()
+		Estado.CAIDA:
+			_tempo_deitada = 0.0
+			if sprite.sprite_frames.has_animation(ANIM_FALL):
+				_tocar(ANIM_FALL, true)
+			else:
+				_anim_terminou = true
+		Estado.LEVANTANDO:
+			var anim := ANIM_GET_UP_STRONG if energia > energia_levantar_forte else ANIM_GET_UP_TIRED
+			if sprite.sprite_frames.has_animation(anim):
+				_tocar(anim, true)
+			else:
+				_anim_terminou = true
 		Estado.GRAB:
 			em_combate = true
 			_tocar(ANIM_GRAB, true)
@@ -705,6 +756,8 @@ func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
 
 ## Levou o golpe: interrompe o que fazia, pisca vermelho, é empurrado e fica atordoado.
 func _ao_ser_atingido(dados: DadosAtaque, hb: Hitbox) -> void:
+	if estado in [Estado.AGARRADA, Estado.CAIDA, Estado.LEVANTANDO]:
+		return  # dano da derrubada: o estado já foi tratado em ser_derrubada()
 	aplicar_hitstop(dados.hitstop)
 	sprite.modulate = Color(1.8, 0.55, 0.55)
 	var t := create_tween()
@@ -718,6 +771,12 @@ func _ao_ser_atingido(dados: DadosAtaque, hb: Hitbox) -> void:
 		lado = signf(global_position.x - hb.dono.global_position.x)
 		_virar_para(-lado)
 	velocity = Vector2(lado * dados.knockback.x * fator_empurrao_recebido * _escala_atual, 0.0)
+	# Golpe aéreo forte (chute no ar do Andread) derruba.
+	if dados.aereo and dados.categoria == DadosAtaque.Categoria.CHUTE_FORTE and sprite.sprite_frames.has_animation(ANIM_FALL):
+		_derrubar(lado)
+		return
+	var chute := dados.categoria == DadosAtaque.Categoria.CHUTE_FRACO or dados.categoria == DadosAtaque.Categoria.CHUTE_FORTE
+	_anim_dano = ANIM_HURT_BODY if chute else ANIM_HURT_HEAD
 	_atordoado = tempo_atordoado
 	_mudar_estado(Estado.HURT)
 
@@ -959,3 +1018,75 @@ func _colidir_com(outro: Variant, colidir: bool) -> void:
 	else:
 		add_collision_exception_with(corpo)
 		corpo.add_collision_exception_with(self)
+
+
+# --------------------------------------------------------------------------- agarrada / caída / levantar
+
+## A guarda está alta (o inimigo usa para decidir agarrar).
+func esta_bloqueando() -> bool:
+	return estado == Estado.BLOCK and not _baixando_guarda
+
+
+## Um inimigo agarrou: fica presa (sem apanhar de outros golpes) até ser derrubada ou solta.
+func ser_agarrada(por: Node2D) -> bool:
+	if derrotada or altura > piso + 1.0 or estado in [Estado.AGARRADA, Estado.CAIDA, Estado.LEVANTANDO]:
+		return false
+	velocity = Vector2.ZERO
+	if por:
+		_virar_para(signf(por.global_position.x - global_position.x))
+	_mudar_estado(Estado.AGARRADA)
+	_quem_segura = por
+	_colidir_com(por, false)  # corpos sobrepostos: sem empurrões da física
+	return true
+
+
+## Quem segura a posiciona (ponto no chão).
+func ser_segurada_em(pos: Vector2) -> void:
+	if estado == Estado.AGARRADA:
+		global_position = pos
+
+
+## Soltou sem derrubar (o inimigo apanhou no meio do agarrão).
+func soltar_agarrada() -> void:
+	if estado == Estado.AGARRADA:
+		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+## Derrubada (fim do agarrão do inimigo): vai ao chão e o dano vai para o HUD pelo
+## sinal da Hurtbox (categoria ARREMESSO nas regras).
+func ser_derrubada(dados: DadosAtaque, por: Node2D) -> void:
+	var lado := signf(global_position.x - por.global_position.x) if por else -1.0
+	_derrubar(lado if lado != 0.0 else -1.0)
+	sprite.modulate = Color(1.8, 0.55, 0.55)
+	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.25)
+	if dados:
+		aplicar_hitstop(dados.hitstop)
+		hurtbox.golpe_recebido.emit(dados, null)
+
+
+## Perdeu: cai (se ainda está de pé) e fica no chão.
+func derrotar() -> void:
+	derrotada = true
+	if estado != Estado.CAIDA and estado != Estado.AGARRADA:
+		_derrubar(1.0 if olhando_esquerda else -1.0)
+
+
+func _derrubar(lado: float) -> void:
+	_virar_para(-lado)
+	velocity = Vector2(lado * empurrao_queda * _escala_atual, 0.0)
+	_mudar_estado(Estado.CAIDA)
+
+
+func _estado_caida(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-4.0 * delta))
+	if not _anim_terminou or derrotada:
+		return
+	_tempo_deitada += delta
+	if _tempo_deitada >= tempo_deitada:
+		_mudar_estado(Estado.LEVANTANDO)
+
+
+func _estado_levantando(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))
+	if _anim_terminou:
+		_mudar_estado(Estado.COMBAT_IDLE)

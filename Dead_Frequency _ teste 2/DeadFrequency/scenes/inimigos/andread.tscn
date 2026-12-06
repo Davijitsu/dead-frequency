@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://resources/ataques/andread_chute.tres" id="7"]
 [ext_resource type="Resource" path="res://resources/ataques/andread_jab.tres" id="8"]
 [ext_resource type="Resource" path="res://resources/ataques/andread_chute_frontal.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/ataques/andread_chute_aereo.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/ataques/andread_soco_aereo.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/ataques/andread_derrubar.tres" id="12"]
 
 [sub_resource type="RectangleShape2D" id="ShapePes"]
 size = Vector2(60, 10)
@@ -27,6 +30,9 @@ ataque_soco = ExtResource("6")
 ataque_chute = ExtResource("7")
 ataque_jab = ExtResource("8")
 ataque_chute_frontal = ExtResource("9")
+ataque_chute_aereo = ExtResource("10")
+ataque_soco_aereo = ExtResource("11")
+ataque_derrubar = ExtResource("12")
 
 [node name="Sombra" type="Node2D" parent="."]
 script = ExtResource("2")
@@ -39,7 +45,7 @@ texture_filter = 1
 sprite_frames = ExtResource("3")
 animation = &"idle"
 autoplay = "idle"
-offset = Vector2(0, -116)
+offset = Vector2(0, -162)
 
 [node name="ColisaoPes" type="CollisionShape2D" parent="."]
 shape = SubResource("ShapePes")

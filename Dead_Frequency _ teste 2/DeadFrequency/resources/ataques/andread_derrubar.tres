@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/soco_vento.mp3" id="som_golpe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/soco_impacto.mp3" id="som_acerto"]
+
+[resource]
+script = ExtResource("1")
+nome = "Agarrao e derrubada do Andread"
+animacao = &"takedown"
+categoria = 4
+dano = 20
+knockback = Vector2(60, 0)
+hitstop = 0.1
+som_golpe = ExtResource("som_golpe")
+som_acerto = ExtResource("som_acerto")

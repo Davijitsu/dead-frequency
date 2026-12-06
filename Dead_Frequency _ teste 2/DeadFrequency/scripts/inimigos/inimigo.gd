@@ -24,7 +24,8 @@ signal derrotado
 ## Terminou de piscar no chão e saiu da cena.
 signal sumiu
 
-enum Estado { SEGUINDO, ATINGIDO, CAINDO, NO_CHAO, ATACANDO, BLOQUEANDO, AGARRADO, DERRUBADO }
+enum Estado { SEGUINDO, ATINGIDO, CAINDO, NO_CHAO, ATACANDO, BLOQUEANDO, AGARRADO, DERRUBADO,
+	PULANDO, AGARRANDO, DERRUBANDO, RINDO }
 
 const ANIM_IDLE := &"idle"
 const ANIM_WALK := &"walk"
@@ -33,6 +34,14 @@ const ANIM_HIT_BODY := &"hit_body"
 const ANIM_KNOCKDOWN := &"knockdown"
 const ANIM_BLOCK := &"block"
 const ANIM_BLOCK_END := &"block_end"
+const ANIM_GET_UP := &"get_up"
+const ANIM_JUMP := &"jump"
+const ANIM_GRAB := &"grab"
+const ANIM_GRAB_END := &"grab_end"
+const ANIM_TAKEDOWN := &"takedown"
+const ANIM_TAUNT := &"taunt"
+## Quadros no ar (índices da animação) de cada pulo: sai do chão no 1º e pousa depois do último.
+const QUADROS_NO_AR := {&"jump": [2, 7], &"air_kick": [2, 8], &"air_punch": [1, 5]}
 
 ## Nome mostrado na barra de vida.
 @export var nome: String = "ANDREAD"
@@ -52,18 +61,18 @@ const ANIM_BLOCK_END := &"block_end"
 ## Sem jab: chance de escolher o soco (o resto é chute).
 @export_range(0.0, 1.0, 0.05) var chance_soco: float = 0.65
 ## Chance de o jab emendar no soco (a partir de cancelar_a_partir_do_quadro do jab).
-@export_range(0.0, 1.0, 0.05) var chance_combo: float = 0.6
+@export_range(0.0, 1.0, 0.05) var chance_combo: float = 0.7
 ## Espera entre ataques (sorteada entre min e max, segundos).
-@export var recarga_min: float = 1.5
-@export var recarga_max: float = 2.5
+@export var recarga_min: float = 1.2
+@export var recarga_max: float = 2.0
 ## Espera antes do primeiro ataque quando chega perto.
-@export var recarga_inicial: float = 0.8
+@export var recarga_inicial: float = 0.6
 ## Alcance extra além da distância de luta para começar um golpe (px no tamanho 1.0).
 @export var folga_alcance: float = 30.0
 
 @export_group("Defesa")
 ## Chance de bloquear o primeiro golpe de uma sequência.
-@export_range(0.0, 1.0, 0.05) var chance_bloqueio: float = 0.30
+@export_range(0.0, 1.0, 0.05) var chance_bloqueio: float = 0.35
 ## Bloqueios seguidos no máximo (depois disso o próximo golpe entra).
 @export var max_bloqueios_seguidos: int = 2
 ## Quanto tempo segura a guarda depois do último golpe bloqueado.
@@ -81,9 +90,53 @@ const ANIM_BLOCK_END := &"block_end"
 ## Agarrão: só aceita com a vida nesta fração do máximo ou menos; antes disso se defende.
 @export_range(0.0, 1.0, 0.05) var vida_para_agarrar: float = 0.5
 
+@export_group("Inteligência")
+## Acertou: emenda a pressão (recarga menor, sorteada entre min e max).
+@export var recarga_apos_acerto_min: float = 0.5
+@export var recarga_apos_acerto_max: float = 0.9
+## O jogador terminou um golpe perto dele: chance de punir na hora (contra-ataque).
+@export_range(0.0, 1.0, 0.05) var chance_punir: float = 0.7
+## O jogador começou um golpe perto dele: chance de dar um passo para trás (sai do alcance).
+@export_range(0.0, 1.0, 0.05) var chance_recuar: float = 0.3
+@export var tempo_recuo: float = 0.3
+## O jogador pulou perto dele: chance de esperar a descida e socar (anti-aéreo).
+@export_range(0.0, 1.0, 0.05) var chance_anti_aereo: float = 0.6
+## Evita repetir o mesmo golpe: chance de sortear de novo quando sai o mesmo da última vez.
+@export_range(0.0, 1.0, 0.05) var chance_variar: float = 0.6
+
+@export_group("Pulo")
+## Golpes pulando (chegam de longe): chute e soco no ar.
+@export var ataque_chute_aereo: DadosAtaque
+@export var ataque_soco_aereo: DadosAtaque
+## Distância (px no tamanho 1.0) em que ele pode chegar pulando com um golpe.
+@export var distancia_pulo_min: float = 150.0
+@export var distancia_pulo_max: float = 300.0
+## Espera entre um pulo e outro (sorteada, segundos).
+@export var recarga_pulo_min: float = 3.0
+@export var recarga_pulo_max: float = 6.0
+## Na distância do pulo: chance de ser só um pulo (sem golpe) para chegar perto.
+@export_range(0.0, 1.0, 0.05) var chance_pulo_simples: float = 0.25
+## Velocidade máxima para a frente no ar (px/s no tamanho 1.0).
+@export var velocidade_pulo: float = 420.0
+
+@export_group("Agarrão")
+## Golpe usado ao derrubar (categoria ARREMESSO: o dano no jogador vem das regras).
+@export var ataque_derrubar: DadosAtaque
+## Chance de agarrar em vez de golpear (jogador de guarda alta / normal).
+@export_range(0.0, 1.0, 0.05) var chance_agarrar_bloqueando: float = 0.75
+@export_range(0.0, 1.0, 0.05) var chance_agarrar: float = 0.12
+## Alcance do agarrão (px no tamanho 1.0) e quadro da animação em que a mão fecha.
+@export var alcance_agarrar: float = 115.0
+@export var quadro_pega: int = 3
+## Onde o jogador fica enquanto é derrubado (px à frente) e quadro do impacto no chão.
+@export var distancia_segura: float = 70.0
+@export var quadro_impacto_derrubar: int = 6
+## Depois de derrubar: ri do jogador por este tempo (s) além da animação.
+@export var tempo_extra_rindo: float = 0.5
+
 @export_group("Movimento")
 ## Velocidade de caminhada (px/s no tamanho 1.0).
-@export var velocidade: float = 120.0
+@export var velocidade: float = 135.0
 ## Fator da velocidade na profundidade (como no Lutador).
 @export_range(0.1, 1.0, 0.05) var fator_profundidade: float = 0.7
 ## Distância horizontal em que ele para, ao lado do jogador (px no tamanho 1.0).
@@ -165,6 +218,18 @@ var _som_acerto: AudioStreamPlayer
 var _som_voz: AudioStreamPlayer
 var _ultima_voz_ms := -100000
 var _golpes_sem_voz := 0
+var _recarga_pulo := 2.0
+var _vel_pulo := 0.0
+var _vitima: Node2D
+var _derrubou := false
+var _tempo_rindo := 0.0
+var _tentou_pegar := false
+var _acertou := false
+var _alvo_atacava := false
+var _alvo_no_ar := false
+var _anti_aereo := false
+var _recuo := 0.0
+var _ultimo_ataque: DadosAtaque
 
 
 func _ready() -> void:
@@ -242,6 +307,14 @@ func _physics_process(delta: float) -> void:
 			return
 		Estado.DERRUBADO:
 			_derrubado(delta)
+		Estado.PULANDO:
+			_pulando(delta)
+		Estado.AGARRANDO:
+			_agarrando(delta)
+		Estado.DERRUBANDO:
+			_derrubando(delta)
+		Estado.RINDO:
+			_rindo(delta)
 	move_and_slide()
 	_atualizar_perspectiva()
 
@@ -261,6 +334,15 @@ func _seguir(delta: float) -> void:
 	var lado := signf(global_position.x - alvo.global_position.x)
 	if lado == 0.0:
 		lado = 1.0
+	if _ler_jogador(delta):
+		return
+	# Recuo: um passo para trás, saindo do alcance do golpe que o jogador começou.
+	if _recuo > 0.0:
+		_recuo -= delta
+		velocity = velocity.lerp(Vector2(lado * velocidade * 1.2 * _escala, 0.0), 1.0 - exp(-aceleracao * 1.5 * delta))
+		_virar_para(alvo.global_position.x)
+		_animar(true)
+		return
 	var ponto := alvo.global_position + Vector2(lado * distancia_luta * _escala, 0.0)
 	var dif := ponto - global_position
 	var dir := Vector2.ZERO
@@ -279,8 +361,19 @@ func _seguir(delta: float) -> void:
 	var perto := dx <= (distancia_luta + folga_alcance) * _escala
 	if perto:
 		_recarga -= delta
+	_recarga_pulo -= delta
 	if perto and _recarga <= 0.0 and _alinhado() and _alvo_pode_apanhar():
 		_atacar()
+		return
+	# De média distância, às vezes chega pulando (com chute/soco no ar ou só o pulo).
+	var dist_pulo := dx / maxf(_escala, 0.01)
+	if _recarga_pulo <= 0.0 and dist_pulo >= distancia_pulo_min and dist_pulo <= distancia_pulo_max \
+			and _alinhado() and _alvo_pode_apanhar():
+		_recarga_pulo = randf_range(recarga_pulo_min, recarga_pulo_max)
+		var d: DadosAtaque = null
+		if randf() >= chance_pulo_simples:
+			d = ataque_chute_aereo if randf() < 0.55 else ataque_soco_aereo
+		_pular(d)
 
 
 func _alinhado() -> bool:
@@ -296,15 +389,28 @@ func _alvo_pode_apanhar() -> bool:
 # --------------------------------------------------------------------------- ataque
 
 func _atacar() -> void:
+	# Jogador de guarda alta (ou de vez em quando): agarra e derruba em vez de golpear.
+	if ataque_derrubar and sprite.sprite_frames.has_animation(ANIM_GRAB):
+		var bloqueando: bool = alvo.has_method(&"esta_bloqueando") and alvo.esta_bloqueando()
+		if randf() < (chance_agarrar_bloqueando if bloqueando else chance_agarrar):
+			_iniciar_agarrao()
+			return
 	var d: DadosAtaque
 	if ataque_jab and randf() < chance_jab:
 		d = ataque_jab
 	else:
 		d = ataque_soco if randf() < chance_soco else _escolher_chute()
+	# Não repete o mesmo golpe toda hora (o jogador não decora o ritmo).
+	if d == _ultimo_ataque and randf() < chance_variar:
+		if d != ataque_jab and ataque_jab and randf() < 0.4:
+			d = ataque_jab
+		else:
+			d = ataque_soco if _e_chute(d) else _escolher_chute()
 	if d == null:
 		d = ataque_soco if ataque_soco else ataque_chute
 	if d == null:
 		return
+	_ultimo_ataque = d
 	_combo_pendente = d == ataque_jab and ataque_soco != null and randf() < chance_combo
 	_iniciar_golpe(d)
 
@@ -321,7 +427,7 @@ func _iniciar_golpe(d: DadosAtaque) -> void:
 
 
 func _ao_mudar_quadro() -> void:
-	if estado != Estado.ATACANDO or _ataque == null:
+	if (estado != Estado.ATACANDO and estado != Estado.PULANDO) or _ataque == null:
 		return
 	# Combo: o jab emenda no soco sem voltar para a guarda.
 	if _combo_pendente and _ataque.cancelar_a_partir_do_quadro >= 0 \
@@ -341,6 +447,7 @@ func _ao_mudar_quadro() -> void:
 
 
 func _ao_acertar(_alvo: Hurtbox, d: DadosAtaque) -> void:
+	_acertou = true
 	_som_golpe.stop()
 	_tocar_som(_som_acerto, d.som_acerto, 0.0, 0.9)
 	_hitstop = d.hitstop
@@ -349,7 +456,12 @@ func _ao_acertar(_alvo: Hurtbox, d: DadosAtaque) -> void:
 func _terminar_ataque() -> void:
 	hitbox.desligar()
 	_ataque = null
-	_recarga = randf_range(recarga_min, recarga_max)
+	# Acertou: continua pressionando; errou: espera o normal.
+	if _acertou:
+		_recarga = randf_range(recarga_apos_acerto_min, recarga_apos_acerto_max)
+	else:
+		_recarga = randf_range(recarga_min, recarga_max)
+	_acertou = false
 	estado = Estado.SEGUINDO
 	_bloqueios_seguidos = 0
 
@@ -439,6 +551,8 @@ func _ao_receber_golpe(dados: DadosAtaque, hb: Hitbox) -> void:
 	if estado == Estado.CAINDO or estado == Estado.NO_CHAO or estado == Estado.DERRUBADO:
 		return
 	# Apanhar interrompe o golpe e a guarda.
+	_soltar_vitima()
+	hurtbox.vulneravel = true
 	hitbox.desligar()
 	_ataque = null
 	_combo_pendente = false
@@ -628,11 +742,14 @@ func _derrubado(delta: float) -> void:
 	velocity = Vector2.ZERO
 	_tempo_no_chao += delta
 	if _tempo_no_chao >= tempo_deitado_arremesso:
-		# Levantar = a queda de trás para frente.
 		_levantando = true
-		_anim_terminou = false
-		sprite.play_backwards(ANIM_KNOCKDOWN)
-		sprite.speed_scale = velocidade_levantar
+		if sprite.sprite_frames.has_animation(ANIM_GET_UP):
+			_tocar(ANIM_GET_UP)
+		else:
+			# Sem a animação própria: a queda de trás para frente.
+			_anim_terminou = false
+			sprite.play_backwards(ANIM_KNOCKDOWN)
+			sprite.speed_scale = velocidade_levantar
 
 
 # --------------------------------------------------------------------------- leitura do jogador
@@ -657,3 +774,184 @@ func _entrar_guarda() -> void:
 	estado = Estado.BLOQUEANDO
 	_baixando_guarda = false
 	_tocar(ANIM_BLOCK)
+
+
+# --------------------------------------------------------------------------- pulo / golpes no ar
+
+## Pula na direção do jogador; com d = chute/soco no ar, sem d = só o pulo.
+## A altura do pulo está desenhada nos quadros; aqui ele só avança, para pousar na distância de luta.
+func _pular(d: DadosAtaque) -> void:
+	var anim: StringName = d.animacao if d else ANIM_JUMP
+	if not sprite.sprite_frames.has_animation(anim):
+		return
+	hitbox.desligar()
+	_ataque = d
+	_combo_pendente = false
+	estado = Estado.PULANDO
+	var falta := 0.0
+	if alvo and is_instance_valid(alvo):
+		_virar_para(alvo.global_position.x)
+		falta = absf(alvo.global_position.x - global_position.x) - distancia_luta * _escala
+	if d:
+		hitbox.iniciar_golpe(d)
+		_atualizar_hitbox()
+	_tocar(anim)
+	var ar: Array = QUADROS_NO_AR.get(anim, [1, sprite.sprite_frames.get_frame_count(anim) - 2])
+	var tempo_ar := float(ar[1] - ar[0] + 1) / maxf(sprite.sprite_frames.get_animation_speed(anim), 1.0)
+	var lado := -1.0 if _olhando_esquerda else 1.0
+	_vel_pulo = lado * clampf(falta / maxf(tempo_ar, 0.1), 0.0, velocidade_pulo * _escala)
+
+
+func _pulando(_delta: float) -> void:
+	var ar: Array = QUADROS_NO_AR.get(sprite.animation, [99, 99])
+	var no_ar: bool = sprite.frame >= ar[0] and sprite.frame <= ar[1]
+	velocity = Vector2(_vel_pulo if no_ar else 0.0, 0.0)
+	hurtbox.vulneravel = not no_ar  # no ar os golpes da Akemi (no chão) passam por baixo
+	if _anim_terminou:
+		hurtbox.vulneravel = true
+		_terminar_ataque()
+
+
+# --------------------------------------------------------------------------- agarrão / derrubar / rir
+
+func _iniciar_agarrao() -> void:
+	hitbox.desligar()
+	_ataque = null
+	_combo_pendente = false
+	_vitima = null
+	_derrubou = false
+	_tentou_pegar = false
+	estado = Estado.AGARRANDO
+	if alvo and is_instance_valid(alvo):
+		_virar_para(alvo.global_position.x)
+	_tocar(ANIM_GRAB)
+
+
+func _agarrando(delta: float) -> void:
+	_frear(delta, 12.0)
+	if sprite.animation == ANIM_GRAB:
+		if not _tentou_pegar and sprite.frame >= quadro_pega:
+			_tentou_pegar = true
+			if _tentar_pegar():
+				return
+		if _anim_terminou:
+			_tocar(ANIM_GRAB_END)  # errou: volta à guarda
+	elif _anim_terminou:
+		_terminar_ataque()
+
+
+## A mão fechou: pega o jogador se ele está na frente, perto e na mesma faixa.
+func _tentar_pegar() -> bool:
+	if alvo == null or not is_instance_valid(alvo) or not alvo.has_method(&"ser_agarrada"):
+		return false
+	var lado := -1.0 if _olhando_esquerda else 1.0
+	var frente := (alvo.global_position.x - global_position.x) * lado
+	var alcance_y := ataque_soco.alcance_profundidade if ataque_soco else 18.0
+	if frente < 0.0 or frente > alcance_agarrar * _escala \
+			or absf(alvo.global_position.y - global_position.y) > alcance_y:
+		return false
+	if not alvo.ser_agarrada(self):
+		return false
+	_vitima = alvo
+	estado = Estado.DERRUBANDO
+	_tocar(ANIM_TAKEDOWN)
+	_posicionar_vitima()
+	return true
+
+
+func _derrubando(_delta: float) -> void:
+	velocity = Vector2.ZERO
+	_posicionar_vitima()
+	if not _derrubou and sprite.frame >= quadro_impacto_derrubar:
+		_derrubou = true
+		var v := _vitima
+		_vitima = null
+		if is_instance_valid(v):
+			v.ser_derrubada(ataque_derrubar, self)
+		if ataque_derrubar:
+			_tocar_som(_som_acerto, ataque_derrubar.som_acerto, 0.0, 0.8)
+			_hitstop = ataque_derrubar.hitstop
+	if _anim_terminou:
+		rir()
+
+
+func _posicionar_vitima() -> void:
+	if _vitima and is_instance_valid(_vitima) and _vitima.has_method(&"ser_segurada_em"):
+		var lado := -1.0 if _olhando_esquerda else 1.0
+		_vitima.ser_segurada_em(global_position + Vector2(lado * distancia_segura * _escala, 0.0))
+
+
+## Larga o jogador sem derrubar (apanhou no meio do agarrão etc.).
+func _soltar_vitima() -> void:
+	if _vitima and is_instance_valid(_vitima) and _vitima.has_method(&"soltar_agarrada"):
+		_vitima.soltar_agarrada()
+	_vitima = null
+
+
+## Ri e aponta para o jogador caído (depois de derrubar, ou quando o jogador perde).
+func rir() -> void:
+	if vida <= 0 or estado in [Estado.CAINDO, Estado.NO_CHAO, Estado.DERRUBADO, Estado.AGARRADO]:
+		return
+	if not sprite.sprite_frames.has_animation(ANIM_TAUNT):
+		return
+	hitbox.desligar()
+	_ataque = null
+	_combo_pendente = false
+	_soltar_vitima()
+	hurtbox.vulneravel = true
+	velocity = Vector2.ZERO
+	estado = Estado.RINDO
+	_tempo_rindo = 0.0
+	if alvo and is_instance_valid(alvo):
+		_virar_para(alvo.global_position.x)
+	_tocar(ANIM_TAUNT)
+
+
+func _rindo(delta: float) -> void:
+	_frear(delta, 10.0)
+	if not _anim_terminou:
+		return
+	_tempo_rindo += delta
+	# Sem alvo (o jogador perdeu): fica no último quadro, apontando.
+	if _tempo_rindo >= tempo_extra_rindo and alvo != null and is_instance_valid(alvo):
+		estado = Estado.SEGUINDO
+		_recarga = maxf(_recarga, recarga_min)
+		sprite.play(ANIM_IDLE)
+
+
+# --------------------------------------------------------------------------- leitura do jogador (IA)
+
+## Observa o jogador a cada quadro (seguindo): pune golpe que terminou perto, recua de golpe
+## que começou, prepara o anti-aéreo. Devolve true se já agiu (começou um golpe).
+func _ler_jogador(_delta: float) -> bool:
+	var l := alvo as Lutador
+	if l == null:
+		return false
+	var dx := absf(alvo.global_position.x - global_position.x)
+	var perto := dx <= (distancia_luta + folga_alcance + 40.0) * _escala
+	var atacando := l.estado in [Lutador.Estado.PUNCH, Lutador.Estado.KICK]
+	var no_ar := l.altura > l.piso + 1.0
+	# Começou um golpe colado nele (e ele não vai atacar já): às vezes dá um passo para trás.
+	if atacando and not _alvo_atacava and perto and _recarga > 0.25 and randf() < chance_recuar:
+		_recuo = tempo_recuo
+	# O golpe acabou e ela está perto: pune antes de ela se recompor.
+	if _alvo_atacava and not atacando and perto and randf() < chance_punir:
+		_recarga = minf(_recarga, 0.05)
+		_recuo = 0.0
+	_alvo_atacava = atacando
+	# Pulou perto dele: espera ela descer e soca (anti-aéreo).
+	if no_ar and not _alvo_no_ar:
+		_anti_aereo = perto and randf() < chance_anti_aereo
+	_alvo_no_ar = no_ar
+	if _anti_aereo and no_ar and l.vel_altura < 0.0 and perto and _alinhado():
+		_anti_aereo = false
+		var d := ataque_soco if ataque_soco else ataque_jab
+		if d:
+			_virar_para(alvo.global_position.x)
+			_ultimo_ataque = d
+			_combo_pendente = false
+			_iniciar_golpe(d)
+			return true
+	if not no_ar:
+		_anti_aereo = false
+	return false

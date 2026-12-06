@@ -21,6 +21,19 @@ func quadros(n: int) -> void:
 		await physics_frame
 
 
+## Só os golpes no chão (sem agarrão nem pulo), para os testes antigos serem previsíveis.
+func _so_golpes(a: Inimigo) -> void:
+	a.chance_agarrar = 0.0
+	a.chance_agarrar_bloqueando = 0.0
+	a.distancia_pulo_min = 99999.0
+	a.chance_punir = 0.0
+	a.chance_recuar = 0.0
+	a.chance_anti_aereo = 0.0
+	a.chance_variar = 0.0
+	a.recarga_apos_acerto_min = a.recarga_min
+	a.recarga_apos_acerto_max = a.recarga_max
+
+
 func _initialize() -> void:
 	_rodar.call_deferred()
 
@@ -40,6 +53,7 @@ func _rodar() -> void:
 		checar(andread.sprite.sprite_frames.has_animation(a), "Andread tem animação %s" % a)
 
 	# --- 1) Andread ataca e acerta a Akemi parada
+	_so_golpes(andread)
 	andread.chance_bloqueio = 0.0
 	andread.global_position = akemi.global_position + Vector2(90, 0)
 	andread._recarga = 0.3
@@ -90,7 +104,7 @@ func _rodar() -> void:
 	for i in 150:
 		await physics_frame
 		if not pressionou and andread.estado == Inimigo.Estado.ATACANDO \
-				and andread.sprite.frame >= 3:
+				and andread._ataque and andread.sprite.frame >= andread._ataque.quadros_ativos[0] - 1:
 			Input.action_press(&"bloquear")
 			pressionou = true
 		if perfeitos[0] > 0:
@@ -200,6 +214,7 @@ func _rodar() -> void:
 	# --- 9) Chute frontal do Andread acerta a Akemi
 	var a2: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
 	cena.mundo.add_child(a2)
+	_so_golpes(a2)
 	a2.alvo = akemi
 	checar(a2.sprite.sprite_frames.has_animation(&"front_kick"), "Andread tem animação front_kick")
 	a2.chance_bloqueio = 0.0
@@ -228,6 +243,7 @@ func _rodar() -> void:
 	await quadros(30)
 	var a3: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
 	cena.mundo.add_child(a3)
+	_so_golpes(a3)
 	a3.chance_bloqueio = 0.0
 	a3._recarga = 99.0
 	akemi.olhando_esquerda = false
@@ -306,6 +322,7 @@ func _rodar() -> void:
 	# --- 11) Golpes repetitivos: o mesmo tipo seguido demais ele passa a defender
 	var a4: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
 	cena.mundo.add_child(a4)
+	_so_golpes(a4)
 	a4.chance_bloqueio = 0.0
 	a4.chance_bloqueio_repetitivo = 1.0
 	await quadros(2)
@@ -322,7 +339,7 @@ func _rodar() -> void:
 		await quadros(12)
 	checar(entrou[0] and entrou[1] and entrou[2], "3 socos seguidos entram (%s)" % [entrou])
 	checar(not entrou[3], "4º soco seguido: ele lê o padrão e defende (%s)" % [entrou])
-	await quadros(60)
+	await quadros(90)  # passa da janela_repeticao (1.2 s), senão o 1º soco ainda conta como repetido
 	a4._recarga = 99.0
 	var variado: Array[bool] = []
 	for dd in [soco_rep, chute_rep, soco_rep, chute_rep, soco_rep]:
@@ -330,5 +347,146 @@ func _rodar() -> void:
 		await quadros(12)
 	checar(not variado.has(false), "alternando soco e chute os golpes entram (%s)" % [variado])
 
+	await _testar_novos(cena, akemi, estado)
+	await _testar_ia(cena, akemi)
+
 	print("\n%d ok, %d falhas" % [ok, falhas])
 	quit(1 if falhas > 0 else 0)
+
+
+## 12) Animações novas: dano no rosto/corpo, pulo com chute, agarrão → derrubar → rir, levantar.
+func _testar_novos(cena: Node, akemi: Lutador, estado: EstadoCombate) -> void:
+	for n in cena.get_tree().get_nodes_in_group(&"inimigos"):
+		(n as Node2D).global_position.x += 3000.0  # tira os Andreads antigos do caminho
+		(n as Inimigo).alvo = null
+	await quadros(30)
+	for a in [&"jump", &"air_kick", &"air_punch", &"grab", &"grab_end", &"takedown", &"taunt", &"get_up"]:
+		checar(cena.andread == null or not is_instance_valid(cena.andread) \
+			or cena.andread.sprite.sprite_frames.has_animation(a), "Andread tem animação %s" % a)
+	for a in [&"hurt_head", &"hurt_body", &"fall", &"get_up_strong", &"get_up_tired"]:
+		checar(akemi.sprite.sprite_frames.has_animation(a), "Akemi tem animação %s" % a)
+
+	# Dano no rosto (soco) e no corpo (chute)
+	var soco: DadosAtaque = load("res://resources/ataques/andread_soco.tres")
+	var chute: DadosAtaque = load("res://resources/ataques/andread_chute.tres")
+	akemi.hurtbox.receber_golpe(soco, null)
+	await quadros(8)
+	checar(akemi.sprite.animation == &"hurt_head", "soco: Akemi reage no rosto (%s)" % akemi.sprite.animation)
+	await quadros(40)
+	akemi.hurtbox.receber_golpe(chute, null)
+	await quadros(8)
+	checar(akemi.sprite.animation == &"hurt_body", "chute: Akemi reage no corpo (%s)" % akemi.sprite.animation)
+	await quadros(40)
+
+	# Pulo com chute no ar: chega de longe, fica invulnerável no ar e pousa
+	var p: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(p)
+	p.chance_agarrar = 0.0
+	p.chance_agarrar_bloqueando = 0.0
+	p.chance_pulo_simples = 0.0
+	p.chance_bloqueio = 0.0
+	p.global_position = akemi.global_position + Vector2(230, 0)
+	await quadros(2)
+	p._recarga_pulo = 0.0
+	p.alvo = akemi
+	var x0 := p.global_position.x
+	var pulou := false
+	var invul_no_ar := false
+	var voltou := false
+	for i in 200:
+		await physics_frame
+		if p.estado == Inimigo.Estado.PULANDO:
+			pulou = true
+			if not p.hurtbox.vulneravel:
+				invul_no_ar = true
+		elif pulou:
+			voltou = true
+			break
+	checar(pulou, "Andread pula de média distância")
+	checar(invul_no_ar, "no ar ele não apanha de golpes no chão")
+	checar(voltou and absf(p.global_position.x - akemi.global_position.x) < absf(x0 - akemi.global_position.x) - 60.0,
+		"pousou mais perto da Akemi (%.0f -> %.0f)" % [absf(x0 - akemi.global_position.x), absf(p.global_position.x - akemi.global_position.x)])
+	p.alvo = null
+	p.global_position.x += 3000.0
+	await quadros(90)
+
+	# Agarrão → derrubar → rir; Akemi cai e levanta com energia
+	# espera a Akemi levantar do chute no ar
+	for i in 300:
+		if akemi.estado in [Lutador.Estado.COMBAT_IDLE, Lutador.Estado.IDLE]:
+			break
+		await physics_frame
+	var g: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(g)
+	_so_golpes(g)
+	g.chance_agarrar = 1.0
+	g.distancia_pulo_min = 99999.0
+	g.global_position = akemi.global_position + Vector2(85, 0)
+	await quadros(2)
+	estado.curar(estado.regras.hp_max)  # energia cheia
+	g._recarga = 0.0
+	g.alvo = akemi
+	var hp0 := estado.hp
+	var vistos := {}
+	var anim_levantar := &""
+	for i in 600:
+		await physics_frame
+		vistos[Lutador.Estado.keys()[akemi.estado]] = true
+		vistos["andread_" + Inimigo.Estado.keys()[g.estado]] = true
+		if akemi.estado == Lutador.Estado.LEVANTANDO:
+			anim_levantar = akemi.sprite.animation
+		if vistos.has("LEVANTANDO") and akemi.estado == Lutador.Estado.COMBAT_IDLE:
+			break
+	checar(vistos.has("AGARRADA"), "Andread agarra a Akemi")
+	checar(vistos.has("andread_DERRUBANDO"), "Andread derruba (takedown)")
+	checar(vistos.has("CAIDA"), "Akemi cai")
+	checar(estado.hp < hp0, "derrubada tira vida (%d -> %d)" % [hp0, estado.hp])
+	checar(vistos.has("andread_RINDO"), "Andread ri depois de derrubar")
+	checar(anim_levantar == &"get_up_strong", "com muita energia levanta com o salto (%s)" % anim_levantar)
+	checar(akemi.estado == Lutador.Estado.COMBAT_IDLE and akemi.hurtbox.vulneravel, "Akemi volta à guarda e pode apanhar de novo")
+	g.alvo = null
+	g.global_position.x += 3000.0
+
+	# Pouca energia: levanta cansada
+	estado.receber_dano(estado.hp - 20)  # sobra 20% de vida
+	akemi.ser_derrubada(null, g)
+	anim_levantar = &""
+	for i in 400:
+		await physics_frame
+		if akemi.estado == Lutador.Estado.LEVANTANDO:
+			anim_levantar = akemi.sprite.animation
+		if anim_levantar != &"" and akemi.estado == Lutador.Estado.COMBAT_IDLE:
+			break
+	checar(anim_levantar == &"get_up_tired", "com pouca energia levanta cansada (%s)" % anim_levantar)
+
+
+## 13) IA: pune o golpe que terminou perto dele e pressiona depois de acertar.
+func _testar_ia(cena: Node, akemi: Lutador) -> void:
+	for i in 300:
+		if akemi.estado in [Lutador.Estado.COMBAT_IDLE, Lutador.Estado.IDLE]:
+			break
+		await physics_frame
+	var a: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(a)
+	_so_golpes(a)
+	a.chance_punir = 1.0
+	a.global_position = akemi.global_position + Vector2(90, 0)
+	await quadros(2)
+	a._recarga = 5.0
+	a.alvo = akemi
+	await quadros(10)
+	a._alvo_atacava = true  # simula: a Akemi acabou de terminar um golpe ao lado dele
+	var puniu := false
+	for i in 20:
+		await physics_frame
+		if a.estado == Inimigo.Estado.ATACANDO:
+			puniu = true
+			break
+	checar(puniu, "IA: pune o golpe que acabou perto dele (%s)" % Inimigo.Estado.keys()[a.estado])
+	a.recarga_apos_acerto_min = 0.5
+	a.recarga_apos_acerto_max = 0.9
+	a._acertou = true
+	a._terminar_ataque()
+	checar(a._recarga <= 0.9, "IA: depois de acertar, pressiona (recarga %.2f)" % a._recarga)
+	a.alvo = null
+	a.global_position.x += 3000.0
