@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://efemoemdqdcg"
-path="res://.godot/imported/walk_8.png-b98174e51bdcb16278f2455c890ec273.ctex"
+uid="uid://clbah2xxilv40"
+path="res://.godot/imported/academia_saco_pendurado.png-b2ca8fac5d15ceec7bd4e6b3cc5fc3bd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/akemi/walk_8.png"
-dest_files=["res://.godot/imported/walk_8.png-b98174e51bdcb16278f2455c890ec273.ctex"]
+source_file="res://assets/backgrounds/academia_saco_pendurado.png"
+dest_files=["res://.godot/imported/academia_saco_pendurado.png-b2ca8fac5d15ceec7bd4e6b3cc5fc3bd.ctex"]
 
 [params]
 

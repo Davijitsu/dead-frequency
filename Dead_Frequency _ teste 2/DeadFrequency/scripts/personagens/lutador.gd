@@ -11,6 +11,9 @@ extends CharacterBody2D
 ##  - position (do nó)  = ponto da personagem NO PISO. Colisão, Y-sort e perspectiva usam este ponto.
 ##  - altura            = altura do pulo acima do piso (px). Só o desenho e as caixas de combate sobem;
 ##                        a sombra e a colisão dos pés ficam no chão.
+##  - piso              = altura do chão embaixo dos pés: 0 no piso, >0 em cima de uma plataforma
+##                        (ex.: banco; nós do grupo "plataformas", ver scripts/cenario/plataforma.gd).
+##                        Parado em cima dela, altura == piso; ao sair pela borda, cai.
 ##
 ## Máquina de estados: cada estado tem _entrar_<estado>() (opcional) e _estado_<estado>(delta).
 ## Troque de estado sempre por _mudar_estado().
@@ -81,7 +84,7 @@ const ACAO_CHUTE := &"chute"
 @export var y_fundo: float = 318.0
 ## Y dos pés no ponto mais à frente do piso.
 @export var y_frente: float = 536.0
-@export_range(0.3, 2.0, 0.01) var escala_fundo: float = 0.78
+@export_range(0.3, 2.0, 0.01) var escala_fundo: float = 0.60
 @export_range(0.3, 2.0, 0.01) var escala_frente: float = 1.08
 ## A velocidade também encolhe no fundo (passos menores de longe).
 @export var velocidade_acompanha_escala: bool = true
@@ -92,7 +95,7 @@ const ACAO_CHUTE := &"chute"
 @export_range(0.1, 4.0, 0.05) var velocidade_anim_walk: float = 1.0
 ## Multiplicador das animações de golpe e pulo.
 @export_range(0.1, 4.0, 0.05) var velocidade_anim_golpes: float = 1.0
-## Distância de um ciclo do walk (dois passos), no tamanho 1.0.
+## Distância percorrida em uma volta da animação walk, no tamanho 1.0 (o quanto o pé de apoio anda no desenho).
 @export_range(40.0, 400.0, 1.0, "suffix:px") var passada_ciclo: float = 140.0
 ## Distância de um ciclo da corrida, no tamanho 1.0.
 @export_range(40.0, 600.0, 1.0, "suffix:px") var passada_ciclo_corrida: float = 300.0
@@ -106,6 +109,8 @@ const ACAO_CHUTE := &"chute"
 
 var estado: Estado = Estado.IDLE
 var altura := 0.0           # acima do piso, em px
+var piso := 0.0             # altura do chão embaixo dos pés (0 = piso, >0 = em cima de plataforma)
+var _decolou := false       # neste pulo já saiu do chão (o impulso só acontece uma vez)
 var vel_altura := 0.0       # px/s, positivo = subindo
 var em_combate := false
 var correndo := false
@@ -162,7 +167,11 @@ func _physics_process(delta: float) -> void:
 		Estado.LANDING:
 			_estado_aterrissagem(delta)
 
+	var vel_antes := velocity
+	var pos_antes := global_position
 	move_and_slide()
+	_avisar_esbarroes(vel_antes)
+	_atualizar_plataformas(pos_antes)
 	_atualizar_modo_combate(delta)
 	_atualizar_perspectiva()
 	_atualizar_caixas_combate()
@@ -310,7 +319,8 @@ func _estado_golpe_chao(delta: float) -> void:
 
 func _entrar_pulo() -> void:
 	_ataque_aereo_usado = false
-	altura = 0.0
+	_decolou = false
+	altura = piso
 	vel_altura = 0.0
 	sprite.play(ANIM_JUMP)
 	sprite.pause()
@@ -320,12 +330,14 @@ func _entrar_pulo() -> void:
 
 ## JUMP: agachamento curto, depois balística. O quadro do desenho segue a velocidade vertical.
 func _estado_pulo(delta: float) -> void:
-	if _tempo_no_estado < agachamento_pulo and altura <= 0.0:
+	if _tempo_no_estado < agachamento_pulo and not _decolou:
 		velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta)) if not correndo else velocity
 		return
-	if altura <= 0.0 and vel_altura <= 0.0:
+	if not _decolou:
+		_decolou = true
 		vel_altura = _velocidade_decolagem()
-		altura = 0.01
+		altura = piso + 0.01
+		piso = 0.0  # no ar; o chão de pouso é decidido em _fisica_vertical
 	_controle_no_ar(delta)
 	if _fisica_vertical(delta):
 		return
@@ -401,16 +413,75 @@ func _gravidade() -> float:
 func _fisica_vertical(delta: float) -> bool:
 	# Integração exata da parábola (a altura máxima bate com altura_pulo em qualquer FPS).
 	var g := _gravidade()
+	var antes := altura
 	altura += (vel_altura - 0.5 * g * delta) * delta
 	vel_altura -= g * delta
-	if altura <= 0.0 and vel_altura < 0.0:
-		altura = 0.0
+	# Chão embaixo: o piso, ou o topo de uma plataforma se veio de cima dele.
+	var chao := _altura_do_chao(antes)
+	if altura <= chao and vel_altura < 0.0:
+		altura = chao
+		piso = chao
 		vel_altura = 0.0
 		correndo = false
 		aterrissou.emit()
 		_mudar_estado(Estado.LANDING)
 		return true
 	return false
+
+
+# --------------------------------------------------------------------------- plataformas e esbarrões
+
+## Altura do chão no ponto atual. Uma plataforma só conta se estava acima do topo dela
+## (`altura_antes`): quem pula de lado contra o banco bate nele e cai no piso.
+func _altura_do_chao(altura_antes: float) -> float:
+	var chao := 0.0
+	for p in get_tree().get_nodes_in_group(&"plataformas"):
+		if altura_antes >= p.altura_topo - 1.0 and p.contem(global_position):
+			chao = maxf(chao, p.altura_topo)
+	return chao
+
+
+## Acima do topo de uma plataforma, a colisão dela no chão deixa de bloquear (dá para andar
+## em cima). Parado em cima, se os pés saem da área, cai.
+## Ajuda no pouso: descendo por cima da plataforma, não sai da área dela até pousar
+## (o topo do banco é estreito e o embalo do pulo passaria direto).
+func _atualizar_plataformas(pos_antes: Vector2) -> void:
+	var no_ar := estado in [Estado.JUMP, Estado.FLYING_PUNCH, Estado.FLYING_KICK]
+	if no_ar and vel_altura < 0.0:
+		for p in get_tree().get_nodes_in_group(&"plataformas"):
+			if altura >= p.altura_topo - 1.0 and p.contem(pos_antes) and not p.contem(global_position):
+				global_position = pos_antes
+				velocity = Vector2.ZERO
+	var em_cima := false
+	for p in get_tree().get_nodes_in_group(&"plataformas"):
+		if altura >= p.altura_topo - 1.0:
+			add_collision_exception_with(p)
+			em_cima = true
+		else:
+			remove_collision_exception_with(p)
+	# Em cima (ou pulando acima) de uma plataforma: desenha na frente dela.
+	z_index = 1 if em_cima else 0
+	var no_chao := estado in [Estado.IDLE, Estado.WALK, Estado.COMBAT_IDLE, Estado.PUNCH, Estado.KICK, Estado.LANDING]
+	if piso > 0.0 and no_chao and _altura_do_chao(altura) < piso:
+		_cair()
+
+
+## Saiu pela borda de uma plataforma: começa a cair dali (sem impulso para cima).
+func _cair() -> void:
+	var h := altura
+	piso = 0.0
+	_mudar_estado(Estado.JUMP)
+	_decolou = true
+	altura = h
+	vel_altura = 0.0
+
+
+## Avisa quem foi tocado neste movimento (ex.: o saco de pancada balança).
+func _avisar_esbarroes(vel: Vector2) -> void:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i).get_collider()
+		if c and c.has_method(&"esbarrar"):
+			c.esbarrar(self, vel, correndo)
 
 
 ## Quadros 1..5 do sheet de pulo conforme a fase do voo (subida -> topo -> descida).
@@ -472,7 +543,7 @@ func aplicar_hitstop(segundos: float) -> void:
 
 func _atualizar_modo_combate(delta: float) -> void:
 	var atacando := estado in [Estado.PUNCH, Estado.KICK, Estado.FLYING_PUNCH, Estado.FLYING_KICK]
-	if not em_combate or atacando or altura > 0.0:
+	if not em_combate or atacando or altura > piso:
 		_tempo_sem_atacar = 0.0
 		return
 	_tempo_sem_atacar += delta
@@ -493,9 +564,11 @@ func _atualizar_perspectiva() -> void:
 		_escala_atual = 1.0
 	sprite.scale = Vector2.ONE * _escala_atual
 	sprite.position = Vector2(0.0, -roundf(altura * _escala_atual))
-	# A sombra fica no chão e diminui um pouco quanto mais alto o pulo.
-	var encolhe := lerpf(1.0, 0.65, clampf(altura / maxf(altura_pulo, 1.0), 0.0, 1.0))
+	# A sombra fica no chão (ou no topo da plataforma) e diminui um pouco quanto mais alto o pulo.
+	var chao := _altura_do_chao(altura) if is_inside_tree() else piso
+	var encolhe := lerpf(1.0, 0.65, clampf((altura - chao) / maxf(altura_pulo, 1.0), 0.0, 1.0))
 	sombra.scale = Vector2.ONE * _escala_atual * encolhe
+	sombra.position = Vector2(0.0, -roundf(chao * _escala_atual))
 
 
 func _atualizar_caixas_combate() -> void:
@@ -510,9 +583,13 @@ func _atualizar_caixas_combate() -> void:
 func _sincronizar_passos() -> void:
 	var anim := sprite.animation
 	var frames := sprite.sprite_frames
-	var quadros := frames.get_frame_count(anim)
+	# Duração de um ciclo em "quadros", somando a duração relativa de cada quadro
+	# (quadros podem ter tempos diferentes para o pé de apoio andar em velocidade constante).
+	var quadros := 0.0
+	for i in frames.get_frame_count(anim):
+		quadros += frames.get_frame_duration(anim, i)
 	var fps_base := frames.get_animation_speed(anim)
-	if quadros == 0 or fps_base <= 0.0:
+	if quadros <= 0.0 or fps_base <= 0.0:
 		return
 	var passada := passada_ciclo_corrida if anim == ANIM_RUN else passada_ciclo
 	var v := get_real_velocity()

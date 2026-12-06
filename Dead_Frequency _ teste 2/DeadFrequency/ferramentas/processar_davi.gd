@@ -25,12 +25,12 @@ const LIMIAR_ALFA := 0.5
 
 const SHEETS := [
 	{"nome": "combat_idle", "arquivo": "davi_combat_idle.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
-	{"nome": "walk", "arquivo": "davi_walk.webp", "n": 10, "escala": 0.635, "ancora": "tronco"},
-	{"nome": "run", "arquivo": "davi_run.webp", "n": 8, "escala": 0.618, "ancora": "tronco"},
-	{"nome": "jab", "arquivo": "davi_soco_b.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
-	{"nome": "cross", "arquivo": "davi_soco_a.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
+	{"nome": "walk", "arquivo": "davi_walk.webp", "n": 10, "escala": 0.5435, "ancora": "tronco"},
+	{"nome": "run", "arquivo": "davi_run.webp", "n": 8, "escala": 0.58, "ancora": "tronco"},
+	{"nome": "jab", "arquivo": "davi_soco_b.webp", "n": 8, "escala": 0.468, "ancora": "celula"},
+	{"nome": "cross", "arquivo": "davi_soco_a.webp", "n": 8, "escala": 0.456, "ancora": "celula"},
 	{"nome": "power_cross", "arquivo": "davi_soco_c.webp", "n": 8, "escala": 0.551, "ancora": "celula"},
-	{"nome": "kick", "arquivo": "davi_kick.webp", "n": 8, "escala": 0.46, "ancora": "celula"},
+	{"nome": "kick", "arquivo": "davi_kick.webp", "n": 8, "escala": 0.481, "ancora": "celula"},
 	{"nome": "jump", "arquivo": "davi_jump.webp", "n": 8, "escala": 0.554, "ancora": "pes"},
 ]
 

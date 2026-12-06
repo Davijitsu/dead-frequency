@@ -27,6 +27,7 @@ ataque_soco = ExtResource("6")
 ataque_chute = ExtResource("7")
 ataque_soco_voador = ExtResource("8")
 ataque_chute_voador = ExtResource("9")
+passada_ciclo = 185.0
 
 [node name="Sombra" type="Node2D" parent="."]
 script = ExtResource("2")

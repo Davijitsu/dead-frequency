@@ -38,7 +38,7 @@ const QUADRIL_COMBATE := 66.0
 const SHEETS := [
 	{"nome": "idle", "arquivo": "akemi_idle_sheet.webp", "colunas": 4, "linhas": 2,
 		"escala": {"altura": 220.0}, "ancora": "pes"},
-	{"nome": "walk", "arquivo": "akemi_walk_sheet.webp", "colunas": 5, "linhas": 2,
+	{"nome": "walk", "arquivo": "akemi_walk_ciclo.png", "colunas": 8, "linhas": 1,  # montado por montar_walk_akemi.gd
 		"escala": {"altura": 220.0}, "ancora": "pes"},
 	# Na corrida um pé invade a célula vizinha: separa por pedaços conectados, não pela grade.
 	{"nome": "run", "arquivo": "akemi_run.webp", "colunas": 8, "linhas": 1,

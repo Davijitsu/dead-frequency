@@ -4,6 +4,18 @@
 [ext_resource type="PackedScene" path="res://scenes/personagens/akemi_sato.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/academia_bancos.png" id="3"]
 [ext_resource type="Script" path="res://scripts/main/academia.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/academia_saco_pendurado.png" id="5"]
+[ext_resource type="Script" path="res://scripts/cenario/balanco.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/cenario/saco_pancada.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/combate/hurtbox.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/efeitos/sombra_oval.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/cenario/plataforma.gd" id="10"]
+
+[sub_resource type="RectangleShape2D" id="ShapeSacoPes"]
+size = Vector2(30, 10)
+
+[sub_resource type="RectangleShape2D" id="ShapeSacoHurtbox"]
+size = Vector2(50, 136)
 
 [node name="Academia" type="Node2D"]
 texture_filter = 1
@@ -17,7 +29,7 @@ centered = false
 
 [node name="LimitesPiso" type="CollisionPolygon2D" parent="Piso"]
 build_mode = 1
-polygon = PackedVector2Array(352, 318, 866, 318, 874, 338, 956, 338, 956, 536, 4, 536, 4, 354, 346, 354)
+polygon = PackedVector2Array(352, 318, 866, 318, 874, 338, 956, 338, 956, 536, 4, 536, 4, 353, 82, 353, 346, 323)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -37,6 +49,8 @@ polygon = PackedVector2Array(0, 5, 165, -8, 165, 26, 0, 55)
 
 [node name="BancoDireito" type="StaticBody2D" parent="Mundo"]
 position = Vector2(0, 472)
+script = ExtResource("10")
+altura_topo = 59.0
 
 [node name="Sprite" type="Sprite2D" parent="Mundo/BancoDireito"]
 position = Vector2(880, 0)
@@ -51,3 +65,38 @@ polygon = PackedVector2Array(884, -10, 960, -10, 960, 14, 884, 22)
 
 [node name="AkemiSato" parent="Mundo" instance=ExtResource("2")]
 position = Vector2(560, 440)
+
+[node name="SacoPancada" type="StaticBody2D" parent="Mundo"]
+position = Vector2(471, 394)
+script = ExtResource("7")
+
+[node name="Sombra" type="Node2D" parent="Mundo/SacoPancada"]
+position = Vector2(0, 6)
+script = ExtResource("9")
+tamanho = Vector2(46, 10)
+cor = Color(0.05, 0.02, 0, 0.3)
+
+[node name="Balanco" type="Node2D" parent="Mundo/SacoPancada"]
+position = Vector2(0, -366)
+script = ExtResource("6")
+
+[node name="Sprite" type="Sprite2D" parent="Mundo/SacoPancada/Balanco"]
+texture_filter = 2
+texture = ExtResource("5")
+centered = false
+offset = Vector2(-28, 0)
+
+[node name="Colisao" type="CollisionShape2D" parent="Mundo/SacoPancada"]
+position = Vector2(0, 6)
+shape = SubResource("ShapeSacoPes")
+
+[node name="Hurtbox" type="Area2D" parent="Mundo/SacoPancada"]
+position = Vector2(0, -109)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("8")
+
+[node name="Forma" type="CollisionShape2D" parent="Mundo/SacoPancada/Hurtbox"]
+shape = SubResource("ShapeSacoHurtbox")
+debug_color = Color(0.1, 0.6, 1, 0.3)

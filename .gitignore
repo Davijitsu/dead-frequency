@@ -16,3 +16,6 @@ desktop.ini
 
 # Builds exportados
 build/
+
+# Atalho local para testar (caminho do Godot desta máquina)
+TESTAR_JOGO.bat

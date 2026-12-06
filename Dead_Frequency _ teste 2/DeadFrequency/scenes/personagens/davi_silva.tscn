@@ -43,7 +43,7 @@ texture_filter = 1
 sprite_frames = ExtResource("3")
 animation = &"idle"
 autoplay = "idle"
-offset = Vector2(0, -134)
+offset = Vector2(0, -115)
 
 [node name="ColisaoPes" type="CollisionShape2D" parent="."]
 shape = SubResource("ShapePes")

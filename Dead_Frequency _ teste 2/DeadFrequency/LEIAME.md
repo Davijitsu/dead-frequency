@@ -121,7 +121,7 @@ No nó **Sombra**: `Tamanho` (padrão 104x20), `Cor` e `Pixelado`.
 
 O nó `Piso/LimitesPiso` contorna o chão livre:
 - a base da parede do fundo;
-- a frente do ringue;
+- a frente do ringue (inclinada, seguindo a perspectiva da saia do ringue: y≈353 no poste do canto até y≈323 na ponta direita);
 - a frente dos armários;
 - os dois bancos da frente.
 
@@ -137,7 +137,11 @@ Para ajustar, abra `academia.tscn`, selecione o nó e arraste os pontos do polí
 
 ## Sprites e perspectiva
 
-- `idle_0..7.png` (7 FPS) e `walk_0..9.png` (10 FPS) vêm de `ferramentas/originais/akemi_*_sheet.webp`,
+- `idle_0..7.png` (7 FPS) vem de `ferramentas/originais/akemi_*_sheet.webp`. `walk_0..7.png` (10 FPS) é montado por
+  `ferramentas/montar_walk_akemi.gd` a partir de `ferramentas/originais/akemi_walk_8_linha.webp`, na ordem certa do ciclo
+  (contato, desce, passagem, alcance — duas vezes, uma para cada perna): quadros 1 2 3 4 | 5 6 7 4.
+  Para mudar a ordem, edite `ORDEM` nesse script e rode-o antes do processar_sprites. Passada: `passada_ciclo = 185`.
+- Os PNGs são
   processados por `ferramentas/processar_sprites.gd` (roda no próprio Godot, sem Python):
   `Godot_console.exe --headless --path . -s "<caminho absoluto>/ferramentas/processar_sprites.gd"`.
   Todos os quadros de todas as animações ficam numa tela de 240x236 com os pés no pixel (120, 228); offset do Sprite = (0, -110).
@@ -146,7 +150,7 @@ Para ajustar, abra `academia.tscn`, selecione o nó e arraste os pontos do polí
   Ao reprocessar, quadros editados à mão são detectados (registro MD5 em `ferramentas/retoques/_gerados.json`),
   copiados para `ferramentas/retoques/` e preservados. Arquivo em `retoques/` sempre vence o gerado;
   apague-o para voltar ao automático. Detalhes em `ferramentas/retoques/COMO_USAR.txt`.
-- **Perspectiva** (grupo no Inspector da AkemiSato): o desenho e a sombra vão de `Escala Fundo` (0.78, em `Y Fundo` 318)
+- **Perspectiva** (grupo no Inspector da AkemiSato): o desenho e a sombra vão de `Escala Fundo` (0.60, em `Y Fundo` 318)
   até `Escala Frente` (1.08, em `Y Frente` 536). A colisão dos pés não muda.
 
 ## Quando a animação de caminhada chegar (histórico)
@@ -166,3 +170,25 @@ Os quadros precisam ter a mesma escala da `idle.png` (cerca de 220 px de altura)
 - **RESUME** continua · **SAVE GAME** grava `user://savegame.json` (lutador, fase, posição) e mostra "GAME SAVED" · **EXIT GAME** volta ao menu principal.
 - Arte: `assets/ui/pausa/pause_resume|save|exit.png` (uma imagem por opção selecionada; originais em `ferramentas/originais/ui_pausa/`).
 - O save ainda não é carregado por nenhuma tela: `Jogo.carregar_jogo()` já devolve os dados para um futuro CONTINUE.
+
+## Saco de pancada (`Mundo/SacoPancada`)
+
+- `scripts/cenario/saco_pancada.gd` (StaticBody2D no Y-sort): dá para passar **atrás** e **na frente** do saco;
+  a colisão é uma faixa no chão (30x10), como os pés. A origem fica 6 px atrás do ponto do chão, para quem está ao lado batendo ser desenhado na frente.
+- **Golpes:** a `Hurtbox` (camada `hurtbox_inimigo`) recebe socos e chutes; o saco balança **para longe de quem bateu**
+  (`graus_por_dano`, entre `graus_minimo` e `graus_maximo`).
+- **Esbarrão:** andando contra o saco ele balança pouco (`graus_andando`), correndo balança mais (`graus_correndo`).
+  O `Lutador` avisa qualquer objeto com o método `esbarrar()` em que trombar.
+- **Balanço:** `Balanco` (`scripts/cenario/balanco.gd`) balança sempre de leve (`amplitude_graus`, `periodo`) e soma
+  os empurrões, que morrem aos poucos (`periodo_golpe`, `amortecimento`).
+- Arte: `assets/backgrounds/academia_saco_pendurado.png`, gerado por `ferramentas/montar_saco.gd` a partir do saco
+  original (`ferramentas/originais/cenario/academia_saco.webp`): 15% maior e com a corrente esticada até o teto.
+
+## Plataformas (subir no banco da direita)
+
+- `scripts/cenario/plataforma.gd`: um `StaticBody2D` com essa script vira plataforma (grupo `plataformas`).
+  No chão ele bloqueia; **pulando** acima de `altura_topo` (banco direito: 59) dá para passar por cima e pousar.
+- A área em que dá para ficar em pé é o polígono do filho `Colisao` (ou `area_topo`, se preenchido).
+- Em cima: anda, pula, golpeia; saindo pela borda, cai. A sombra fica no topo da plataforma.
+- Ajuda no pouso: descendo por cima do banco, a personagem não sai da área dele até pousar (o topo é estreito).
+- No `Lutador`: `piso` = altura do chão embaixo dos pés (0 no piso); o impulso do pulo acontece uma vez só (`_decolou`).

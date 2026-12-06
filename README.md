@@ -1,13 +1,10 @@
 # Dead Frequency
 
-## ▶ Jogar / Play — Windows
+## ▶ Jogar / Play
 
-**[⬇ Baixar o jogo / Download the game (DeadFrequency_demo_windows.zip, 44 MB)](https://github.com/Davijitsu/dead-frequency/raw/main/downloads/DeadFrequency_demo_windows.zip)**
+Por enquanto não há executável para baixar: o jogo roda pelo Godot (veja **Editing the project** abaixo).
 
-**Não precisa instalar o Godot nem nada.** Extraia o zip e abra `DeadFrequency.exe`.
-Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**.
-
-*No Godot needed: unzip and run `DeadFrequency.exe` (Windows 64-bit).*
+*No downloadable build for now: run it from Godot (see below).*
 
 ---
 
@@ -67,7 +64,7 @@ Davi Silva and Akemi Sato are playable in the current demo (Davi alternates jab 
 
 ## Editing the project (developers only)
 
-To just play, use the download link at the top. To open and edit the source:
+To play or edit the source:
 
 1. Install [Godot 4.7](https://godotengine.org/).
 2. In Godot, choose **Import** and select `Dead_Frequency _ teste 2/DeadFrequency/project.godot`.
