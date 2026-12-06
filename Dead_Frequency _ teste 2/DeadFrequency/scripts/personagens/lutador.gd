@@ -28,11 +28,16 @@ signal golpe_bloqueado(dados: DadosAtaque, tempo_na_guarda: float)
 ## Levou um golpe (sem defender).
 signal atingido(dados: DadosAtaque)
 
-enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT }
+enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT, GRAB, GRAB_HOLD, GRAB_END, THROW }
 
 const ANIM_BLOCK := &"block"          # levanta a guarda e segura no último quadro
 const ANIM_BLOCK_END := &"block_end"  # abaixa a guarda
 const ACAO_BLOQUEAR := &"bloquear"
+const ANIM_GRAB := &"grab"            # estica os braços para agarrar
+const ANIM_GRAB_HOLD := &"grab_hold"  # segurando o oponente
+const ANIM_GRAB_END := &"grab_end"    # errou / soltou: volta à guarda
+const ANIM_THROW := &"throw"          # arremesso (soco enquanto segura)
+const ACAO_AGARRAR := &"agarrar"
 
 const ANIM_IDLE := &"idle"
 const ANIM_COMBAT_IDLE := &"combat_idle"
@@ -83,6 +88,20 @@ const ACAO_CHUTE := &"chute"
 @export var ataque_chute_2: DadosAtaque
 @export var ataque_soco_voador: DadosAtaque
 @export var ataque_chute_voador: DadosAtaque
+
+@export_group("Agarrar")
+## Agarrar (tecla U) e, segurando, soco = arremesso. Só quem tem a animação "grab".
+@export var ataque_arremesso: DadosAtaque
+## Alcance para agarrar: distância à frente (px no tamanho 1.0) e diferença de profundidade.
+@export var alcance_agarrar: float = 95.0
+@export var profundidade_agarrar: float = 16.0
+## Distância em que o oponente fica seguro, à frente (px no tamanho 1.0).
+@export var distancia_segurado: float = 62.0
+## Segundos segurando sem arremessar até o oponente escapar.
+@export var tempo_max_segurando: float = 1.6
+## Quadro do arremesso em que o oponente bate no chão.
+@export var quadro_impacto_arremesso: int = 5
+var _agarrado: Node2D
 ## Comando apertado um pouco antes da hora é guardado por este tempo (input buffer).
 @export_range(0.0, 0.4, 0.01, "suffix:s") var buffer_entrada: float = 0.12
 ## Golpe e Espaço "juntos": se o pulo vier até este tempo depois do golpe, vira golpe aéreo.
@@ -158,6 +177,22 @@ var _atordoado := 0.0           # HURT: segundos até voltar a se mexer
 @export var fator_empurrao_recebido: float = 2.0
 @export var fator_empurrao_defesa: float = 0.8
 
+@export_group("Voz")
+## Gritos ao golpear (kiai). Tocam só às vezes (sorteio + tempo mínimo) e nunca o mesmo
+## duas vezes seguidas, para não ficar repetitivo. Vazio = calado.
+@export var vozes_golpe: Array[AudioStream] = []
+@export_range(0.0, 1.0, 0.05) var chance_voz_golpe: float = 0.35
+## Segundos mínimos entre dois gritos.
+@export var intervalo_voz_golpe: float = 1.6
+## Depois de tantos golpes calada, o próximo grito é garantido (se o intervalo já passou).
+@export var golpes_ate_voz_garantida: int = 5
+## Variação aleatória do tom (+/-).
+@export var variacao_tom_voz: float = 0.06
+var _som_voz: AudioStreamPlayer
+var _ultima_voz_ms := -100000
+var _golpes_sem_voz := 0
+var _ultima_voz := -1
+
 
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -174,6 +209,9 @@ func _ready() -> void:
 	_som_acerto = AudioStreamPlayer.new()
 	_som_acerto.name = "SomAcerto"
 	add_child(_som_acerto)
+	_som_voz = AudioStreamPlayer.new()
+	_som_voz.name = "SomVoz"
+	add_child(_som_voz)
 	_hurtbox_base_y = hurtbox.position.y
 	_atualizar_perspectiva()
 	_mudar_estado(Estado.IDLE)
@@ -207,6 +245,14 @@ func _physics_process(delta: float) -> void:
 			_estado_bloqueio(delta)
 		Estado.HURT:
 			_estado_atingido(delta)
+		Estado.GRAB:
+			_estado_agarrar(delta)
+		Estado.GRAB_HOLD:
+			_estado_segurando(delta)
+		Estado.GRAB_END:
+			_estado_fim_agarrar(delta)
+		Estado.THROW:
+			_estado_arremesso(delta)
 
 	var vel_antes := velocity
 	var pos_antes := global_position
@@ -229,7 +275,7 @@ func _ler_comandos(delta: float) -> void:
 		_buffer[acao] -= delta
 		if _buffer[acao] <= 0.0:
 			_buffer.erase(acao)
-	for acao in [ACAO_PULAR, ACAO_SOCO, ACAO_CHUTE]:
+	for acao in [ACAO_PULAR, ACAO_SOCO, ACAO_CHUTE, ACAO_AGARRAR]:
 		if Input.is_action_just_pressed(acao):
 			_buffer[acao] = buffer_entrada
 	# Durante um soco alternável, o próximo soco fica guardado até o quadro de emenda.
@@ -271,6 +317,9 @@ func _verificar_corrida() -> void:
 
 func _mudar_estado(novo: Estado) -> void:
 	var anterior := estado
+	# Saiu do agarrão sem arremessar (apanhou, etc.): o oponente fica livre.
+	if _agarrado and novo != Estado.GRAB_HOLD and novo != Estado.THROW:
+		_soltar_agarrado()
 	estado = novo
 	_tempo_no_estado = 0.0
 	hitbox.desligar()
@@ -300,6 +349,18 @@ func _mudar_estado(novo: Estado) -> void:
 		Estado.HURT:
 			em_combate = true
 			_tocar(ANIM_COMBAT_IDLE, true)
+		Estado.GRAB:
+			em_combate = true
+			_tocar(ANIM_GRAB, true)
+		Estado.GRAB_HOLD:
+			_tocar(ANIM_GRAB_HOLD, true)
+		Estado.GRAB_END:
+			_tocar(ANIM_GRAB_END, true)
+		Estado.THROW:
+			_tocar(ANIM_THROW, true)
+			if ataque_arremesso:
+				_tocar_som(_som_golpe, ataque_arremesso.som_golpe)
+			_talvez_gritar()
 	if anterior != novo:
 		estado_mudou.emit(anterior, novo)
 
@@ -327,6 +388,10 @@ func _estado_chao(delta: float) -> void:
 func _tentar_acao_no_chao() -> bool:
 	if Input.is_action_pressed(ACAO_BLOQUEAR) and pode_bloquear():
 		_mudar_estado(Estado.BLOCK)
+		return true
+	if _tem(ACAO_AGARRAR) and pode_agarrar():
+		_consumir(ACAO_AGARRAR)
+		_mudar_estado(Estado.GRAB)
 		return true
 	if _tem(ACAO_PULAR):
 		_consumir(ACAO_PULAR)
@@ -564,6 +629,7 @@ func _iniciar_ataque(dados: DadosAtaque) -> void:
 	_tocar(dados.animacao, true)
 	_tocar_som(_som_golpe, dados.som_golpe)
 	ataque_iniciado.emit(dados)
+	_talvez_gritar()
 
 
 ## Soco 1 ou soco 2: alterna enquanto os socos vierem em sequência.
@@ -758,3 +824,138 @@ func _restaurar_velocidade_anim() -> void:
 ## Nome do estado atual (debug).
 func nome_estado() -> String:
 	return Estado.keys()[estado]
+
+
+# --------------------------------------------------------------------------- voz
+
+## Kiai ao golpear, só de vez em quando (ver grupo "Voz").
+func _talvez_gritar() -> void:
+	if vozes_golpe.is_empty():
+		return
+	_golpes_sem_voz += 1
+	if Time.get_ticks_msec() - _ultima_voz_ms < int(intervalo_voz_golpe * 1000.0):
+		return
+	if _golpes_sem_voz < golpes_ate_voz_garantida and randf() >= chance_voz_golpe:
+		return
+	var i := randi() % vozes_golpe.size()
+	if vozes_golpe.size() > 1 and i == _ultima_voz:
+		i = (i + 1 + randi() % (vozes_golpe.size() - 1)) % vozes_golpe.size()
+	_ultima_voz = i
+	_golpes_sem_voz = 0
+	_ultima_voz_ms = Time.get_ticks_msec()
+	_som_voz.stream = vozes_golpe[i]
+	_som_voz.pitch_scale = randf_range(1.0 - variacao_tom_voz, 1.0 + variacao_tom_voz)
+	_som_voz.play()
+
+
+# --------------------------------------------------------------------------- agarrar / arremessar
+
+## Só quem tem as animações de agarrar (por enquanto a Akemi) agarra.
+func pode_agarrar() -> bool:
+	return sprite.sprite_frames.has_animation(ANIM_GRAB) and sprite.sprite_frames.has_animation(ANIM_THROW)
+
+
+## Inimigo mais perto que dá para agarrar: à frente, no alcance e na mesma faixa de profundidade.
+func _procurar_agarravel() -> Node2D:
+	var melhor: Node2D = null
+	var melhor_dist := INF
+	var frente := -1.0 if olhando_esquerda else 1.0
+	for n in get_tree().get_nodes_in_group(&"inimigos"):
+		var alvo := n as Node2D
+		if alvo == null or not alvo.has_method(&"pode_ser_agarrado") or not alvo.pode_ser_agarrado():
+			continue
+		var dx := (alvo.global_position.x - global_position.x) * frente
+		var dy := absf(alvo.global_position.y - global_position.y)
+		if dx < 0.0 or dx > alcance_agarrar * _escala_atual or dy > profundidade_agarrar:
+			continue
+		if dx < melhor_dist:
+			melhor_dist = dx
+			melhor = alvo
+	return melhor
+
+
+## GRAB: estica os braços; no fim tenta pegar quem estiver na frente.
+func _estado_agarrar(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if not _anim_terminou:
+		return
+	var alvo := _procurar_agarravel()
+	if alvo and alvo.agarrar(self):
+		_agarrado = alvo
+		# Os dois corpos se sobrepõem enquanto ela segura: sem colisão entre eles
+		# (senão a física empurra a Akemi para trás a cada quadro).
+		_colidir_com(alvo, false)
+		_mudar_estado(Estado.GRAB_HOLD)
+		_posicionar_agarrado()
+	else:
+		_mudar_estado(Estado.GRAB_END)
+
+
+## GRAB_HOLD: segura o oponente na frente; soco = arremesso; demorou, ele escapa.
+func _estado_segurando(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if not is_instance_valid(_agarrado) or not _agarrado.esta_agarrado():
+		_agarrado = null
+		_mudar_estado(Estado.GRAB_END)
+		return
+	_posicionar_agarrado()
+	if _tem(ACAO_SOCO) and ataque_arremesso:
+		_consumir(ACAO_SOCO)
+		_mudar_estado(Estado.THROW)
+	elif _tempo_no_estado >= tempo_max_segurando:
+		_mudar_estado(Estado.GRAB_END)  # solta (ver _mudar_estado)
+
+
+## THROW: segura até o quadro do impacto, aí o oponente vai ao chão.
+func _estado_arremesso(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if _agarrado and is_instance_valid(_agarrado):
+		if sprite.frame >= quadro_impacto_arremesso:
+			var alvo := _agarrado
+			_agarrado = null
+			# Volta a colidir só depois que ele já caiu longe (evita um tranco na Akemi).
+			get_tree().create_timer(0.8).timeout.connect(_colidir_com.bind(alvo, true))
+			alvo.ser_arremessado(ataque_arremesso, self)
+			aplicar_hitstop(ataque_arremesso.hitstop)
+			_som_golpe.stop()
+			_tocar_som(_som_acerto, ataque_arremesso.som_acerto)
+			var hb := alvo.get_node_or_null(^"Hurtbox") as Hurtbox
+			golpe_acertou.emit(hb, ataque_arremesso)
+		else:
+			_posicionar_agarrado()
+	if _anim_terminou:
+		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+## GRAB_END: errou ou soltou; volta à guarda.
+func _estado_fim_agarrar(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if _anim_terminou:
+		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+func _posicionar_agarrado() -> void:
+	if not is_instance_valid(_agarrado):
+		return
+	var frente := -1.0 if olhando_esquerda else 1.0
+	_agarrado.segurar_em(global_position + Vector2(frente * distancia_segurado * _escala_atual, 0.0))
+
+
+func _soltar_agarrado() -> void:
+	if is_instance_valid(_agarrado):
+		_colidir_com(_agarrado, true)
+		_agarrado.soltar()
+	_agarrado = null
+
+
+## Liga / desliga a colisão física entre a Akemi e quem ela segura (nos dois sentidos).
+func _colidir_com(outro: Variant, colidir: bool) -> void:
+	if not is_instance_valid(outro) or not (outro is PhysicsBody2D):
+		return  # já saiu da cena
+	var corpo: PhysicsBody2D = outro
+	if colidir:
+		remove_collision_exception_with(corpo)
+		corpo.remove_collision_exception_with(self)
+	else:
+		add_collision_exception_with(corpo)
+		corpo.add_collision_exception_with(self)

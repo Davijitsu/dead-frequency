@@ -18,7 +18,8 @@ signal quebrou
 ## Segundos com os pedaços no chão antes de piscar; segundos piscando antes de sumir.
 @export var tempo_destrocos: float = 2.5
 @export var tempo_piscando: float = 1.0
-@export var som_quebra: AudioStream = preload("res://assets/audio/sfx/chute_impacto.mp3")
+@export var som_batida: AudioStream = preload("res://assets/audio/cenario/caixa_batendo.mp3")
+@export var som_quebra: AudioStream = preload("res://assets/audio/cenario/caixa_quebrando.mp3")
 
 const QUADROS := "res://assets/backgrounds/caixa/caixa_%02d.png"
 const TOTAL_QUADROS := 12
@@ -57,6 +58,7 @@ func _ao_receber_golpe(_dados: DadosAtaque, hitbox: Hitbox) -> void:
 	if i >= 0:
 		sprite.texture = _texturas[quadros_dano[i]]
 	_tremer(3.0 * _lado_longe_de(hitbox.dono if hitbox else null))
+	_tocar_som(som_batida, randf_range(0.93, 1.07))
 
 
 func _quebrar() -> void:
@@ -69,10 +71,7 @@ func _quebrar() -> void:
 	if sombra:
 		sombra.visible = false
 	z_index = -1  # pedaços no chão ficam embaixo de todo mundo
-	if som_quebra:
-		_som.stream = som_quebra
-		_som.pitch_scale = 0.75
-		_som.play()
+	_tocar_som(som_quebra, 1.0)
 	var t := create_tween()
 	for q in range(primeiro_quadro_quebra, TOTAL_QUADROS):
 		t.tween_callback(func() -> void: sprite.texture = _texturas[q])
@@ -100,3 +99,11 @@ func _lado_longe_de(quem: Node2D) -> float:
 		return 1.0
 	var lado := signf(global_position.x - quem.global_position.x)
 	return lado if lado != 0.0 else 1.0
+
+
+func _tocar_som(som: AudioStream, tom: float) -> void:
+	if som == null:
+		return
+	_som.stream = som
+	_som.pitch_scale = tom
+	_som.play()

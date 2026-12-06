@@ -35,6 +35,8 @@ const SHEETS := [
 	{"nome": "kick", "arquivo": "andread_kick.png", "colunas": 8, "linhas": 1, "ancora": "pe_tras", "juntar": 6},
 	# Jab (a outra mão): 6 quadros numa fileira; o 3 é o braço esticado.
 	{"nome": "jab", "arquivo": "andread_jab.png", "colunas": 6, "linhas": 1, "ancora": "pe_tras", "juntar": 6},
+	# Chute frontal (perna da frente): 4x2; 3..5 perna esticada.
+	{"nome": "front_kick", "arquivo": "andread_chute_frontal.png", "colunas": 4, "linhas": 2, "ancora": "pe_tras", "juntar": 6},
 ]
 
 ## Animações: nome, sheet, quadros, fps, loop.
@@ -53,6 +55,7 @@ const ANIMACOES := [
 	["punch", "punch", [0, 1, 2, 3, 4, 5, 6, 7], 13.0, false],
 	["kick", "kick", [0, 1, 2, 3, 4, 5, 6, 7], 12.0, false],
 	["jab", "jab", [0, 1, 2, 3, 4, 5], 14.0, false],
+	["front_kick", "front_kick", [0, 1, 2, 3, 4, 5, 6, 7], 13.0, false],
 ]
 
 

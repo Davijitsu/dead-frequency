@@ -64,6 +64,14 @@
 [ext_resource type="Texture2D" path="res://assets/characters/andread/jab_3.png" id="62"]
 [ext_resource type="Texture2D" path="res://assets/characters/andread/jab_4.png" id="63"]
 [ext_resource type="Texture2D" path="res://assets/characters/andread/jab_5.png" id="64"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_0.png" id="65"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_1.png" id="66"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_2.png" id="67"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_3.png" id="68"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_4.png" id="69"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_5.png" id="70"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_6.png" id="71"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread/front_kick_7.png" id="72"]
 
 [resource]
 animations = [{
@@ -308,4 +316,33 @@ animations = [{
 "loop": false,
 "name": &"jab",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("65")
+}, {
+"duration": 1.0,
+"texture": ExtResource("66")
+}, {
+"duration": 1.0,
+"texture": ExtResource("67")
+}, {
+"duration": 1.0,
+"texture": ExtResource("68")
+}, {
+"duration": 1.0,
+"texture": ExtResource("69")
+}, {
+"duration": 1.0,
+"texture": ExtResource("70")
+}, {
+"duration": 1.0,
+"texture": ExtResource("71")
+}, {
+"duration": 1.0,
+"texture": ExtResource("72")
+}],
+"loop": false,
+"name": &"front_kick",
+"speed": 13.0
 }]

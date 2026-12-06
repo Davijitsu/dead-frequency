@@ -56,6 +56,12 @@ const SHEETS := [
 	# Bloqueio (sheet HD 4x2, transparente): 0..3 levanta a guarda, 4..5 segura, 6..7 abaixa.
 	{"nome": "block", "arquivo": "akemi_block.png", "colunas": 4, "linhas": 2,
 		"escala": {"altura": 202.0}, "ancora": "pes"},
+	# Agarrar (sheet HD 4x2, transparente): 0..3 estica os braços, 4..5 segura, 6..7 volta à guarda.
+	{"nome": "grab", "arquivo": "akemi_grab.png", "colunas": 4, "linhas": 2,
+		"escala": {"altura": 202.0}, "ancora": "pes"},
+	# Arremesso (sheet HD 4x2): puxa, gira e joga o oponente no chão (impacto no 5).
+	{"nome": "throw", "arquivo": "akemi_throw.png", "colunas": 4, "linhas": 2,
+		"escala": {"altura": 202.0}, "ancora": "pes"},
 	{"nome": "karate_kick", "arquivo": "akemi_karate_kick.png", "colunas": 8, "linhas": 1,
 		"escala": {"fixa": ESCALA_COMBATE}, "ancora": "celula", "ref": Vector2(96, 208)},
 	# Pulo: 0 = agachar (chão), 1..5 = no ar, 6..7 = aterrissagem (chão).

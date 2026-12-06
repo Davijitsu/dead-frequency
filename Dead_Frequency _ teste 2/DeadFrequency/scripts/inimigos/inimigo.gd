@@ -24,7 +24,7 @@ signal derrotado
 ## Terminou de piscar no chão e saiu da cena.
 signal sumiu
 
-enum Estado { SEGUINDO, ATINGIDO, CAINDO, NO_CHAO, ATACANDO, BLOQUEANDO }
+enum Estado { SEGUINDO, ATINGIDO, CAINDO, NO_CHAO, ATACANDO, BLOQUEANDO, AGARRADO, DERRUBADO }
 
 const ANIM_IDLE := &"idle"
 const ANIM_WALK := &"walk"
@@ -43,6 +43,10 @@ const ANIM_BLOCK_END := &"block_end"
 @export var ataque_chute: DadosAtaque
 ## Jab (a outra mão): rápido e fraco; costuma emendar no soco (combo jab → soco).
 @export var ataque_jab: DadosAtaque
+## Chute frontal (perna da frente): reveza com o chute.
+@export var ataque_chute_frontal: DadosAtaque
+## Quando vai de chute: chance de ser o chute frontal.
+@export_range(0.0, 1.0, 0.05) var chance_chute_frontal: float = 0.5
 ## Chance de abrir com o jab.
 @export_range(0.0, 1.0, 0.05) var chance_jab: float = 0.45
 ## Sem jab: chance de escolher o soco (o resto é chute).
@@ -68,6 +72,14 @@ const ANIM_BLOCK_END := &"block_end"
 @export var recarga_apos_bloqueio: float = 0.3
 ## Multiplicador do empurrão quando bloqueia.
 @export var fator_empurrao_defesa: float = 1.0
+## Golpes repetitivos: depois de tantos golpes SEGUIDOS do mesmo tipo (soco ou chute),
+## ele "lê" o padrão e passa a defender — mesmo atordoado. Variar soco e chute evita isso.
+@export var golpes_repetidos_tolerados: int = 3
+@export_range(0.0, 1.0, 0.05) var chance_bloqueio_repetitivo: float = 0.8
+## Golpes com mais de tantos segundos entre eles não contam como sequência.
+@export var janela_repeticao: float = 1.2
+## Agarrão: só aceita com a vida nesta fração do máximo ou menos; antes disso se defende.
+@export_range(0.0, 1.0, 0.05) var vida_para_agarrar: float = 0.5
 
 @export_group("Movimento")
 ## Velocidade de caminhada (px/s no tamanho 1.0).
@@ -87,6 +99,25 @@ const ANIM_BLOCK_END := &"block_end"
 @export var fator_empurrao: float = 2.5
 ## Empurrão para trás ao cair (px/s no tamanho 1.0).
 @export var empurrao_queda: float = 260.0
+
+@export_group("Voz")
+## Gemido ao apanhar: toca só às vezes (sorteio + tempo mínimo), para não ficar repetitivo.
+@export var voz_dano: AudioStream = preload("res://assets/audio/vozes/andread_dano.mp3")
+## Grito ao ser derrotado (sempre toca).
+@export var voz_morte: AudioStream = preload("res://assets/audio/vozes/andread_morte.mp3")
+@export_range(0.0, 1.0, 0.05) var chance_voz_dano: float = 0.3
+## Segundos mínimos entre dois gemidos.
+@export var intervalo_voz_dano: float = 2.5
+## Depois de tantos golpes calado, o próximo gemido é garantido (se o intervalo já passou).
+@export var golpes_ate_voz_garantida: int = 6
+## Variação aleatória do tom (+/-), para o mesmo som não soar idêntico.
+@export var variacao_tom_voz: float = 0.07
+
+@export_group("Arremessado")
+## Deitado depois de ser arremessado (sem morrer), antes de levantar.
+@export var tempo_deitado_arremesso: float = 0.7
+## Velocidade da animação de levantar (a queda tocada de trás para frente).
+@export var velocidade_levantar: float = 1.6
 
 @export_group("Derrota")
 ## Segundos deitado, parado, antes de começar a piscar.
@@ -121,15 +152,24 @@ var _olhando_esquerda := true
 var _recarga := 0.0
 var _ataque: DadosAtaque
 var _combo_pendente := false
+var _tipo_ultimo_golpe := ""
+var _ms_ultimo_golpe := -100000
+var _repeticoes := 0
+var _tempo_agarrado := 0.0
+var _levantando := false
 var _bloqueios_seguidos := 0
 var _guarda := 0.0
 var _baixando_guarda := false
 var _som_golpe: AudioStreamPlayer
 var _som_acerto: AudioStreamPlayer
+var _som_voz: AudioStreamPlayer
+var _ultima_voz_ms := -100000
+var _golpes_sem_voz := 0
 
 
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	add_to_group(&"inimigos")
 	vida = vida_max
 	hurtbox.dono = self
 	hurtbox.defesa = _defende
@@ -141,6 +181,7 @@ func _ready() -> void:
 	sprite.frame_changed.connect(_ao_mudar_quadro)
 	_som_golpe = _criar_som()
 	_som_acerto = _criar_som()
+	_som_voz = _criar_som()
 	_recarga = recarga_inicial
 	_hurtbox_base_y = hurtbox.position.y
 	_atualizar_perspectiva()
@@ -192,6 +233,15 @@ func _physics_process(delta: float) -> void:
 		Estado.NO_CHAO:
 			_no_chao(delta)
 			return
+		Estado.AGARRADO:
+			velocity = Vector2.ZERO
+			_tempo_agarrado += delta
+			if _tempo_agarrado > 5.0:  # segurança: quem segurava sumiu
+				soltar()
+			_atualizar_perspectiva()
+			return
+		Estado.DERRUBADO:
+			_derrubado(delta)
 	move_and_slide()
 	_atualizar_perspectiva()
 
@@ -250,7 +300,7 @@ func _atacar() -> void:
 	if ataque_jab and randf() < chance_jab:
 		d = ataque_jab
 	else:
-		d = ataque_soco if randf() < chance_soco else ataque_chute
+		d = ataque_soco if randf() < chance_soco else _escolher_chute()
 	if d == null:
 		d = ataque_soco if ataque_soco else ataque_chute
 	if d == null:
@@ -313,6 +363,7 @@ func _atualizar_hitbox() -> void:
 
 ## Callable da Hurtbox: true = bloqueou (o golpe não entra).
 func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
+	var repetitivo := _registrar_golpe(dados)
 	var atacante: Node2D = hb.dono if hb else null
 	if atacante == null:
 		return false
@@ -323,14 +374,17 @@ func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
 				return false
 			if lado != 0.0 and (lado < 0.0) != _olhando_esquerda:
 				return false  # pelas costas
-		Estado.SEGUINDO:
-			if _bloqueios_seguidos >= max_bloqueios_seguidos or randf() >= chance_bloqueio:
-				_bloqueios_seguidos = 0
-				return false
+		Estado.SEGUINDO, Estado.ATINGIDO:
+			# Repetiu o mesmo tipo de golpe: defende com chance alta, até saindo do atordoamento.
+			var le_padrao := repetitivo and randf() < chance_bloqueio_repetitivo
+			if not le_padrao:
+				if estado == Estado.ATINGIDO:
+					return false  # atordoado só defende golpe repetitivo
+				if _bloqueios_seguidos >= max_bloqueios_seguidos or randf() >= chance_bloqueio:
+					_bloqueios_seguidos = 0
+					return false
 			_virar_para(atacante.global_position.x)
-			estado = Estado.BLOQUEANDO
-			_baixando_guarda = false
-			_tocar(ANIM_BLOCK)
+			_entrar_guarda()
 		_:
 			return false  # atacando, atordoado ou caído: não defende
 	_bloqueios_seguidos += 1
@@ -381,8 +435,8 @@ func _tocar(anim: StringName) -> void:
 
 # --------------------------------------------------------------------------- golpes
 
-func _ao_receber_golpe(dados: DadosAtaque, hitbox: Hitbox) -> void:
-	if estado == Estado.CAINDO or estado == Estado.NO_CHAO:
+func _ao_receber_golpe(dados: DadosAtaque, hb: Hitbox) -> void:
+	if estado == Estado.CAINDO or estado == Estado.NO_CHAO or estado == Estado.DERRUBADO:
 		return
 	# Apanhar interrompe o golpe e a guarda.
 	hitbox.desligar()
@@ -392,7 +446,7 @@ func _ao_receber_golpe(dados: DadosAtaque, hitbox: Hitbox) -> void:
 	_recarga = maxf(_recarga, recarga_apos_bloqueio + 0.4)
 	vida = maxi(vida - dados.dano, 0)
 	vida_mudou.emit(vida, vida_max)
-	var atacante: Node2D = hitbox.dono if hitbox and hitbox.dono else null
+	var atacante: Node2D = hb.dono if hb and hb.dono else null
 	var lado := signf(global_position.x - atacante.global_position.x) if atacante else -1.0
 	if lado == 0.0:
 		lado = 1.0
@@ -402,6 +456,7 @@ func _ao_receber_golpe(dados: DadosAtaque, hitbox: Hitbox) -> void:
 	if vida == 0:
 		_cair(lado)
 		return
+	_talvez_gemer()
 	_hitstop = dados.hitstop
 	velocity = Vector2(lado * dados.knockback.x * fator_empurrao * _escala, 0.0)
 	estado = Estado.ATINGIDO
@@ -426,6 +481,7 @@ func _cair(lado: float) -> void:
 	velocity = Vector2(lado * empurrao_queda * _escala, 0.0)
 	_tocar(ANIM_KNOCKDOWN)
 	derrotado.emit()
+	_falar(voz_morte, 0.5 * variacao_tom_voz)
 
 
 func _no_chao(delta: float) -> void:
@@ -451,3 +507,153 @@ func _atualizar_perspectiva() -> void:
 	hurtbox.position = Vector2(0.0, _hurtbox_base_y * _escala)
 	hurtbox.scale = Vector2.ONE * _escala
 	_atualizar_hitbox()
+
+
+# --------------------------------------------------------------------------- voz
+
+## Gemido ao apanhar só de vez em quando: respeita o intervalo mínimo, sorteia a chance
+## e garante um gemido depois de vários golpes calado.
+func _talvez_gemer() -> void:
+	_golpes_sem_voz += 1
+	if Time.get_ticks_msec() - _ultima_voz_ms < int(intervalo_voz_dano * 1000.0):
+		return
+	if _golpes_sem_voz < golpes_ate_voz_garantida and randf() >= chance_voz_dano:
+		return
+	_falar(voz_dano, variacao_tom_voz)
+
+
+func _falar(som: AudioStream, variacao: float) -> void:
+	if som == null:
+		return
+	_golpes_sem_voz = 0
+	_ultima_voz_ms = Time.get_ticks_msec()
+	_tocar_som(_som_voz, som, 0.0, randf_range(1.0 - variacao, 1.0 + variacao))
+
+
+func _escolher_chute() -> DadosAtaque:
+	if ataque_chute_frontal and (ataque_chute == null or randf() < chance_chute_frontal):
+		return ataque_chute_frontal
+	return ataque_chute
+
+
+# --------------------------------------------------------------------------- agarrado / arremessado
+
+## Dá para agarrar agora? (de pé, sem estar caído nem já seguro)
+func pode_ser_agarrado() -> bool:
+	return vida > 0 and estado in [Estado.SEGUINDO, Estado.ATACANDO, Estado.BLOQUEANDO, Estado.ATINGIDO]
+
+
+func esta_agarrado() -> bool:
+	return estado == Estado.AGARRADO
+
+
+## Alguém tentou agarrar. Com bastante vida ele se defende (devolve false);
+## machucado (vida <= vida_para_agarrar), para tudo e fica atordoado na mão de quem agarrou.
+func agarrar(por: Node2D) -> bool:
+	if not pode_ser_agarrado():
+		return false
+	# Ainda inteiro: não se deixa agarrar — levanta a guarda e contra-ataca logo.
+	if vida > int(vida_max * vida_para_agarrar):
+		if por:
+			_virar_para(por.global_position.x)
+		_entrar_guarda()
+		_guarda = tempo_guarda
+		_recarga = minf(_recarga, recarga_apos_bloqueio)
+		return false
+	hitbox.desligar()
+	_ataque = null
+	_combo_pendente = false
+	_baixando_guarda = false
+	velocity = Vector2.ZERO
+	estado = Estado.AGARRADO
+	_tempo_agarrado = 0.0
+	if por:
+		_virar_para(por.global_position.x)
+	_tocar(ANIM_HIT_HEAD)
+	sprite.frame = mini(2, sprite.sprite_frames.get_frame_count(ANIM_HIT_HEAD) - 1)
+	sprite.pause()
+	return true
+
+
+## Quem segura o posiciona (ponto no chão).
+func segurar_em(pos: Vector2) -> void:
+	global_position = pos
+	_atualizar_perspectiva()
+
+
+## Escapou / foi solto sem arremesso.
+func soltar() -> void:
+	if estado != Estado.AGARRADO:
+		return
+	estado = Estado.SEGUINDO
+	_recarga = maxf(_recarga, 0.6)
+	sprite.play(ANIM_IDLE)
+
+
+## Arremessado: leva o dano e vai ao chão. Se ainda tem vida, levanta depois.
+func ser_arremessado(dados: DadosAtaque, por: Node2D) -> void:
+	if estado == Estado.CAINDO or estado == Estado.NO_CHAO or estado == Estado.DERRUBADO:
+		return
+	var lado := signf(global_position.x - por.global_position.x) if por else 1.0
+	if lado == 0.0:
+		lado = 1.0
+	vida = maxi(vida - (dados.dano if dados else 20), 0)
+	vida_mudou.emit(vida, vida_max)
+	_piscar_branco()
+	if vida == 0:
+		_cair(lado)
+		return
+	_talvez_gemer()
+	estado = Estado.DERRUBADO
+	_levantando = false
+	_tempo_no_chao = 0.0
+	hurtbox.set_deferred(&"monitorable", false)  # no chão não apanha
+	velocity = Vector2(lado * empurrao_queda * _escala, 0.0)
+	_tocar(ANIM_KNOCKDOWN)
+
+
+func _derrubado(delta: float) -> void:
+	_frear(delta, 3.0)
+	if _levantando:
+		if _anim_terminou:
+			_levantando = false
+			sprite.speed_scale = 1.0
+			hurtbox.set_deferred(&"monitorable", true)
+			estado = Estado.SEGUINDO
+			_recarga = maxf(_recarga, 0.8)
+			sprite.play(ANIM_IDLE)
+		return
+	if not _anim_terminou:
+		return
+	velocity = Vector2.ZERO
+	_tempo_no_chao += delta
+	if _tempo_no_chao >= tempo_deitado_arremesso:
+		# Levantar = a queda de trás para frente.
+		_levantando = true
+		_anim_terminou = false
+		sprite.play_backwards(ANIM_KNOCKDOWN)
+		sprite.speed_scale = velocidade_levantar
+
+
+# --------------------------------------------------------------------------- leitura do jogador
+
+## Anota o golpe que chegou e diz se ele já é repetitivo (mesmo tipo seguido demais).
+func _registrar_golpe(dados: DadosAtaque) -> bool:
+	var tipo := "chute" if _e_chute(dados) else "soco"
+	var agora := Time.get_ticks_msec()
+	if tipo == _tipo_ultimo_golpe and agora - _ms_ultimo_golpe <= int(janela_repeticao * 1000.0):
+		_repeticoes += 1
+	else:
+		_repeticoes = 1
+	_tipo_ultimo_golpe = tipo
+	_ms_ultimo_golpe = agora
+	return _repeticoes > golpes_repetidos_tolerados
+
+
+func _entrar_guarda() -> void:
+	hitbox.desligar()
+	_ataque = null
+	_combo_pendente = false
+	estado = Estado.BLOQUEANDO
+	_baixando_guarda = false
+	_tocar(ANIM_BLOCK)

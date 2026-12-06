@@ -160,5 +160,175 @@ func _rodar() -> void:
 	checar(golpes_recebidos.has(&"jab"), "jab acerta a Akemi (%s)" % [golpes_recebidos])
 	checar(estado.hp < hp2, "combo tira vida (%d -> %d)" % [hp2, estado.hp])
 
+	# --- 7) Voz: gemido só às vezes; grito de derrota sempre
+	checar(andread.voz_dano != null and andread.voz_morte != null, "Andread tem sons de dano e de morte")
+	andread._recarga = 99.0
+	andread.vida = 10000
+	andread.vida_max = 10000
+	var soco: DadosAtaque = load("res://resources/ataques/akemi_soco.tres")
+	var gemidos := 0
+	var ultima: int = andread._ultima_voz_ms
+	for k in 20:  # 20 golpes em ~3 s
+		andread._ao_receber_golpe(soco, null)
+		if andread._ultima_voz_ms != ultima:
+			gemidos += 1
+			ultima = andread._ultima_voz_ms
+		await quadros(9)
+	checar(gemidos >= 1 and gemidos <= 3, "gemido só às vezes (%d em 20 golpes)" % gemidos)
+	andread.vida = 1
+	andread.estado = Inimigo.Estado.SEGUINDO
+	andread._ao_receber_golpe(soco, null)
+	checar(andread._som_voz.stream == andread.voz_morte and andread._som_voz.playing, "grito ao ser derrotado")
+
+	# --- 8) Kiai da Akemi: só às vezes, nunca o mesmo duas vezes seguidas
+	checar(akemi.vozes_golpe.size() == 2, "Akemi tem 2 gritos de golpe")
+	var gritos: Array[int] = []
+	var ultimo_grito: int = akemi._ultima_voz_ms
+	var dados_soco: DadosAtaque = load("res://resources/ataques/akemi_soco.tres")
+	for k in 30:  # 30 golpes em ~4,5 s
+		akemi._talvez_gritar()
+		if akemi._ultima_voz_ms != ultimo_grito:
+			gritos.append(akemi._ultima_voz)
+			ultimo_grito = akemi._ultima_voz_ms
+		await quadros(9)
+	var repetiu := false
+	for k in range(1, gritos.size()):
+		repetiu = repetiu or gritos[k] == gritos[k - 1]
+	checar(gritos.size() >= 2 and gritos.size() <= 4, "kiai só às vezes (%d em 30 golpes)" % gritos.size())
+	checar(not repetiu, "kiai não repete o mesmo seguido (%s)" % [gritos])
+
+	# --- 9) Chute frontal do Andread acerta a Akemi
+	var a2: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(a2)
+	a2.alvo = akemi
+	checar(a2.sprite.sprite_frames.has_animation(&"front_kick"), "Andread tem animação front_kick")
+	a2.chance_bloqueio = 0.0
+	a2.chance_jab = 0.0
+	a2.chance_soco = 0.0
+	a2.chance_chute_frontal = 1.0
+	akemi.olhando_esquerda = false
+	a2.global_position = akemi.global_position + Vector2(90, 0)
+	await quadros(2)
+	a2._recarga = 0.0
+	var chutes: Array[StringName] = []
+	var reg2 := func(d: DadosAtaque, _hb: Hitbox) -> void: chutes.append(d.animacao)
+	akemi.hurtbox.golpe_recebido.connect(reg2)
+	for i in 120:
+		await physics_frame
+		if not chutes.is_empty():
+			break
+	akemi.hurtbox.golpe_recebido.disconnect(reg2)
+	checar(chutes.has(&"front_kick"), "chute frontal acerta a Akemi (%s)" % [chutes])
+
+	# --- 10) Agarrar (U) e arremessar (soco segurando)
+	checar(InputMap.has_action(&"agarrar"), "ação agarrar existe (U)")
+	checar(akemi.pode_agarrar(), "Akemi tem animações de agarrar e arremessar")
+	if is_instance_valid(a2):
+		a2.queue_free()
+	await quadros(30)
+	var a3: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(a3)
+	a3.chance_bloqueio = 0.0
+	a3._recarga = 99.0
+	akemi.olhando_esquerda = false
+	a3.global_position = akemi.global_position + Vector2(70, 0)
+	await quadros(3)
+	a3._recarga = 99.0
+	# Com a vida cheia ele não se deixa agarrar: levanta a guarda.
+	Input.action_press(&"agarrar")
+	await quadros(2)
+	Input.action_release(&"agarrar")
+	var recusou := false
+	for i in 60:
+		await physics_frame
+		if a3.estado == Inimigo.Estado.BLOQUEANDO:
+			recusou = true
+		if akemi.estado == Lutador.Estado.COMBAT_IDLE and i > 10:
+			break
+	checar(recusou and not a3.esta_agarrado(), "vida cheia: Andread recusa o agarrão (guarda)")
+	await quadros(60)
+	a3.vida = 40  # machucado: agora aceita
+	a3._recarga = 99.0
+	akemi.olhando_esquerda = false
+	a3.global_position = akemi.global_position + Vector2(70, 0)
+	await quadros(3)
+	Input.action_press(&"agarrar")
+	await quadros(2)
+	Input.action_release(&"agarrar")
+	var segurou := false
+	for i in 60:
+		await physics_frame
+		if akemi.estado == Lutador.Estado.GRAB_HOLD:
+			segurou = true
+			break
+	checar(segurou and a3.esta_agarrado(), "U agarra o Andread")
+	var x_segurando := akemi.global_position.x
+	await quadros(30)
+	checar(absf(akemi.global_position.x - x_segurando) < 2.0, "segurando, a Akemi não anda para trás (%.1f px)" % (akemi.global_position.x - x_segurando))
+	var vida_a3 := a3.vida
+	var score_a := estado.score
+	Input.action_press(&"soco")
+	await quadros(2)
+	Input.action_release(&"soco")
+	var arremessou := false
+	for i in 90:
+		await physics_frame
+		if a3.estado == Inimigo.Estado.DERRUBADO:
+			arremessou = true
+			break
+	checar(arremessou, "soco segurando = arremesso, Andread vai ao chão")
+	checar(a3.vida < vida_a3, "arremesso tira vida (%d -> %d)" % [vida_a3, a3.vida])
+	checar(estado.score > score_a, "arremesso dá pontos")
+	var levantou := false
+	for i in 240:
+		await physics_frame
+		if a3.estado == Inimigo.Estado.SEGUINDO:
+			levantou = true
+			break
+	checar(levantou, "Andread levanta depois do arremesso")
+	await quadros(3)
+	checar(a3.hurtbox.monitorable, "de pé, volta a poder apanhar")
+	# Agarrar no vazio: volta para a guarda
+	a3.global_position = akemi.global_position + Vector2(400, 0)
+	a3.alvo = null
+	await quadros(30)
+	Input.action_press(&"agarrar")
+	await quadros(2)
+	Input.action_release(&"agarrar")
+	var voltou := false
+	for i in 90:
+		await physics_frame
+		if akemi.estado == Lutador.Estado.COMBAT_IDLE:
+			voltou = true
+			break
+	checar(voltou, "agarrar no vazio volta para a guarda")
+
+	# --- 11) Golpes repetitivos: o mesmo tipo seguido demais ele passa a defender
+	var a4: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(a4)
+	a4.chance_bloqueio = 0.0
+	a4.chance_bloqueio_repetitivo = 1.0
+	await quadros(2)
+	a4._recarga = 99.0
+	var soco_rep: DadosAtaque = load("res://resources/ataques/akemi_soco.tres")
+	var chute_rep: DadosAtaque = load("res://resources/ataques/akemi_chute.tres")
+	var hb_ak: Hitbox = akemi.hitbox
+	a4.global_position = akemi.global_position + Vector2(80, 0)
+	akemi.olhando_esquerda = false
+	a4._virar_para(akemi.global_position.x)
+	var entrou: Array[bool] = []
+	for k in 5:
+		entrou.append(a4.hurtbox.receber_golpe(soco_rep, hb_ak))
+		await quadros(12)
+	checar(entrou[0] and entrou[1] and entrou[2], "3 socos seguidos entram (%s)" % [entrou])
+	checar(not entrou[3], "4º soco seguido: ele lê o padrão e defende (%s)" % [entrou])
+	await quadros(60)
+	a4._recarga = 99.0
+	var variado: Array[bool] = []
+	for dd in [soco_rep, chute_rep, soco_rep, chute_rep, soco_rep]:
+		variado.append(a4.hurtbox.receber_golpe(dd, hb_ak))
+		await quadros(12)
+	checar(not variado.has(false), "alternando soco e chute os golpes entram (%s)" % [variado])
+
 	print("\n%d ok, %d falhas" % [ok, falhas])
 	quit(1 if falhas > 0 else 0)

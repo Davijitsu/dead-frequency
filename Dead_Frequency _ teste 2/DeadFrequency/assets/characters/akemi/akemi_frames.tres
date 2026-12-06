@@ -91,6 +91,22 @@
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/block_5.png" id="b5"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/block_6.png" id="b6"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/block_7.png" id="b7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_0.png" id="g0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_1.png" id="g1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_2.png" id="g2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_3.png" id="g3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_4.png" id="g4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_5.png" id="g5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_6.png" id="g6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/grab_7.png" id="g7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_0.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_1.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_3.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_4.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_5.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_6.png" id="t6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/throw_7.png" id="t7"]
 
 [resource]
 animations = [{
@@ -430,4 +446,72 @@ animations = [{
 "loop": false,
 "name": &"block_end",
 "speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("g0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g3")
+}],
+"loop": false,
+"name": &"grab",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("g4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g5")
+}],
+"loop": true,
+"name": &"grab_hold",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("g6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g7")
+}],
+"loop": false,
+"name": &"grab_end",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("t0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t7")
+}],
+"loop": false,
+"name": &"throw",
+"speed": 12.0
 }]
