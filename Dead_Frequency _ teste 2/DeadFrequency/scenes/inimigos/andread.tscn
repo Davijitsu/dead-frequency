@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/combate/hitbox.gd" id="5"]
 [ext_resource type="Resource" path="res://resources/ataques/andread_soco.tres" id="6"]
 [ext_resource type="Resource" path="res://resources/ataques/andread_chute.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/ataques/andread_jab.tres" id="8"]
 
 [sub_resource type="RectangleShape2D" id="ShapePes"]
 size = Vector2(60, 10)
@@ -23,6 +24,7 @@ motion_mode = 1
 script = ExtResource("1")
 ataque_soco = ExtResource("6")
 ataque_chute = ExtResource("7")
+ataque_jab = ExtResource("8")
 
 [node name="Sombra" type="Node2D" parent="."]
 script = ExtResource("2")

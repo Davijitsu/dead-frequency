@@ -33,6 +33,8 @@ const SHEETS := [
 	{"nome": "block", "arquivo": "andread_block.png", "colunas": 8, "linhas": 1, "ancora": "pe_tras", "juntar": 6},
 	{"nome": "punch", "arquivo": "andread_punch.png", "colunas": 8, "linhas": 1, "ancora": "pe_tras", "juntar": 6},
 	{"nome": "kick", "arquivo": "andread_kick.png", "colunas": 8, "linhas": 1, "ancora": "pe_tras", "juntar": 6},
+	# Jab (a outra mão): 6 quadros numa fileira; o 3 é o braço esticado.
+	{"nome": "jab", "arquivo": "andread_jab.png", "colunas": 6, "linhas": 1, "ancora": "pe_tras", "juntar": 6},
 ]
 
 ## Animações: nome, sheet, quadros, fps, loop.
@@ -50,6 +52,7 @@ const ANIMACOES := [
 	# Golpes: quadros ativos (hitbox) definidos em resources/ataques/andread_*.tres.
 	["punch", "punch", [0, 1, 2, 3, 4, 5, 6, 7], 13.0, false],
 	["kick", "kick", [0, 1, 2, 3, 4, 5, 6, 7], 12.0, false],
+	["jab", "jab", [0, 1, 2, 3, 4, 5], 14.0, false],
 ]
 
 

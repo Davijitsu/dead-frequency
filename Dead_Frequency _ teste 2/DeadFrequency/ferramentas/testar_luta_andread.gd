@@ -136,5 +136,29 @@ func _rodar() -> void:
 	checar(andread.vida < vida0, "soco sem bloqueio tira vida (%d -> %d)" % [vida0, andread.vida])
 	checar(estado.score > score0, "soco que entra dá pontos")
 
+	# --- 6) Combo jab → soco: dois golpes seguidos, sem voltar para a guarda
+	checar(andread.sprite.sprite_frames.has_animation(&"jab"), "Andread tem animação jab")
+	await quadros(120)
+	andread.chance_jab = 1.0
+	andread.chance_combo = 1.0
+	akemi.olhando_esquerda = false
+	andread.global_position = akemi.global_position + Vector2(90, 0)
+	andread._recarga = 0.0
+	var golpes_recebidos: Array[StringName] = []
+	var registrar := func(d: DadosAtaque, _hb: Hitbox) -> void: golpes_recebidos.append(d.animacao)
+	akemi.hurtbox.golpe_recebido.connect(registrar)
+	var hp2 := estado.hp
+	var anims: Array[StringName] = []
+	for i in 150:
+		await physics_frame
+		if andread.estado == Inimigo.Estado.ATACANDO and (anims.is_empty() or anims[-1] != andread.sprite.animation):
+			anims.append(andread.sprite.animation)
+		if andread.estado == Inimigo.Estado.SEGUINDO and anims.size() >= 2:
+			break
+	akemi.hurtbox.golpe_recebido.disconnect(registrar)
+	checar(anims.size() >= 2 and anims[0] == &"jab" and anims[1] == &"punch", "jab emenda no soco (%s)" % [anims])
+	checar(golpes_recebidos.has(&"jab"), "jab acerta a Akemi (%s)" % [golpes_recebidos])
+	checar(estado.hp < hp2, "combo tira vida (%d -> %d)" % [hp2, estado.hp])
+
 	print("\n%d ok, %d falhas" % [ok, falhas])
 	quit(1 if falhas > 0 else 0)

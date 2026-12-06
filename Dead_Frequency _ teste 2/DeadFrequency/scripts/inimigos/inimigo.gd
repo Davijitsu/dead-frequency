@@ -41,8 +41,14 @@ const ANIM_BLOCK_END := &"block_end"
 @export_group("Ataque")
 @export var ataque_soco: DadosAtaque
 @export var ataque_chute: DadosAtaque
-## Chance de escolher o soco (o resto é chute).
+## Jab (a outra mão): rápido e fraco; costuma emendar no soco (combo jab → soco).
+@export var ataque_jab: DadosAtaque
+## Chance de abrir com o jab.
+@export_range(0.0, 1.0, 0.05) var chance_jab: float = 0.45
+## Sem jab: chance de escolher o soco (o resto é chute).
 @export_range(0.0, 1.0, 0.05) var chance_soco: float = 0.65
+## Chance de o jab emendar no soco (a partir de cancelar_a_partir_do_quadro do jab).
+@export_range(0.0, 1.0, 0.05) var chance_combo: float = 0.6
 ## Espera entre ataques (sorteada entre min e max, segundos).
 @export var recarga_min: float = 1.5
 @export var recarga_max: float = 2.5
@@ -114,6 +120,7 @@ var _tempo_no_chao := 0.0
 var _olhando_esquerda := true
 var _recarga := 0.0
 var _ataque: DadosAtaque
+var _combo_pendente := false
 var _bloqueios_seguidos := 0
 var _guarda := 0.0
 var _baixando_guarda := false
@@ -239,14 +246,25 @@ func _alvo_pode_apanhar() -> bool:
 # --------------------------------------------------------------------------- ataque
 
 func _atacar() -> void:
-	var d := ataque_soco if randf() < chance_soco else ataque_chute
+	var d: DadosAtaque
+	if ataque_jab and randf() < chance_jab:
+		d = ataque_jab
+	else:
+		d = ataque_soco if randf() < chance_soco else ataque_chute
 	if d == null:
 		d = ataque_soco if ataque_soco else ataque_chute
 	if d == null:
 		return
+	_combo_pendente = d == ataque_jab and ataque_soco != null and randf() < chance_combo
+	_iniciar_golpe(d)
+
+
+func _iniciar_golpe(d: DadosAtaque) -> void:
+	hitbox.desligar()
 	_ataque = d
 	estado = Estado.ATACANDO
-	_virar_para(alvo.global_position.x)
+	if alvo and is_instance_valid(alvo):
+		_virar_para(alvo.global_position.x)
 	hitbox.iniciar_golpe(d)
 	_atualizar_hitbox()
 	_tocar(d.animacao)
@@ -254,6 +272,14 @@ func _atacar() -> void:
 
 func _ao_mudar_quadro() -> void:
 	if estado != Estado.ATACANDO or _ataque == null:
+		return
+	# Combo: o jab emenda no soco sem voltar para a guarda.
+	if _combo_pendente and _ataque.cancelar_a_partir_do_quadro >= 0 \
+			and sprite.frame >= _ataque.cancelar_a_partir_do_quadro:
+		_combo_pendente = false
+		if alvo and is_instance_valid(alvo):
+			_virar_para(alvo.global_position.x)
+		_iniciar_golpe(ataque_soco)
 		return
 	var ativo := _ataque.quadros_ativos.has(sprite.frame)
 	if ativo and not hitbox.esta_ligada():
@@ -361,6 +387,7 @@ func _ao_receber_golpe(dados: DadosAtaque, hitbox: Hitbox) -> void:
 	# Apanhar interrompe o golpe e a guarda.
 	hitbox.desligar()
 	_ataque = null
+	_combo_pendente = false
 	_baixando_guarda = false
 	_recarga = maxf(_recarga, recarga_apos_bloqueio + 0.4)
 	vida = maxi(vida - dados.dano, 0)
