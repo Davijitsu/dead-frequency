@@ -125,10 +125,22 @@ Run from the project folder with the Godot console executable:
 ```
 Godot_console.exe --headless --path . -s "<absolute path>/ferramentas/testar_luta_andread.gd"
 Godot_console.exe --headless --path . -s "<absolute path>/ferramentas/testar_hud.gd"
+Godot_console.exe --headless --path . -s "<absolute path>/ferramentas/testar_contra_provocacao.gd"
 ```
 
 `testar_luta_andread.gd` covers the fight, the AI, the stats sheet, Davi, the food, the voices, Davi's block poses and alternating kick.
-The perfect-parry check is timing-sensitive and sometimes fails once; run it again before assuming a bug.
+Each timed step waits for Andread to be idle first and presses block by the time left until the hit, so the test gives the same result every run (24 of 24 clean).
+`testar_contra_provocacao.gd` covers the counter attack (perfect parry + KI, punch or kick choice, default strike) and the taunts (KI cost, two random taunts, enemy anger).
+
+## Demos (watch only)
+
+Open straight in the gym and play by themselves in a loop; close the window to stop:
+
+```
+Godot.exe --path . -s res://ferramentas/demo_tudo.gd      # counters and taunts, Akemi and Davi
+Godot.exe --path . -s res://ferramentas/demo_counter.gd   # counters only
+Godot.exe --path . -s res://ferramentas/demo_taunt.gd     # taunts only
+```
 
 ## Backup
 
