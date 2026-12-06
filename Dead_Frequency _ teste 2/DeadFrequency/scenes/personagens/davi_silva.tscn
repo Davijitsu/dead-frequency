@@ -15,6 +15,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_soco_forte.mp3" id="voz1"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_soco_forte_2.mp3" id="voz2"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_derrotado.mp3" id="voz_derrota"]
+[ext_resource type="Resource" path="res://resources/ataques/davi_counter_soco.tres" id="contra_soco"]
+[ext_resource type="Resource" path="res://resources/ataques/davi_counter_chute.tres" id="contra_chute"]
 
 [sub_resource type="RectangleShape2D" id="ShapePes"]
 size = Vector2(60, 10)
@@ -44,6 +46,8 @@ ataque_arremesso = ExtResource("9")
 quadro_impacto_arremesso = 7
 ataque_soco_voador = ExtResource("10")
 ataque_chute_voador = ExtResource("11")
+ataque_contra_soco = ExtResource("contra_soco")
+ataque_contra_chute = ExtResource("contra_chute")
 passada_ciclo = 160.0
 passada_ciclo_corrida = 320.0
 

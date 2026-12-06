@@ -151,6 +151,36 @@
 [ext_resource type="Texture2D" path="res://assets/characters/davi/block_7.png" id="rx_block_7"]
 [ext_resource type="Texture2D" path="res://assets/characters/davi/block_5.png" id="rx_block_5"]
 [ext_resource type="Texture2D" path="res://assets/characters/davi/block_8.png" id="rx_block_8"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_0.png" id="tt_taunt_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_1.png" id="tt_taunt_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_2.png" id="tt_taunt_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_3.png" id="tt_taunt_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_4.png" id="tt_taunt_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_5.png" id="tt_taunt_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_6.png" id="tt_taunt_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_7.png" id="tt_taunt_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_8.png" id="tt_taunt_8"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/taunt_9.png" id="tt_taunt_9"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_1.png" id="ct_counter_soco_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_2.png" id="ct_counter_soco_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_3.png" id="ct_counter_soco_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_4.png" id="ct_counter_soco_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_5.png" id="ct_counter_soco_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_6.png" id="ct_counter_soco_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_7.png" id="ct_counter_soco_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_8.png" id="ct_counter_soco_8"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_9.png" id="ct_counter_soco_9"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_10.png" id="ct_counter_soco_10"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_11.png" id="ct_counter_soco_11"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_soco_12.png" id="ct_counter_soco_12"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_5.png" id="ct_counter_chute_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_6.png" id="ct_counter_chute_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_7.png" id="ct_counter_chute_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_8.png" id="ct_counter_chute_8"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_9.png" id="ct_counter_chute_9"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_10.png" id="ct_counter_chute_10"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_11.png" id="ct_counter_chute_11"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/counter_chute_12.png" id="ct_counter_chute_12"]
 [resource]
 animations = [{
 "frames": [{
@@ -857,4 +887,140 @@ animations = [{
 "loop": false,
 "name": &"block_chute_4",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_0")
+}],
+"loop": false,
+"name": &"taunt_0",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_9")
+}],
+"loop": false,
+"name": &"taunt_1",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_4")
+}],
+"loop": false,
+"name": &"counter_hold",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_12")
+}],
+"loop": false,
+"name": &"counter_soco",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_12")
+}],
+"loop": false,
+"name": &"counter_chute",
+"speed": 20.0
 }]

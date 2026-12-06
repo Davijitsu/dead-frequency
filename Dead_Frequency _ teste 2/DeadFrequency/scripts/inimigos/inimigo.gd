@@ -25,7 +25,7 @@ signal derrotado
 signal sumiu
 
 enum Estado { SEGUINDO, ATINGIDO, CAINDO, NO_CHAO, ATACANDO, BLOQUEANDO, AGARRADO, DERRUBADO,
-	PULANDO, AGARRANDO, DERRUBANDO, RINDO }
+	PULANDO, AGARRANDO, DERRUBANDO, RINDO, RAIVA }
 
 const ANIM_IDLE := &"idle"
 const ANIM_WALK := &"walk"
@@ -182,6 +182,14 @@ const QUADROS_NO_AR := {&"jump": [2, 7], &"air_kick": [2, 8], &"air_punch": [1, 
 ## Segundos piscando antes de sumir.
 @export var tempo_piscando: float = 1.2
 
+@export_group("Provocação")
+## Fica com raiva quando o jogador provoca (tecla Y). Nem todo inimigo cai na provocação.
+@export var cai_na_provocacao: bool = true
+## Distância máxima (px no tamanho 1.0) para a provocação fazer efeito.
+@export var alcance_provocacao: float = 420.0
+## Segundos nervoso: não ataca nem defende (fica vulnerável). Apanhar não acaba a raiva.
+@export var tempo_raiva: float = 1.3
+
 @export_group("Perspectiva")
 @export var y_fundo: float = 318.0
 @export var y_frente: float = 536.0
@@ -234,6 +242,10 @@ var _alvo_no_ar := false
 var _anti_aereo := false
 var _recuo := 0.0
 var _ultimo_ataque: DadosAtaque
+## Segundos de raiva que faltam (provocado). Enquanto > 0 não defende.
+var _raiva := 0.0
+var _tween_raiva: Tween
+var _marca_raiva: Label
 
 
 func _ready() -> void:
@@ -280,13 +292,22 @@ func _physics_process(delta: float) -> void:
 		if _hitstop <= 0.0:
 			sprite.speed_scale = 1.0
 		return
+	if _raiva > 0.0:
+		_raiva -= delta
+		if _raiva <= 0.0:
+			_acalmar()
 	match estado:
 		Estado.SEGUINDO:
 			_seguir(delta)
 		Estado.ATINGIDO:
 			_frear(delta, 8.0)
 			if _anim_terminou:
-				estado = Estado.SEGUINDO
+				if _raiva > 0.0:
+					_entrar_raiva()  # apanhou nervoso: continua nervoso
+				else:
+					estado = Estado.SEGUINDO
+		Estado.RAIVA:
+			_frear(delta, 10.0)
 		Estado.ATACANDO:
 			_frear(delta, 12.0)
 			if _anim_terminou:
@@ -524,8 +545,8 @@ func _atualizar_hitbox() -> void:
 func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
 	var repetitivo := _registrar_golpe(dados)
 	var atacante: Node2D = hb.dono if hb else null
-	if atacante == null:
-		return false
+	if atacante == null or _raiva > 0.0:
+		return false  # nervoso (provocado) não defende
 	var lado := signf(atacante.global_position.x - global_position.x)
 	match estado:
 		Estado.BLOQUEANDO:
@@ -637,6 +658,7 @@ func _piscar_branco() -> void:
 
 
 func _cair(lado: float) -> void:
+	_parar_raiva()
 	estado = Estado.CAINDO
 	hurtbox.set_deferred(&"monitorable", false)  # no chão não apanha mais
 	velocity = Vector2(lado * empurrao_queda * _escala, 0.0)
@@ -701,7 +723,7 @@ func _escolher_chute() -> DadosAtaque:
 
 ## Dá para agarrar agora? (de pé, sem estar caído nem já seguro)
 func pode_ser_agarrado() -> bool:
-	return vida > 0 and estado in [Estado.SEGUINDO, Estado.ATACANDO, Estado.BLOQUEANDO, Estado.ATINGIDO]
+	return vida > 0 and estado in [Estado.SEGUINDO, Estado.ATACANDO, Estado.BLOQUEANDO, Estado.ATINGIDO, Estado.RAIVA]
 
 
 func esta_agarrado() -> bool:
@@ -721,6 +743,27 @@ func agarrar(por: Node2D) -> bool:
 		_guarda = tempo_guarda
 		_recarga = minf(_recarga, recarga_apos_bloqueio)
 		return false
+	_ficar_preso(por)
+	return true
+
+
+## Counter attack do jogador: o golpe dele foi aparado no tempo certo e quem defendeu
+## segura o braço/perna. Diferente do agarrão comum, aqui a vida não importa.
+## `pela_perna`: o golpe aparado foi um chute (ele fica preso pela perna).
+func prender_no_contra(por: Node2D, pela_perna := false) -> bool:
+	if not pode_ser_preso_no_contra():
+		return false
+	_ficar_preso(por, pela_perna)
+	return true
+
+
+func pode_ser_preso_no_contra() -> bool:
+	return vida > 0 and estado in [Estado.ATACANDO, Estado.SEGUINDO, Estado.ATINGIDO,
+			Estado.BLOQUEANDO, Estado.RAIVA]
+
+
+func _ficar_preso(por: Node2D, pela_perna := false) -> void:
+	_parar_raiva()
 	hitbox.desligar()
 	_ataque = null
 	_combo_pendente = false
@@ -730,10 +773,10 @@ func agarrar(por: Node2D) -> bool:
 	_tempo_agarrado = 0.0
 	if por:
 		_virar_para(por.global_position.x)
-	_tocar(ANIM_HIT_HEAD)
-	sprite.frame = mini(2, sprite.sprite_frames.get_frame_count(ANIM_HIT_HEAD) - 1)
+	var anim := ANIM_HIT_BODY if pela_perna else ANIM_HIT_HEAD
+	_tocar(anim)
+	sprite.frame = mini(2, sprite.sprite_frames.get_frame_count(anim) - 1)
 	sprite.pause()
-	return true
 
 
 ## Quem segura o posiciona (ponto no chão).
@@ -755,6 +798,7 @@ func soltar() -> void:
 func ser_arremessado(dados: DadosAtaque, por: Node2D) -> void:
 	if estado == Estado.CAINDO or estado == Estado.NO_CHAO or estado == Estado.DERRUBADO:
 		return
+	_parar_raiva()
 	var lado := signf(global_position.x - por.global_position.x) if por else 1.0
 	if lado == 0.0:
 		lado = 1.0
@@ -812,6 +856,79 @@ func _registrar_golpe(dados: DadosAtaque) -> bool:
 	_tipo_ultimo_golpe = tipo
 	_ms_ultimo_golpe = agora
 	return _repeticoes > golpes_repetidos_tolerados
+
+
+# --------------------------------------------------------------------------- provocação
+
+## O jogador provocou. Se ele cai na provocação (e está perto, de pé e livre), fica
+## nervoso por `tempo_raiva`: para, treme, não ataca nem defende. Devolve true se caiu.
+func ser_provocado(por: Node2D) -> bool:
+	if not cai_na_provocacao or vida <= 0 or por == null:
+		return false
+	if not estado in [Estado.SEGUINDO, Estado.BLOQUEANDO, Estado.ATINGIDO, Estado.RAIVA]:
+		return false
+	if absf(por.global_position.x - global_position.x) > alcance_provocacao * _escala:
+		return false
+	_virar_para(por.global_position.x)
+	_raiva = tempo_raiva
+	if estado != Estado.ATINGIDO:
+		_entrar_raiva()
+	return true
+
+
+func esta_com_raiva() -> bool:
+	return _raiva > 0.0
+
+
+## Animação provisória da raiva: respiração acelerada, vermelho pulsando e "!!" na cabeça.
+## Quando houver a animação própria ("angry"), ela é usada no lugar.
+func _entrar_raiva() -> void:
+	hitbox.desligar()
+	_ataque = null
+	_combo_pendente = false
+	_baixando_guarda = false
+	estado = Estado.RAIVA
+	if sprite.sprite_frames.has_animation(&"angry"):
+		_tocar(&"angry")
+	else:
+		_tocar(ANIM_IDLE)
+		sprite.speed_scale = 2.6
+	if _tween_raiva == null or not _tween_raiva.is_valid():
+		_tween_raiva = create_tween().set_loops()
+		_tween_raiva.tween_property(sprite, "modulate", Color(1.6, 0.55, 0.5), 0.12)
+		_tween_raiva.tween_property(sprite, "modulate", Color(1.15, 0.85, 0.8), 0.12)
+	if _marca_raiva == null:
+		_marca_raiva = Label.new()
+		_marca_raiva.text = "!!"
+		_marca_raiva.add_theme_font_size_override(&"font_size", 34)
+		_marca_raiva.add_theme_color_override(&"font_color", Color(1.0, 0.25, 0.15))
+		_marca_raiva.add_theme_color_override(&"font_outline_color", Color.BLACK)
+		_marca_raiva.add_theme_constant_override(&"outline_size", 8)
+		_marca_raiva.position = Vector2(-14, -290)
+		_marca_raiva.z_index = 10
+		add_child(_marca_raiva)
+	_marca_raiva.position.y = -290.0 * _escala
+	_marca_raiva.visible = true
+
+
+## A raiva passou: volta a lutar, e vem com tudo (ataca logo).
+func _acalmar() -> void:
+	_parar_raiva()
+	if estado == Estado.RAIVA:
+		estado = Estado.SEGUINDO
+		_recarga = 0.0
+		sprite.play(ANIM_IDLE)
+
+
+func _parar_raiva() -> void:
+	_raiva = 0.0
+	if _tween_raiva and _tween_raiva.is_valid():
+		_tween_raiva.kill()
+	_tween_raiva = null
+	sprite.modulate = Color.WHITE
+	sprite.speed_scale = 1.0
+	if _marca_raiva:
+		_marca_raiva.visible = false
 
 
 func _entrar_guarda() -> void:
@@ -941,6 +1058,7 @@ func rir() -> void:
 		return
 	if not sprite.sprite_frames.has_animation(ANIM_TAUNT):
 		return
+	_parar_raiva()
 	hitbox.desligar()
 	_ataque = null
 	_combo_pendente = false

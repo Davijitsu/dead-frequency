@@ -142,6 +142,31 @@
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_5.png" id="rx_get_up_tired_5"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_6.png" id="rx_get_up_tired_6"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/get_up_tired_7.png" id="rx_get_up_tired_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_0.png" id="tt_taunt_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_1.png" id="tt_taunt_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_2.png" id="tt_taunt_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_3.png" id="tt_taunt_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_4.png" id="tt_taunt_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_5.png" id="tt_taunt_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_6.png" id="tt_taunt_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/taunt_7.png" id="tt_taunt_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_soco_1.png" id="ct_counter_soco_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_soco_2.png" id="ct_counter_soco_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_soco_3.png" id="ct_counter_soco_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_soco_4.png" id="ct_counter_soco_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_soco_5.png" id="ct_counter_soco_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_soco_6.png" id="ct_counter_soco_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_soco_7.png" id="ct_counter_soco_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_2.png" id="ct_counter_chute_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_3.png" id="ct_counter_chute_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_4.png" id="ct_counter_chute_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_5.png" id="ct_counter_chute_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_6.png" id="ct_counter_chute_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_7.png" id="ct_counter_chute_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_8.png" id="ct_counter_chute_8"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_9.png" id="ct_counter_chute_9"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_10.png" id="ct_counter_chute_10"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/counter_chute_11.png" id="ct_counter_chute_11"]
 [resource]
 animations = [{
 "frames": [{
@@ -675,4 +700,131 @@ animations = [{
 "loop": false,
 "name": &"get_up_tired",
 "speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_0")
+}],
+"loop": false,
+"name": &"taunt_0",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tt_taunt_7")
+}],
+"loop": false,
+"name": &"taunt_1",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_2")
+}],
+"loop": false,
+"name": &"counter_hold",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_soco_7")
+}],
+"loop": false,
+"name": &"counter_soco",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("ct_counter_chute_11")
+}],
+"loop": false,
+"name": &"counter_chute",
+"speed": 22.0
 }]

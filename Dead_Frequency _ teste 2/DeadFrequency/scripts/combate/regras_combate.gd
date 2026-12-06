@@ -28,6 +28,11 @@ extends Resource
 @export var falha_parry_perda: int = 15
 ## Custo do contra-ataque especial (gasta a barra de parry).
 @export var custo_contra_ataque: int = 50
+## KI gasto pelo counter attack (parry perfeito: segura o braço/perna e devolve um golpe único).
+## Sem esse KI, o parry perfeito continua valendo, mas sem o counter.
+@export var ki_contra_ataque: int = 30
+## KI gasto pela provocação (tecla Y). Sem KI, não provoca.
+@export var ki_provocar: int = 15
 
 @export_group("Ataque")
 @export var ki_soco_fraco: int = 5

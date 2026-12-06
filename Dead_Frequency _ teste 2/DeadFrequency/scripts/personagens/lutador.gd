@@ -29,8 +29,13 @@ signal golpe_bloqueado(dados: DadosAtaque, tempo_na_guarda: float)
 signal atingido(dados: DadosAtaque)
 ## Comeu um alimento (ItemComida); `cura` = HP a devolver.
 signal comeu(cura: int)
+## Counter attack começou (parry perfeito com KI): segurou o braço/perna de `alvo`.
+signal contra_ataque_iniciado(alvo: Node2D)
+## Provocou (tecla Y); `irritados` = quantos inimigos caíram na provocação.
+signal provocou(irritados: int)
 
-enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT, GRAB, GRAB_HOLD, GRAB_END, THROW, AGARRADA, CAIDA, LEVANTANDO }
+enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT, GRAB, GRAB_HOLD, GRAB_END, THROW, AGARRADA, CAIDA, LEVANTANDO,
+	CONTRA_SEGURA, CONTRA_GOLPE, PROVOCANDO }
 
 const ANIM_BLOCK := &"block"          # levanta a guarda e segura no último quadro
 const ANIM_BLOCK_END := &"block_end"  # abaixa a guarda
@@ -45,6 +50,9 @@ const ANIM_FALL := &"fall"              # vai ao chão e fica deitada
 const ANIM_GET_UP_STRONG := &"get_up_strong"  # levanta com muita energia (salto)
 const ANIM_GET_UP_TIRED := &"get_up_tired"    # levanta cansada, devagar
 const ACAO_AGARRAR := &"agarrar"
+const ACAO_PROVOCAR := &"provocar"
+const ANIM_TAUNT := &"taunt"            # provocação: sorteia taunt_0, taunt_1… (sem nenhuma: idle + "COME ON!")
+const ANIM_COUNTER_HOLD := &"counter_hold"  # percebe o golpe e segura o braço/perna
 
 const ANIM_IDLE := &"idle"
 const ANIM_COMBAT_IDLE := &"combat_idle"
@@ -109,6 +117,32 @@ const ACAO_CHUTE := &"chute"
 ## Quadro do arremesso em que o oponente bate no chão.
 @export var quadro_impacto_arremesso: int = 5
 var _agarrado: Node2D
+
+@export_group("Counter e provocação")
+## Golpe do counter de soco (tecla de soco enquanto segura). Vazio = soco mais forte com dano de counter.
+@export var ataque_contra_soco: DadosAtaque
+## Golpe do counter de chute (tecla de chute enquanto segura). Vazio = chute com dano de counter.
+@export var ataque_contra_chute: DadosAtaque
+## Dano do counter provisório (quando não há DadosAtaque próprio).
+@export var dano_contra_ataque: int = 24
+## Segundos mínimos segurando o braço/perna antes do golpe (a pegada aparece).
+@export_range(0.05, 1.0, 0.01, "suffix:s") var tempo_segurando_contra: float = 0.1
+## Segundos para escolher soco ou chute. Sem escolha: soco se segurou o braço, chute se a perna.
+@export_range(0.2, 2.0, 0.05, "suffix:s") var tempo_escolha_contra: float = 0.45
+## Duração da provocação sem animação de taunt (com animação, dura o que ela dura).
+## Vulnerável enquanto provoca.
+@export_range(0.3, 2.0, 0.05, "suffix:s") var tempo_provocacao: float = 0.9
+## A fase liga ao KI: chamado ao provocar; devolve false (sem KI) e a provocação não sai.
+var pagar_provocacao: Callable
+var _contra_alvo: Node2D
+var _contra_dados: DadosAtaque
+var _contra_acertou := false
+var _contra_pela_perna := false
+## Golpe escolhido durante a pegada: &"soco", &"chute" ou vazio (ainda não escolheu).
+var _contra_escolha: StringName = &""
+## Quem deu o último golpe defendido (para o counter saber quem segurar).
+var ultimo_atacante_bloqueado: Node2D
+var _provocou := false
 ## Comando apertado um pouco antes da hora é guardado por este tempo (input buffer).
 @export_range(0.0, 0.4, 0.01, "suffix:s") var buffer_entrada: float = 0.12
 ## Golpe e Espaço "juntos": se o pulo vier até este tempo depois do golpe, vira golpe aéreo.
@@ -268,6 +302,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _hitstop > 0.0:
 		_hitstop -= delta
+		# Golpe apertado durante o congelamento fica guardado (ex.: escolher o golpe do counter).
+		for acao in [ACAO_SOCO, ACAO_CHUTE]:
+			if Input.is_action_just_pressed(acao):
+				_buffer[acao] = buffer_entrada
 		sprite.speed_scale = 0.0
 		if _hitstop <= 0.0:
 			_restaurar_velocidade_anim()
@@ -307,6 +345,12 @@ func _physics_process(delta: float) -> void:
 			_estado_caida(delta)
 		Estado.LEVANTANDO:
 			_estado_levantando(delta)
+		Estado.CONTRA_SEGURA:
+			_estado_contra_segura(delta)
+		Estado.CONTRA_GOLPE:
+			_estado_contra_golpe(delta)
+		Estado.PROVOCANDO:
+			_estado_provocando(delta)
 
 	var vel_antes := velocity
 	var pos_antes := global_position
@@ -329,7 +373,7 @@ func _ler_comandos(delta: float) -> void:
 		_buffer[acao] -= delta
 		if _buffer[acao] <= 0.0:
 			_buffer.erase(acao)
-	for acao in [ACAO_PULAR, ACAO_SOCO, ACAO_CHUTE, ACAO_AGARRAR]:
+	for acao in [ACAO_PULAR, ACAO_SOCO, ACAO_CHUTE, ACAO_AGARRAR, ACAO_PROVOCAR]:
 		if Input.is_action_just_pressed(acao):
 			_buffer[acao] = buffer_entrada
 	# Durante um soco alternável, o próximo soco fica guardado até o quadro de emenda.
@@ -379,7 +423,11 @@ func _mudar_estado(novo: Estado) -> void:
 	if _quem_segura and not novo in no_chao:
 		_colidir_com(_quem_segura, true)
 		_quem_segura = null
-	hurtbox.vulneravel = not novo in no_chao
+	# Saiu do counter antes do golpe (apanhou de outro, etc.): solta quem segurava.
+	if _contra_alvo and novo != Estado.CONTRA_SEGURA and novo != Estado.CONTRA_GOLPE:
+		_soltar_contra()
+	# Durante o counter (cena curta) ninguém interrompe.
+	hurtbox.vulneravel = not novo in no_chao and not novo in [Estado.CONTRA_SEGURA, Estado.CONTRA_GOLPE]
 	estado = novo
 	_tempo_no_estado = 0.0
 	hitbox.desligar()
@@ -439,6 +487,24 @@ func _mudar_estado(novo: Estado) -> void:
 			if ataque_arremesso:
 				_tocar_som(_som_golpe, ataque_arremesso.som_golpe)
 			_talvez_gritar()
+		Estado.CONTRA_SEGURA:
+			em_combate = true
+			velocity = Vector2.ZERO
+			for anim in [ANIM_COUNTER_HOLD, ANIM_GRAB_HOLD, ANIM_COMBAT_IDLE]:
+				if sprite.sprite_frames.has_animation(anim):
+					_tocar(anim, true)
+					break
+		Estado.CONTRA_GOLPE:
+			_contra_acertou = false
+			_ataque_atual = _contra_dados
+			_tempo_sem_atacar = 0.0
+			_tocar(_contra_dados.animacao, true)
+			_tocar_som(_som_golpe, _contra_dados.som_golpe)
+			_gritar_agora()
+		Estado.PROVOCANDO:
+			em_combate = true
+			_provocou = false
+			_tocar(_sortear_taunt(), true)
 	if anterior != novo:
 		estado_mudou.emit(anterior, novo)
 
@@ -471,6 +537,12 @@ func _tentar_acao_no_chao() -> bool:
 		_consumir(ACAO_AGARRAR)
 		_mudar_estado(Estado.GRAB)
 		return true
+	if _tem(ACAO_PROVOCAR):
+		_consumir(ACAO_PROVOCAR)
+		if not pagar_provocacao.is_valid() or pagar_provocacao.call():
+			_mudar_estado(Estado.PROVOCANDO)
+			return true
+		_mostrar_texto("NO KI", Color(0.6, 0.75, 1.0))
 	if _tem(ACAO_PULAR):
 		_consumir(ACAO_PULAR)
 		_mudar_estado(Estado.JUMP)  # soco/chute no buffer viram golpe aéreo
@@ -780,8 +852,10 @@ func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
 			return false  # golpe pelas costas
 		velocity = Vector2(-lado * dados.knockback.x * fator_empurrao_defesa * _escala_atual, 0.0)
 	aplicar_hitstop(0.05)
+	ultimo_atacante_bloqueado = atacante
 	golpe_bloqueado.emit(dados, _tempo_no_estado)
-	_reagir_defesa(dados)
+	if estado == Estado.BLOCK:  # quem ouve o sinal pode ter começado um counter
+		_reagir_defesa(dados)
 	return true
 
 
@@ -957,6 +1031,192 @@ func _talvez_gritar() -> void:
 	_som_voz.stream = vozes_golpe[i]
 	_som_voz.pitch_scale = randf_range(1.0 - variacao_tom_voz, 1.0 + variacao_tom_voz)
 	_som_voz.play()
+
+
+## Grito garantido (counter): ignora o intervalo e o sorteio.
+func _gritar_agora() -> void:
+	_ultima_voz_ms = -100000
+	_golpes_sem_voz = golpes_ate_voz_garantida
+	_talvez_gritar()
+
+
+# --------------------------------------------------------------------------- counter / provocação
+
+## Dá para fazer o counter agora? Precisa estar na guarda, no chão, e quem atacou
+## precisa estar perto e poder ser preso. A fase chama isto no parry perfeito,
+## antes de cobrar o KI.
+func pode_contra_atacar() -> bool:
+	var alvo := ultimo_atacante_bloqueado
+	if estado != Estado.BLOCK or altura > piso or not is_instance_valid(alvo):
+		return false
+	if not alvo.has_method(&"prender_no_contra") or not alvo.pode_ser_preso_no_contra():
+		return false
+	return absf(alvo.global_position.x - global_position.x) <= alcance_agarrar * 1.6 * _escala_atual \
+		and absf(alvo.global_position.y - global_position.y) <= profundidade_agarrar * 2.0
+
+
+## Counter attack: segura o braço (soco aparado) ou a perna (chute aparado) de quem atacou
+## e devolve um golpe único que derruba — soco ou chute, o jogador escolhe enquanto segura.
+## Chame depois de pode_contra_atacar() e do KI pago.
+## O counter nasce dentro do sinal de colisão da Hitbox (golpe defendido), onde a física
+## não deixa ligar/desligar áreas; por isso ele começa no fim do quadro (call_deferred).
+func contra_atacar(golpe_aparado: DadosAtaque) -> bool:
+	if not pode_contra_atacar():
+		return false
+	_contra_pela_perna = golpe_aparado != null and golpe_aparado.categoria in \
+		[DadosAtaque.Categoria.CHUTE_FRACO, DadosAtaque.Categoria.CHUTE_FORTE]
+	_iniciar_contra.call_deferred(ultimo_atacante_bloqueado)
+	return true
+
+
+func _iniciar_contra(alvo: Node2D) -> void:
+	if not is_instance_valid(alvo) or estado in [Estado.HURT, Estado.CAIDA, Estado.AGARRADA]:
+		return
+	if not alvo.prender_no_contra(self, _contra_pela_perna):
+		return
+	_contra_alvo = alvo
+	_contra_escolha = &""
+	_virar_para(alvo.global_position.x)
+	_colidir_com(alvo, false)
+	_mudar_estado(Estado.CONTRA_SEGURA)
+	_posicionar_contra()
+	# Clarão: deixa claro que foi um counter.
+	sprite.modulate = Color(2.4, 2.2, 1.4)
+	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.25)
+	aplicar_hitstop(0.07)
+	_mostrar_texto("COUNTER!", Color(1.0, 0.85, 0.2))
+	contra_ataque_iniciado.emit(alvo)
+
+
+## Golpe do counter: o próprio (exportado) ou, provisório, o golpe mais forte com dano de counter.
+func _dados_do_contra(de_chute: bool) -> DadosAtaque:
+	var proprio := ataque_contra_chute if de_chute else ataque_contra_soco
+	if proprio:
+		return proprio
+	var base: DadosAtaque = ataque_chute if de_chute else (ataque_soco_2 if ataque_soco_2 else ataque_soco)
+	var d := base.duplicate() as DadosAtaque
+	d.nome = "counter"
+	d.dano = dano_contra_ataque
+	d.categoria = DadosAtaque.Categoria.CHUTE_FORTE if de_chute else DadosAtaque.Categoria.SOCO_FORTE
+	d.knockback = Vector2(maxf(base.knockback.x, 160.0), 0.0)
+	d.hitstop = 0.16
+	return d
+
+
+func _posicionar_contra() -> void:
+	if not is_instance_valid(_contra_alvo):
+		return
+	var frente := -1.0 if olhando_esquerda else 1.0
+	_contra_alvo.segurar_em(global_position + Vector2(frente * distancia_segurado * _escala_atual, 0.0))
+
+
+## CONTRA_SEGURA: segura o braço/perna e espera o jogador escolher o golpe — soco ou chute.
+## O golpe sai depois de tempo_segurando_contra (a pegada aparece); sem escolha até
+## tempo_escolha_contra, sai soco se segurou o braço e chute se segurou a perna.
+func _estado_contra_segura(delta: float) -> void:
+	velocity = Vector2.ZERO
+	if not is_instance_valid(_contra_alvo):
+		_mudar_estado(Estado.COMBAT_IDLE)
+		return
+	_posicionar_contra()
+	if _contra_escolha == &"":
+		if _tem(ACAO_SOCO):
+			_consumir(ACAO_SOCO)
+			_contra_escolha = ACAO_SOCO
+		elif _tem(ACAO_CHUTE):
+			_consumir(ACAO_CHUTE)
+			_contra_escolha = ACAO_CHUTE
+		elif _tempo_no_estado >= tempo_escolha_contra:
+			_contra_escolha = ACAO_CHUTE if _contra_pela_perna else ACAO_SOCO
+	if _contra_escolha != &"" and _tempo_no_estado >= tempo_segurando_contra:
+		_contra_dados = _dados_do_contra(_contra_escolha == ACAO_CHUTE)
+		_mudar_estado(Estado.CONTRA_GOLPE)
+
+
+## CONTRA_GOLPE: o golpe único. No primeiro quadro ativo ele vai ao chão.
+func _estado_contra_golpe(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if not _contra_acertou and is_instance_valid(_contra_alvo):
+		var impacto := _contra_dados.quadros_ativos[0] if not _contra_dados.quadros_ativos.is_empty() else 1
+		if sprite.frame >= impacto:
+			_contra_acertou = true
+			var alvo := _contra_alvo
+			_contra_alvo = null
+			get_tree().create_timer(0.8).timeout.connect(_colidir_com.bind(alvo, true))
+			alvo.ser_arremessado(_contra_dados, self)
+			aplicar_hitstop(_contra_dados.hitstop)
+			_som_golpe.stop()
+			_tocar_som(_som_acerto, _contra_dados.som_acerto)
+			golpe_acertou.emit(alvo.get_node_or_null(^"Hurtbox") as Hurtbox, _contra_dados)
+		else:
+			_posicionar_contra()
+	if _anim_terminou:
+		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+func _soltar_contra() -> void:
+	if is_instance_valid(_contra_alvo):
+		_colidir_com(_contra_alvo, true)
+		_contra_alvo.soltar()
+	_contra_alvo = null
+
+
+func esta_no_contra() -> bool:
+	return estado == Estado.CONTRA_SEGURA or estado == Estado.CONTRA_GOLPE
+
+
+## PROVOCANDO: abaixa a guarda e chama o inimigo. Fica vulnerável até o fim.
+func _estado_provocando(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if not _provocou and _tempo_no_estado >= 0.2:
+		_provocou = true
+		var irritados := 0
+		for n in get_tree().get_nodes_in_group(&"inimigos"):
+			if n.has_method(&"ser_provocado") and n.ser_provocado(self):
+				irritados += 1
+		if sprite.animation == ANIM_IDLE:  # sem animação de taunt: avisa com texto
+			_mostrar_texto("COME ON!", Color.WHITE)
+		provocou.emit(irritados)
+	# Com animação de taunt, dura o que ela dura; sem, `tempo_provocacao`.
+	var acabou := _anim_terminou if sprite.animation != ANIM_IDLE else _tempo_no_estado >= tempo_provocacao
+	if acabou:
+		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+## Sorteia uma das provocações do lutador (taunt_0, taunt_1, … ou "taunt").
+## Sem nenhuma, usa a pose parada (idle) como provisória.
+var _ultimo_taunt := -1
+
+
+func _sortear_taunt() -> StringName:
+	var opcoes: Array[StringName] = []
+	var i := 0
+	while sprite.sprite_frames.has_animation(StringName("%s_%d" % [ANIM_TAUNT, i])):
+		opcoes.append(StringName("%s_%d" % [ANIM_TAUNT, i]))
+		i += 1
+	if opcoes.is_empty():
+		return ANIM_TAUNT if sprite.sprite_frames.has_animation(ANIM_TAUNT) else ANIM_IDLE
+	_ultimo_taunt = randi() % opcoes.size()
+	return opcoes[_ultimo_taunt]
+
+
+## Texto rápido acima da cabeça (COUNTER!, COME ON!, NO KI). Sobe e some.
+func _mostrar_texto(texto: String, cor: Color) -> void:
+	var l := Label.new()
+	l.text = texto
+	l.add_theme_font_size_override(&"font_size", 26)
+	l.add_theme_color_override(&"font_color", cor)
+	l.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	l.add_theme_constant_override(&"outline_size", 7)
+	l.z_index = 20
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(160, 34)
+	l.position = Vector2(-80, -250.0 * _escala_atual - altura)
+	add_child(l)
+	var t := l.create_tween()
+	t.tween_property(l, "position:y", l.position.y - 40.0, 0.7)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.3)
+	t.tween_callback(l.queue_free)
 
 
 # --------------------------------------------------------------------------- agarrar / arremessar

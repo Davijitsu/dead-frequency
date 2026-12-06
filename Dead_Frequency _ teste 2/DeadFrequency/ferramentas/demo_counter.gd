@@ -1,0 +1,81 @@
+extends SceneTree
+## Demonstração do counter: abre direto na academia e, em loop, a Akemi e o Davi defendem
+## o golpe do Andread no tempo certo e devolvem o counter de soco e de chute. Só assistir.
+## Uso: Godot.exe --path . -s res://ferramentas/demo_counter.gd   (feche a janela para sair)
+
+const ROTEIRO := [
+	["AKEMI SATO", &"soco", "AKEMI SATO — parry perfeito + O = counter de soco"],
+	["AKEMI SATO", &"chute", "AKEMI SATO — parry perfeito + P = counter de chute"],
+	["DAVI SILVA", &"soco", "DAVI SILVA — parry perfeito + O = counter de soco"],
+	["DAVI SILVA", &"chute", "DAVI SILVA — parry perfeito + P = counter de chute"],
+]
+
+var _legenda: Label
+
+
+func _initialize() -> void:
+	_rodar.call_deferred()
+
+
+func _quadros(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _rodar() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 100
+	root.add_child(camada)
+	_legenda = Label.new()
+	_legenda.add_theme_font_size_override(&"font_size", 22)
+	_legenda.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_legenda.add_theme_constant_override(&"outline_size", 8)
+	_legenda.position = Vector2(20, 500)
+	camada.add_child(_legenda)
+	while true:
+		for passo: Array in ROTEIRO:
+			for vez in 2:
+				await _cena(passo[0], passo[1], passo[2])
+
+
+func _cena(lutador: String, golpe: StringName, texto: String) -> void:
+	root.get_node(^"Jogo").lutador_escolhido = lutador
+	var c: Node = (load("res://scenes/main/academia.tscn") as PackedScene).instantiate()
+	root.add_child(c)
+	await _quadros(2)
+	var j: Lutador = c.jogador()
+	var a: Inimigo = c.andread
+	c.estado.ki = 80
+	j.position = Vector2(560, 450)
+	j.olhando_esquerda = false
+	a.position = Vector2(760, 450)
+	for p in [&"chance_bloqueio", &"chance_agarrar", &"chance_agarrar_bloqueando", &"chance_punir",
+			&"chance_recuar", &"chance_anti_aereo", &"chance_variar", &"chance_bloqueio_repetitivo"]:
+		a.set(p, 0.0)
+	a.distancia_pulo_min = 99999.0
+	a.busca_comida = false
+	a.recarga_min = 0.6
+	a.recarga_max = 0.7
+	a._recarga = 0.6
+	c._seguir_jogador()
+	c._camera.reset_smoothing()
+	_legenda.text = texto
+	# Segura a defesa assim que o Andread começa o golpe: parry perfeito (janela folgada na demo).
+	c.estado.regras.janela_parry = 0.6
+	var segurou := false
+	for f in 360:
+		await physics_frame
+		if not segurou and a.estado == Inimigo.Estado.ATACANDO:
+			segurou = true
+			Input.action_press(&"bloquear")
+		if j.estado == Lutador.Estado.CONTRA_SEGURA:
+			Input.action_release(&"bloquear")
+			await _quadros(4)
+			Input.action_press(golpe)
+			await _quadros(2)
+			Input.action_release(golpe)
+			break
+	Input.action_release(&"bloquear")
+	await _quadros(110)
+	c.queue_free()
+	await _quadros(1)

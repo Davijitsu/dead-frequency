@@ -15,6 +15,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/akemi_kiaa.mp3" id="voz2"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/akemi_derrotada.mp3" id="voz_derrota"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_arremesso.tres" id="arremesso"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_counter_soco.tres" id="contra_soco"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_counter_chute.tres" id="contra_chute"]
 
 [sub_resource type="RectangleShape2D" id="ShapePes"]
 size = Vector2(56, 10)
@@ -36,6 +38,8 @@ ataque_chute = ExtResource("7")
 ataque_chute_2 = ExtResource("11")
 ataque_soco_voador = ExtResource("8")
 ataque_chute_voador = ExtResource("9")
+ataque_contra_soco = ExtResource("contra_soco")
+ataque_contra_chute = ExtResource("contra_chute")
 passada_ciclo = 185.0
 velocidade_movimento = 228.0
 velocidade_corrida = 408.0
