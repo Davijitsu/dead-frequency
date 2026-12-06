@@ -79,10 +79,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if evento.is_action(&"ui_up") or evento.is_action(&"mover_cima"):
+		Jogo.tocar_menu_mudar()
 		_selecionar(wrapi(_opcao - 1, 0, 3))
 	elif evento.is_action(&"ui_down") or evento.is_action(&"mover_baixo"):
+		Jogo.tocar_menu_mudar()
 		_selecionar(wrapi(_opcao + 1, 0, 3))
 	elif evento.is_action(&"menu_confirmar"):
+		Jogo.tocar_menu_selecionar()
 		_confirmar()
 	elif evento.is_action(&"menu_voltar"):
 		fechar()

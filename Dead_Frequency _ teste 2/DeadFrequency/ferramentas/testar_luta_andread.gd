@@ -354,6 +354,8 @@ func _rodar() -> void:
 	await _testar_davi(cena, akemi)
 	await _testar_comida(cena, akemi, estado)
 	await _testar_vozes(cena, akemi)
+	await _testar_defesa_davi(cena)
+	await _testar_chute_alternado_davi(cena)
 
 	print("\n%d ok, %d falhas" % [ok, falhas])
 	quit(1 if falhas > 0 else 0)
@@ -656,4 +658,73 @@ func _testar_vozes(cena: Node, akemi: Lutador) -> void:
 	checar(davi._som_voz.playing and davi._som_voz.stream == davi.voz_derrota and davi._som_voz.bus == Lutador.BUS_ECO, "derrota: grito toca no bus com eco")
 	var i := AudioServer.get_bus_index(Lutador.BUS_ECO)
 	checar(i != -1 and AudioServer.get_bus_effect(i, 0) is AudioEffectDelay, "bus VozEco tem eco (delay)")
+	davi.queue_free()
+
+
+## 17) Defesa do Davi muda com o golpe: soco e chute têm defesas próprias, alternando.
+func _testar_defesa_davi(cena: Node) -> void:
+	var davi: Lutador = (load("res://scenes/personagens/davi_silva.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(davi)
+	davi.global_position = Vector2(400, 440)
+	await quadros(3)
+	var sf := davi.sprite.sprite_frames
+	checar(sf.get_frame_count(&"block") == 2 and sf.has_animation(&"block_chute_4") and sf.has_animation(&"block_soco_2"), "Davi tem a guarda e 8 defesas (3 de soco, 5 de chute)")
+	Input.action_press(&"bloquear")
+	await quadros(6)
+	checar(davi.estado == Lutador.Estado.BLOCK, "Davi levanta a guarda (I)")
+	var chute: DadosAtaque = load("res://resources/ataques/andread_chute.tres")
+	var soco: DadosAtaque = load("res://resources/ataques/andread_soco.tres")
+	var vistas: Array[StringName] = []
+	var repetiu := false
+	for k in 8:
+		davi._defende(chute, null)
+		var a := davi.sprite.animation
+		if not vistas.is_empty() and vistas[-1] == a:
+			repetiu = true
+		vistas.append(a)
+		await quadros(16)
+	checar(vistas.all(func(a: StringName) -> bool: return String(a).begins_with("block_chute_")), "chute: defesa de chute (%s)" % [vistas])
+	checar(not repetiu, "chutes seguidos alternam a defesa (nunca a mesma duas vezes)")
+	var unicas := {}
+	for a in vistas:
+		unicas[a] = true
+	checar(unicas.size() >= 3, "chutes usam várias defesas (%d diferentes)" % unicas.size())
+	davi._defende(soco, null)
+	checar(String(davi.sprite.animation).begins_with("block_soco_"), "soco: defesa de soco (%s)" % davi.sprite.animation)
+	await quadros(30)
+	checar(davi.sprite.animation.begins_with("block_soco_") and davi.estado == Lutador.Estado.BLOCK, "depois da defesa continua na guarda")
+	Input.action_release(&"bloquear")
+	await quadros(30)
+	checar(davi.estado == Lutador.Estado.COMBAT_IDLE, "soltou I: abaixa a guarda")
+	davi.queue_free()
+
+
+## 18) Chute do Davi: apertar chute várias vezes alterna perna direita e esquerda.
+func _testar_chute_alternado_davi(cena: Node) -> void:
+	var davi: Lutador = (load("res://scenes/personagens/davi_silva.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(davi)
+	davi.global_position = Vector2(300, 470)
+	await quadros(5)
+	checar(davi.ataque_chute_2 != null and davi.sprite.sprite_frames.has_animation(&"kick_left"), "Davi tem o chute da outra perna")
+	var chutes: Array[StringName] = []
+	for k in 4:
+		Input.action_press(&"chute")
+		await quadros(2)
+		Input.action_release(&"chute")
+		for i in 120:
+			await physics_frame
+			if davi.estado == Lutador.Estado.KICK:
+				break
+		chutes.append(davi.sprite.animation)
+		for i in 120:
+			await physics_frame
+			if davi.estado != Lutador.Estado.KICK:
+				break
+	checar(chutes == [&"kick", &"kick_left", &"kick", &"kick_left"], "chutes seguidos alternam as pernas (%s)" % [chutes])
+	await quadros(60)  # passa da janela: recomeça na perna da frente
+	Input.action_press(&"chute")
+	await quadros(2)
+	Input.action_release(&"chute")
+	await quadros(4)
+	checar(davi.sprite.animation == &"kick", "depois de uma pausa recomeça no primeiro chute (%s)" % davi.sprite.animation)
 	davi.queue_free()

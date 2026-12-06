@@ -36,6 +36,10 @@ const SHEETS := [
 	{"nome": "get_up_strong", "arquivo": "davi_levanta_forte.png", "quadros": 10, "ref": 9},
 	{"nome": "grab", "arquivo": "davi_agarrao.png", "quadros": 12, "ref": 0},
 	{"nome": "throw", "arquivo": "davi_derrubada.png", "quadros": 13, "ref": 0},
+	# Defesa: 2 fileiras de 5, imagem pequena (sem pré-redução).
+	{"nome": "block", "arquivo": "davi_defesa.webp", "quadros": 10, "ref": 0, "fileiras": 2, "pre": 1.0},
+	# Chute com a outra perna (alterna com o kick). A arte tem uma franja vermelha em volta.
+	{"nome": "kick_left", "arquivo": "davi_chute_esquerdo.png", "quadros": 8, "ref": 0, "fileiras": 2, "pre": 1.0, "franja_vermelha": true},
 ]
 
 ## nome, sheet, quadros, fps, loop
@@ -51,9 +55,22 @@ const ANIMACOES := [
 	["grab_end", "grab", [8, 9, 10, 11], 14.0, false],
 	# Derrubada: puxa, gira e bate o oponente no chão (impacto no índice 7 = quadro 8 do sheet).
 	["throw", "throw", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 13.0, false],
-	# Bloqueio (I): a guarda alta do combat_idle (o Davi não tem sheet próprio de defesa).
-	["block", "combat_idle", [0], 24.0, false],
-	["block_end", "combat_idle", [0], 16.0, false],
+	# Bloqueio (I): levanta a guarda alta (quadro 1) e segura; solta = volta à guarda normal.
+	# Chute da outra perna: mesmo ritmo do kick (8 quadros, 15 fps); estica no índice 5.
+	["kick_left", "kick_left", [0, 1, 2, 3, 4, 5, 6, 7, 0], 15.0, false],
+	["block", "block", [0, 1], 20.0, false],
+	["block_end", "block", [9, 0], 14.0, false],
+	# Defesas que mudam com o golpe (Lutador._reagir_defesa alterna as de cada tipo) e
+	# terminam de novo na guarda alta. Soco: antebraço, braços cruzados, punho alto.
+	["block_soco_0", "block", [3, 3, 3, 1], 16.0, false],
+	["block_soco_1", "block", [4, 4, 4, 1], 16.0, false],
+	["block_soco_2", "block", [2, 2, 2, 1], 16.0, false],
+	# Chute: joelho (checa a canela), cotovelo alto, mão baixa, passo atrás, braços cruzados.
+	["block_chute_0", "block", [6, 6, 6, 1], 14.0, false],
+	["block_chute_1", "block", [7, 7, 7, 1], 14.0, false],
+	["block_chute_2", "block", [5, 5, 5, 1], 14.0, false],
+	["block_chute_3", "block", [8, 8, 8, 1], 14.0, false],
+	["block_chute_4", "block", [4, 4, 4, 1], 14.0, false],
 ]
 
 
@@ -126,11 +143,18 @@ func _medir(img: Image) -> Dictionary:
 func _extrair(s: Dictionary) -> Array:
 	var img := Image.load_from_file(ProjectSettings.globalize_path(ORIGINAIS + s.arquivo))
 	img.convert(Image.FORMAT_RGBA8)
-	img.resize(roundi(img.get_width() * PRE_REDUCAO), roundi(img.get_height() * PRE_REDUCAO), Image.INTERPOLATE_BILINEAR)
+	var pre: float = s.get("pre", PRE_REDUCAO)
+	if pre != 1.0:
+		img.resize(roundi(img.get_width() * pre), roundi(img.get_height() * pre), Image.INTERPOLATE_BILINEAR)
+	if s.get("franja_vermelha", false):
+		_tirar_franja_vermelha(img)
 	var w := img.get_width()
 	var h := img.get_height()
 	var n: int = s.quadros
-	var cw := float(w) / n
+	var fileiras: int = s.get("fileiras", 1)
+	var colunas: int = n / fileiras
+	var cw := float(w) / colunas
+	var ch := float(h) / fileiras
 	var dados := img.get_data()
 	var lim := int(LIMIAR_ALFA * 255.0)
 	var rotulo := PackedInt32Array()
@@ -142,7 +166,7 @@ func _extrair(s: Dictionary) -> Array:
 		if dados[inicio * 4 + 3] <= lim or rotulo[inicio] != -1:
 			continue
 		var id := comps.size()
-		var c := {"n": 0, "sx": 0.0}
+		var c := {"n": 0, "sx": 0.0, "sy": 0.0}
 		rotulo[inicio] = id
 		pilha.append(inicio)
 		while not pilha.is_empty():
@@ -151,6 +175,7 @@ func _extrair(s: Dictionary) -> Array:
 			var x := p % w
 			c.n += 1
 			c.sx += x
+			c.sy += p / w
 			for v in [p - 1, p + 1, p - w, p + w]:
 				if v < 0 or v >= w * h:
 					continue
@@ -162,7 +187,12 @@ func _extrair(s: Dictionary) -> Array:
 		comps.append(c)
 	var cel_de := PackedInt32Array()
 	for c: Dictionary in comps:
-		cel_de.append(-1 if c.n < 20 else clampi(int(c.sx / c.n / cw), 0, n - 1))
+		if c.n < 20:
+			cel_de.append(-1)
+		else:
+			var col := clampi(int(c.sx / c.n / cw), 0, colunas - 1)
+			var fil := clampi(int(c.sy / c.n / ch), 0, fileiras - 1)
+			cel_de.append(fil * colunas + col)
 
 	var caixas: Array = []
 	var somas: Array = []
@@ -178,9 +208,11 @@ func _extrair(s: Dictionary) -> Array:
 		caixas[cel] = pt if (caixas[cel] as Rect2i).size == Vector2i.ZERO else (caixas[cel] as Rect2i).merge(pt)
 		somas[cel][0] += p % w
 		somas[cel][1] += 1
-	var chao := 0
-	for r: Rect2i in caixas:
-		chao = maxi(chao, r.end.y)
+	# Chão de cada fileira = o pé mais baixo dela.
+	var chao_fil := PackedInt32Array()
+	chao_fil.resize(fileiras)
+	for i in n:
+		chao_fil[i / colunas] = maxi(chao_fil[i / colunas], (caixas[i] as Rect2i).end.y)
 
 	var quadros: Array = []
 	for i in n:
@@ -195,7 +227,7 @@ func _extrair(s: Dictionary) -> Array:
 				if id >= 0 and cel_de[id] == i:
 					q.set_pixel(x, y, img.get_pixel(r.position.x + x, r.position.y + y))
 		var cx: float = somas[i][0] / maxf(somas[i][1], 1) - r.position.x
-		quadros.append({"img": q, "cx": cx, "ancora": Vector2((i + 0.5) * cw - r.position.x, chao - r.position.y)})
+		quadros.append({"img": q, "cx": cx, "ancora": Vector2((i % colunas + 0.5) * cw - r.position.x, chao_fil[i / colunas] - r.position.y)})
 	return quadros
 
 
@@ -249,3 +281,26 @@ func _gravar_frames() -> void:
 	texto = texto.substr(0, i_fim + 1) + anims + texto.substr(i_fim + 1)
 	var f := FileAccess.open(FRAMES_TRES, FileAccess.WRITE)
 	f.store_string(texto)
+
+
+## Apaga a franja vermelha (brilho) em volta do desenho: pixels avermelhados encostados no
+## fundo transparente, camada por camada. O vermelho de dentro (barra do calção) fica.
+func _tirar_franja_vermelha(img: Image, camadas: int = 8) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	for k in camadas:
+		var apagar: Array[Vector2i] = []
+		for y in h:
+			for x in w:
+				var c := img.get_pixel(x, y)
+				if c.a < 0.5 or not (c.r > 0.4 and c.r > c.g * 2.2 and c.r > c.b * 2.2):
+					continue
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var v := Vector2i(x, y) + d
+					if v.x < 0 or v.y < 0 or v.x >= w or v.y >= h or img.get_pixelv(v).a < 0.5:
+						apagar.append(Vector2i(x, y))
+						break
+		if apagar.is_empty():
+			break
+		for p in apagar:
+			img.set_pixelv(p, Color(0, 0, 0, 0))

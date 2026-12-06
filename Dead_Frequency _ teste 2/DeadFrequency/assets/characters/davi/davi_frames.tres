@@ -133,7 +133,24 @@
 [ext_resource type="Texture2D" path="res://assets/characters/davi/throw_10.png" id="rx_throw_10"]
 [ext_resource type="Texture2D" path="res://assets/characters/davi/throw_11.png" id="rx_throw_11"]
 [ext_resource type="Texture2D" path="res://assets/characters/davi/throw_12.png" id="rx_throw_12"]
-[ext_resource type="Texture2D" path="res://assets/characters/davi/combat_idle_0.png" id="rx_combat_idle_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_0.png" id="rx_kick_left_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_1.png" id="rx_kick_left_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_2.png" id="rx_kick_left_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_3.png" id="rx_kick_left_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_4.png" id="rx_kick_left_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_5.png" id="rx_kick_left_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_6.png" id="rx_kick_left_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/kick_left_7.png" id="rx_kick_left_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_0.png" id="rx_block_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_1.png" id="rx_block_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_9.png" id="rx_block_9"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_3.png" id="rx_block_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_4.png" id="rx_block_4"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_2.png" id="rx_block_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_6.png" id="rx_block_6"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_7.png" id="rx_block_7"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_5.png" id="rx_block_5"]
+[ext_resource type="Texture2D" path="res://assets/characters/davi/block_8.png" id="rx_block_8"]
 [resource]
 animations = [{
 "frames": [{
@@ -653,17 +670,191 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("rx_combat_idle_0")
+"texture": ExtResource("rx_kick_left_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_kick_left_0")
 }],
 "loop": false,
-"name": &"block",
-"speed": 24.0
+"name": &"kick_left",
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("rx_combat_idle_0")
+"texture": ExtResource("rx_block_0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_0")
 }],
 "loop": false,
 "name": &"block_end",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_soco_0",
 "speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_soco_1",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_soco_2",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_chute_0",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_chute_1",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_chute_2",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_chute_3",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("rx_block_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rx_block_1")
+}],
+"loop": false,
+"name": &"block_chute_4",
+"speed": 14.0
 }]

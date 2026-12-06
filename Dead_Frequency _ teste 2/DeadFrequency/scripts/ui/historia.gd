@@ -16,6 +16,13 @@ const TITULO_CAPITULO := "THE LAST BROADCAST"
 @export var intervalo_linhas: float = 1.1
 ## Duração do fade de cada linha.
 @export var fade_linha: float = 0.7
+## Transmissão de rádio (baixa) que toca quando aparece a linha com "radio transmission".
+@export var som_radio: AudioStream = preload("res://assets/audio/ambiente/radio_transmissao.wav")
+@export var volume_radio_db: float = -18.0
+const GATILHO_RADIO := "radio transmission"
+
+var _radio: AudioStreamPlayer
+var _linha_radio: CanvasItem
 
 enum Fase { HISTORIA, CAPITULO }
 
@@ -57,6 +64,8 @@ func _ready() -> void:
 		EstiloUI.contorno(l, 4)
 		l.position = Vector2(84, y)
 		l.add_theme_constant_override(&"line_spacing", 4)
+		if GATILHO_RADIO in p:
+			_linha_radio = l
 		_adicionar_linha(l)
 		y += 72.0 if "\n" in p else 46.0
 
@@ -70,6 +79,11 @@ func _ready() -> void:
 	_prompt.modulate.a = 0.0
 
 	add_child(LinhasDeVarredura.new())
+	_radio = AudioStreamPlayer.new()
+	_radio.stream = som_radio
+	_radio.volume_db = -60.0
+	add_child(_radio)
+	Jogo.cena_saindo.connect(_ao_sair)
 	_iniciar_texto()
 
 
@@ -83,6 +97,8 @@ func _iniciar_texto() -> void:
 	_sequencia = create_tween()
 	_sequencia.tween_interval(0.4)
 	for item in _linhas:
+		if item == _linha_radio:
+			_sequencia.tween_callback(_tocar_radio)
 		_sequencia.tween_property(item, "modulate:a", 1.0, fade_linha)
 		_sequencia.tween_interval(intervalo_linhas - fade_linha * 0.5)
 	_sequencia.tween_callback(_mostrar_prompt)
@@ -93,6 +109,7 @@ func _completar_texto() -> void:
 		_sequencia.kill()
 	for item in _linhas:
 		item.modulate.a = 1.0
+	_tocar_radio()  # pulou o texto: a linha do rádio apareceu agora
 	_mostrar_prompt()
 
 
@@ -242,3 +259,31 @@ class LinhasDeVarredura extends Control:
 	func _draw() -> void:
 		for y in range(0, 540, 3):
 			draw_line(Vector2(0, y), Vector2(960, y), Color(0, 0, 0, 0.16), 1.0)
+
+
+## Liga a transmissão de rádio (uma vez), subindo devagar até o volume baixo.
+func _tocar_radio() -> void:
+	if _radio == null or _radio.stream == null or _radio.playing:
+		return
+	_radio.volume_db = -40.0
+	_radio.play()
+	_fade_radio(volume_radio_db, 1.0)
+
+
+func _fade_radio(alvo_db: float, tempo: float, parar := false) -> void:
+	if _radio == null or not _radio.playing:
+		return
+	var t := create_tween()
+	t.tween_property(_radio, "volume_db", alvo_db, tempo)
+	if parar:
+		t.tween_callback(_radio.stop)
+
+
+## Saindo da história: a transmissão some junto com o fade.
+func _ao_sair(_caminho: String) -> void:
+	_fade_radio(-60.0, 0.35, true)
+
+
+func _exit_tree() -> void:
+	if Jogo.cena_saindo.is_connected(_ao_sair):
+		Jogo.cena_saindo.disconnect(_ao_sair)

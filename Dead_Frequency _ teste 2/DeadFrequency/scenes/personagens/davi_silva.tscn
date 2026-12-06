@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://resources/ataques/akemi_arremesso.tres" id="9"]
 [ext_resource type="Resource" path="res://resources/ataques/davi_soco_voador.tres" id="10"]
 [ext_resource type="Resource" path="res://resources/ataques/davi_chute_voador.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/ataques/davi_chute_esquerdo.tres" id="12"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_soco_forte.mp3" id="voz1"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_soco_forte_2.mp3" id="voz2"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_derrotado.mp3" id="voz_derrota"]
@@ -38,6 +39,7 @@ tempo_no_ar = 0.6
 ataque_soco = ExtResource("6")
 ataque_soco_2 = ExtResource("7")
 ataque_chute = ExtResource("8")
+ataque_chute_2 = ExtResource("12")
 ataque_arremesso = ExtResource("9")
 quadro_impacto_arremesso = 7
 ataque_soco_voador = ExtResource("10")

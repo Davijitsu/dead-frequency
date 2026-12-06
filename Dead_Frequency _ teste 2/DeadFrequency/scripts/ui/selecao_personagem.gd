@@ -99,10 +99,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if Jogo.em_transicao or not evento.is_pressed() or evento.is_echo():
 		return
 	if evento.is_action(&"ui_left") or evento.is_action(&"mover_esquerda"):
+		Jogo.tocar_menu_mudar()
 		_selecionar(wrapi(_indice - 1, 0, _lutadores.size()))
 	elif evento.is_action(&"ui_right") or evento.is_action(&"mover_direita"):
+		Jogo.tocar_menu_mudar()
 		_selecionar(wrapi(_indice + 1, 0, _lutadores.size()))
 	elif evento.is_action(&"menu_confirmar"):
+		Jogo.tocar_menu_selecionar()
 		_confirmar()
 	elif evento.is_action(&"menu_voltar"):
 		Jogo.trocar_cena(Jogo.CENA_MENU)

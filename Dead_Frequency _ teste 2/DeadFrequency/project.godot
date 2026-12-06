@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Jogo="*res://scripts/jogo.gd"
+Trilha="*res://scripts/audio/trilha_sonora.gd"
 
 [display]
 

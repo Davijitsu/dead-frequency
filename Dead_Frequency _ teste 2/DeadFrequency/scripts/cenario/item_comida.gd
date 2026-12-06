@@ -30,6 +30,15 @@ var tempo_no_chao := 0.0
 var pronto := false
 var comido_por: Node2D
 var _sprite: Sprite2D
+var _brilho: Brilho
+var _tempo_brilho := 0.0
+
+@export_group("Brilho")
+## Pisca/brilha para chamar a atenção do jogador.
+@export var brilhar: bool = true
+@export var periodo_brilho: float = 0.9
+## Quanto o sprite clareia no pico do pulso.
+@export var intensidade_brilho: float = 0.45
 
 
 func _ready() -> void:
@@ -45,6 +54,9 @@ func _ready() -> void:
 	if textura:
 		_sprite.offset = Vector2(-textura.get_width() * 0.5, -textura.get_height() + 4.0)
 	add_child(_sprite)
+	_brilho = Brilho.new()
+	_brilho.visible = brilhar
+	add_child(_brilho)  # na frente: o halo (aditivo) clareia a coxinha
 	_saltar()
 
 
@@ -62,6 +74,20 @@ func _saltar() -> void:
 	t.tween_property(_sprite, "position:y", -10.0, 0.08)
 	t.tween_property(_sprite, "position:y", 0.0, 0.08)
 	t.tween_callback(func() -> void: pronto = true)
+
+
+func _process(delta: float) -> void:
+	_tempo_brilho += delta
+	if not brilhar or _sprite == null:
+		return
+	# Pulso de brilho (modulate acima de 1 clareia o sprite).
+	var s := 0.5 + 0.5 * sin(_tempo_brilho * TAU / periodo_brilho)
+	var k := 1.0 + intensidade_brilho * s
+	_sprite.modulate = Color(k, k, k * 0.9)
+	_brilho.position = _sprite.position
+	_brilho.pulso = s
+	_brilho.tempo = _tempo_brilho
+	_brilho.queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -131,3 +157,39 @@ func _mostrar_texto(quem: Node2D) -> void:
 	t.tween_property(l, "position:y", l.position.y - 40.0, 0.8)
 	t.parallel().tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
 	t.tween_callback(l.queue_free)
+
+
+## Halo dourado atrás da comida + estrelinhas que piscam em volta.
+class Brilho extends Node2D:
+	var pulso := 0.0
+	var tempo := 0.0
+	## Posições das estrelinhas (relativas ao pé do prato) e defasagem de cada uma.
+	const ESTRELAS := [Vector2(-22, -50), Vector2(20, -38), Vector2(4, -66), Vector2(-14, -22), Vector2(24, -58)]
+
+	func _ready() -> void:
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = m
+		show_behind_parent = false
+		z_index = 0
+
+	func _draw() -> void:
+		# Halo: círculos concêntricos bem transparentes (somados = brilho suave).
+		var centro := Vector2(0, -28)
+		var raio := 30.0 + 6.0 * pulso
+		for i in 6:
+			var f := float(i) / 6.0
+			draw_circle(centro, raio * (1.0 - f * 0.8), Color(1.0, 0.7, 0.2, 0.05 + 0.04 * pulso))
+		# Estrelinhas: cada uma acende e apaga na sua vez.
+		for i in ESTRELAS.size():
+			var fase := fmod(tempo * 1.3 + i * 0.37, 1.0)
+			if fase > 0.45:
+				continue
+			var a := sin(fase / 0.45 * PI)
+			_estrela(ESTRELAS[i], 3.0 + 4.0 * a, Color(1.0, 0.95, 0.7, a))
+
+	func _estrela(p: Vector2, r: float, c: Color) -> void:
+		var fino := maxf(1.0, r * 0.25)
+		draw_rect(Rect2(p.x - r, p.y - fino * 0.5, r * 2.0, fino), c)
+		draw_rect(Rect2(p.x - fino * 0.5, p.y - r, fino, r * 2.0), c)
+		draw_rect(Rect2(p.x - fino, p.y - fino, fino * 2.0, fino * 2.0), c)

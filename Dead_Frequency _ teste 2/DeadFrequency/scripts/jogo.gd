@@ -3,6 +3,8 @@ extends Node
 ## Use Jogo.trocar_cena("res://...") em vez de get_tree().change_scene_to_file().
 
 signal cena_trocada(caminho: String)
+## Começou a troca para `caminho` (a trilha sonora já começa a mudar durante o fade).
+signal cena_saindo(caminho: String)
 
 const CENA_MENU := "res://scenes/ui/menu_principal.tscn"
 const CENA_SELECAO := "res://scenes/ui/selecao_personagem.tscn"
@@ -16,9 +18,34 @@ var em_transicao := false
 
 var _cortina: ColorRect
 
+## Sons dos menus. Tocam aqui (autoload) para não cortarem na troca de cena nem na pausa.
+@export var som_menu_mudar: AudioStream = preload("res://assets/audio/ui/menu_mudar.mp3")
+@export var som_menu_selecionar: AudioStream = preload("res://assets/audio/ui/menu_selecionar.mp3")
+var _som_menu: AudioStreamPlayer
+
+
+## Trocou de opção num menu.
+func tocar_menu_mudar() -> void:
+	_tocar_menu(som_menu_mudar)
+
+
+## Confirmou uma opção num menu.
+func tocar_menu_selecionar() -> void:
+	_tocar_menu(som_menu_selecionar)
+
+
+func _tocar_menu(som: AudioStream) -> void:
+	if som == null or _som_menu == null:
+		return
+	_som_menu.stream = som
+	_som_menu.play()
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_som_menu = AudioStreamPlayer.new()
+	_som_menu.name = "SomMenu"
+	add_child(_som_menu)
 	var camada := CanvasLayer.new()
 	camada.layer = 100
 	add_child(camada)
@@ -57,6 +84,7 @@ func trocar_cena(caminho: String, duracao: float = 0.35) -> void:
 	if em_transicao:
 		return
 	em_transicao = true
+	cena_saindo.emit(caminho)
 	_cortina.mouse_filter = Control.MOUSE_FILTER_STOP
 	var t := create_tween()
 	t.tween_property(_cortina, "modulate:a", 1.0, duracao)

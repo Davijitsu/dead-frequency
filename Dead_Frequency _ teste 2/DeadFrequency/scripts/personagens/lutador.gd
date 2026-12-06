@@ -175,6 +175,7 @@ var _tempo_pos_soco := 99.0     # segundos desde o fim do último soco
 var _proximo_e_chute_2 := false # alternância do chute
 var _tempo_pos_chute := 99.0    # segundos desde o fim do último chute
 var _baixando_guarda := false   # BLOCK: soltou o botão, tocando block_end
+var _ultima_defesa := {}         # tipo ("soco"/"chute") → índice da última defesa usada
 var _atordoado := 0.0           # HURT: segundos até voltar a se mexer
 
 @export_group("Defesa")
@@ -780,7 +781,28 @@ func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
 		velocity = Vector2(-lado * dados.knockback.x * fator_empurrao_defesa * _escala_atual, 0.0)
 	aplicar_hitstop(0.05)
 	golpe_bloqueado.emit(dados, _tempo_no_estado)
+	_reagir_defesa(dados)
 	return true
+
+
+## Defesa que muda com o golpe: animações "block_soco_N" / "block_chute_N" (se existirem).
+## Alterna entre as do mesmo tipo, sem repetir a anterior, para a defesa ficar fluida.
+## Cada uma termina de novo na guarda alta.
+func _reagir_defesa(dados: DadosAtaque) -> void:
+	var tipo := "chute" if dados and dados.categoria in [DadosAtaque.Categoria.CHUTE_FRACO, DadosAtaque.Categoria.CHUTE_FORTE] else "soco"
+	var opcoes: Array[StringName] = []
+	var i := 0
+	while sprite.sprite_frames.has_animation(StringName("block_%s_%d" % [tipo, i])):
+		opcoes.append(StringName("block_%s_%d" % [tipo, i]))
+		i += 1
+	if opcoes.is_empty():
+		return
+	var anterior: int = _ultima_defesa.get(tipo, -1)
+	var n := randi() % opcoes.size()
+	if opcoes.size() > 1 and n == anterior:
+		n = (n + 1 + randi() % (opcoes.size() - 1)) % opcoes.size()
+	_ultima_defesa[tipo] = n
+	_tocar(opcoes[n], true)
 
 
 ## Levou o golpe: interrompe o que fazia, pisca vermelho, é empurrado e fica atordoado.
