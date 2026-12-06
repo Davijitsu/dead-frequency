@@ -16,6 +16,10 @@ extends Resource
 ## Diferença máxima de profundidade (Y no chão) para o golpe acertar alguém — essencial em 2.5D.
 @export var alcance_profundidade: float = 18.0
 
+## Tipo do golpe para as regras do HUD (KI ganho ao acertar, dano quando o alvo é o jogador).
+enum Categoria { SOCO_FRACO, SOCO_FORTE, CHUTE_FRACO, CHUTE_FORTE, ARREMESSO }
+@export var categoria: Categoria = Categoria.SOCO_FRACO
+
 @export_group("Efeito no alvo")
 @export var dano: int = 10
 ## Empurrão aplicado ao alvo (x para frente, y = altura para lançar no ar).

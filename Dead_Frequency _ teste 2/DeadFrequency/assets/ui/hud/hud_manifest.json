@@ -1,0 +1,59 @@
+{
+  "base": "hud_base.png",
+  "digits": "digits.png",
+  "bars": {
+    "hp": {
+      "file": "hp_fill.png",
+      "rect": [
+        445,
+        74,
+        437,
+        25
+      ],
+      "max": 100
+    },
+    "parry": {
+      "file": "parry_fill.png",
+      "rect": [
+        468,
+        119,
+        414,
+        23
+      ],
+      "max": 100
+    },
+    "ki": {
+      "file": "ki_fill.png",
+      "rect": [
+        442,
+        163,
+        440,
+        23
+      ],
+      "max": 100
+    }
+  },
+  "numbers": {
+    "time": {
+      "center": [
+        1090,
+        131
+      ],
+      "scale": 6
+    },
+    "score": {
+      "center": [
+        1544,
+        99
+      ],
+      "scale": 3
+    },
+    "combo": {
+      "center": [
+        1948,
+        82
+      ],
+      "scale": 6
+    }
+  }
+}

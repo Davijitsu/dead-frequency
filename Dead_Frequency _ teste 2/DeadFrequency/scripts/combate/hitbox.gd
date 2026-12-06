@@ -4,6 +4,8 @@ extends Area2D
 ## Acerta cada Hurtbox no máximo uma vez por golpe e respeita a profundidade (2.5D).
 
 signal acertou(hurtbox: Hurtbox, dados: DadosAtaque)
+## O alvo defendeu (ou estava invulnerável): não conta como acerto.
+signal bloqueado(hurtbox: Hurtbox, dados: DadosAtaque)
 
 ## Nó dono (a personagem). Usado para não acertar a si mesmo e para ler a profundidade.
 @export var dono: Node2D
@@ -54,5 +56,7 @@ func _ao_entrar(area: Area2D) -> void:
 	if dono and alvo.dono and absf(alvo.dono.global_position.y - dono.global_position.y) > dados.alcance_profundidade:
 		return  # mesma altura na tela, mas em outra faixa de profundidade
 	_ja_acertados.append(alvo)
-	alvo.receber_golpe(dados, self)
-	acertou.emit(alvo, dados)
+	if alvo.receber_golpe(dados, self):
+		acertou.emit(alvo, dados)
+	else:
+		bloqueado.emit(alvo, dados)

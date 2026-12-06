@@ -47,6 +47,15 @@ const SHEETS := [
 		"escala": {"fixa": ESCALA_COMBATE}, "ancora": "celula", "ref": Vector2(96, 208)},
 	{"nome": "karate_punch", "arquivo": "akemi_karate_punch.png", "colunas": 8, "linhas": 1,
 		"escala": {"fixa": ESCALA_COMBATE}, "ancora": "celula", "ref": Vector2(96, 208)},
+	# Soco de esquerda (sheet HD 2000x667 em linha, fundo branco); alterna com o karate_punch.
+	{"nome": "karate_jab", "arquivo": "akemi_karate_jab_celulas.png", "colunas": 8, "linhas": 1,  # montado por montar_golpes_akemi.gd
+		"escala": {"altura": 202.0}, "ancora": "pes"},
+	# Chute de esquerda (sheet HD 5x2, 10 poses); alterna com o karate_kick.
+	{"nome": "karate_kick_left", "arquivo": "akemi_karate_kick_esquerdo_celulas.png", "colunas": 10, "linhas": 1,  # montado por montar_golpes_akemi.gd
+		"escala": {"altura": 202.0}, "ancora": "pes"},
+	# Bloqueio (sheet HD 4x2, transparente): 0..3 levanta a guarda, 4..5 segura, 6..7 abaixa.
+	{"nome": "block", "arquivo": "akemi_block.png", "colunas": 4, "linhas": 2,
+		"escala": {"altura": 202.0}, "ancora": "pes"},
 	{"nome": "karate_kick", "arquivo": "akemi_karate_kick.png", "colunas": 8, "linhas": 1,
 		"escala": {"fixa": ESCALA_COMBATE}, "ancora": "celula", "ref": Vector2(96, 208)},
 	# Pulo: 0 = agachar (chão), 1..5 = no ar, 6..7 = aterrissagem (chão).

@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://resources/ataques/akemi_chute.tres" id="7"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_soco_voador.tres" id="8"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_chute_voador.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_soco_esquerdo.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_chute_esquerdo.tres" id="11"]
 
 [sub_resource type="RectangleShape2D" id="ShapePes"]
 size = Vector2(56, 10)
@@ -23,11 +25,21 @@ size = Vector2(60, 170)
 texture_filter = 1
 motion_mode = 1
 script = ExtResource("1")
-ataque_soco = ExtResource("6")
+ataque_soco = ExtResource("10")
+ataque_soco_2 = ExtResource("6")
 ataque_chute = ExtResource("7")
+ataque_chute_2 = ExtResource("11")
 ataque_soco_voador = ExtResource("8")
 ataque_chute_voador = ExtResource("9")
 passada_ciclo = 185.0
+velocidade_movimento = 228.0
+velocidade_corrida = 408.0
+aceleracao = 21.6
+frenagem_golpe = 36.0
+altura_pulo = 196.0
+tempo_no_ar = 0.54
+agachamento_pulo = 0.04
+velocidade_anim_golpes = 1.2
 
 [node name="Sombra" type="Node2D" parent="."]
 script = ExtResource("2")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2hei6s7fyph3"
-path="res://.godot/imported/academia.png-67ff5ca7c072c836853f613af29bcb28.ctex"
+uid="uid://ddjqo6xq14l4t"
+path="res://.godot/imported/karate_jab_6.png-bb67b88b63f76d54618a3145540bba96.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/academia.png"
-dest_files=["res://.godot/imported/academia.png-67ff5ca7c072c836853f613af29bcb28.ctex"]
+source_file="res://assets/characters/akemi/karate_jab_6.png"
+dest_files=["res://.godot/imported/karate_jab_6.png-bb67b88b63f76d54618a3145540bba96.ctex"]
 
 [params]
 

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chute_vento.mp3" id="som_golpe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chute_impacto.mp3" id="som_acerto"]
+
+[resource]
+script = ExtResource("1")
+nome = "Chute do Andread"
+animacao = &"kick"
+quadros_ativos = PackedInt32Array(4, 5)
+area = Rect2(30, -150, 95, 70)
+categoria = 3
+dano = 18
+knockback = Vector2(95, 0)
+hitstop = 0.08
+som_golpe = ExtResource("som_golpe")
+som_acerto = ExtResource("som_acerto")

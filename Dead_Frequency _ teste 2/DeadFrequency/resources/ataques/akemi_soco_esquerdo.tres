@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/soco_vento.mp3" id="som_golpe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/soco_impacto.mp3" id="som_acerto"]
+
+[resource]
+script = ExtResource("1")
+nome = "Soco de esquerda (jab)"
+animacao = &"karate_jab"
+quadros_ativos = PackedInt32Array(3, 4)
+area = Rect2(30, -170, 82, 40)
+dano = 6
+knockback = Vector2(35, 0)
+hitstop = 0.04
+cancelar_a_partir_do_quadro = 5
+aereo = false
+som_golpe = ExtResource("som_golpe")
+som_acerto = ExtResource("som_acerto")

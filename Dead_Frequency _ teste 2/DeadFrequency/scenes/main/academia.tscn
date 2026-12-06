@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" uid="uid://2hei6s7fyph3" path="res://assets/backgrounds/academia.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/academia_ginasio.png" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/personagens/akemi_sato.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/academia_bancos.png" id="3"]
 [ext_resource type="Script" path="res://scripts/main/academia.gd" id="4"]
@@ -10,9 +10,22 @@
 [ext_resource type="Script" path="res://scripts/combate/hurtbox.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/efeitos/sombra_oval.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/cenario/plataforma.gd" id="10"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/academia_boneco_treino.png" id="11"]
+[ext_resource type="Script" path="res://scripts/cenario/boneco_treino.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/cenario/caixa_quebravel.gd" id="13"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/caixa/caixa_01.png" id="14"]
 
 [sub_resource type="RectangleShape2D" id="ShapeSacoPes"]
 size = Vector2(30, 10)
+
+[sub_resource type="RectangleShape2D" id="ShapeBonecoPes"]
+size = Vector2(60, 12)
+
+[sub_resource type="RectangleShape2D" id="ShapeBonecoHurtbox"]
+size = Vector2(60, 160)
+
+[sub_resource type="RectangleShape2D" id="ShapeCaixaHurtbox"]
+size = Vector2(100, 160)
 
 [sub_resource type="RectangleShape2D" id="ShapeSacoHurtbox"]
 size = Vector2(50, 136)
@@ -22,6 +35,7 @@ texture_filter = 1
 script = ExtResource("4")
 
 [node name="Cenario" type="Sprite2D" parent="."]
+z_index = -10
 texture = ExtResource("1")
 centered = false
 
@@ -29,7 +43,7 @@ centered = false
 
 [node name="LimitesPiso" type="CollisionPolygon2D" parent="Piso"]
 build_mode = 1
-polygon = PackedVector2Array(352, 318, 866, 318, 874, 338, 956, 338, 956, 536, 4, 536, 4, 353, 82, 353, 346, 323)
+polygon = PackedVector2Array(340, 316, 1496, 316, 1594, 368, 1594, 536, 4, 536, 4, 338, 334, 320)
 
 [node name="Mundo" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -53,7 +67,7 @@ script = ExtResource("10")
 altura_topo = 59.0
 
 [node name="Sprite" type="Sprite2D" parent="Mundo/BancoDireito"]
-position = Vector2(880, 0)
+position = Vector2(1518, 0)
 texture = ExtResource("3")
 centered = false
 offset = Vector2(0, -71)
@@ -61,7 +75,7 @@ region_enabled = true
 region_rect = Rect2(880, 401, 80, 92)
 
 [node name="Colisao" type="CollisionPolygon2D" parent="Mundo/BancoDireito"]
-polygon = PackedVector2Array(884, -10, 960, -10, 960, 14, 884, 22)
+polygon = PackedVector2Array(1522, -10, 1598, -10, 1598, 14, 1522, 22)
 
 [node name="AkemiSato" parent="Mundo" instance=ExtResource("2")]
 position = Vector2(560, 440)
@@ -99,4 +113,64 @@ script = ExtResource("8")
 
 [node name="Forma" type="CollisionShape2D" parent="Mundo/SacoPancada/Hurtbox"]
 shape = SubResource("ShapeSacoHurtbox")
+debug_color = Color(0.1, 0.6, 1, 0.3)
+
+[node name="BonecoTreino" type="StaticBody2D" parent="Mundo"]
+position = Vector2(800, 385)
+script = ExtResource("12")
+
+[node name="Sombra" type="Node2D" parent="Mundo/BonecoTreino"]
+script = ExtResource("9")
+tamanho = Vector2(76, 14)
+cor = Color(0.05, 0.02, 0, 0.4)
+
+[node name="Sprite" type="Sprite2D" parent="Mundo/BonecoTreino"]
+texture_filter = 2
+texture = ExtResource("11")
+centered = false
+offset = Vector2(-45, -161)
+
+[node name="Colisao" type="CollisionShape2D" parent="Mundo/BonecoTreino"]
+shape = SubResource("ShapeBonecoPes")
+
+[node name="Hurtbox" type="Area2D" parent="Mundo/BonecoTreino"]
+position = Vector2(0, -82)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("8")
+
+[node name="Forma" type="CollisionShape2D" parent="Mundo/BonecoTreino/Hurtbox"]
+shape = SubResource("ShapeBonecoHurtbox")
+debug_color = Color(0.1, 0.6, 1, 0.3)
+
+[node name="Caixa" type="StaticBody2D" parent="Mundo"]
+position = Vector2(1050, 420)
+script = ExtResource("13")
+altura_topo = 96.0
+
+[node name="Sombra" type="Node2D" parent="Mundo/Caixa"]
+position = Vector2(6, -8)
+script = ExtResource("9")
+tamanho = Vector2(126, 20)
+cor = Color(0.05, 0.02, 0, 0.4)
+
+[node name="Sprite" type="Sprite2D" parent="Mundo/Caixa"]
+texture_filter = 2
+texture = ExtResource("14")
+centered = false
+offset = Vector2(-63, -107)
+
+[node name="Colisao" type="CollisionPolygon2D" parent="Mundo/Caixa"]
+polygon = PackedVector2Array(-52, -28, 52, -28, 52, 0, -52, 0)
+
+[node name="Hurtbox" type="Area2D" parent="Mundo/Caixa"]
+position = Vector2(0, -80)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("8")
+
+[node name="Forma" type="CollisionShape2D" parent="Mundo/Caixa/Hurtbox"]
+shape = SubResource("ShapeCaixaHurtbox")
 debug_color = Color(0.1, 0.6, 1, 0.3)

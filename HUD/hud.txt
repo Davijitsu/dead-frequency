@@ -1,0 +1,20 @@
+// Canvas renderer. No dependencies. Use your existing game state as source of truth.
+export async function loadHUD(baseURL = './') {
+  const root = new URL(baseURL, document.baseURI);
+  const m = await fetch(new URL('hud_manifest.json',root)).then(r=>{if(!r.ok) throw Error('Manifesto HUD');return r.json()});
+  const load = async file => {const im = new Image(); im.src = new URL(file,root).href; await im.decode(); return im};
+  const base = await load(m.base), digits = await load(m.digits);
+  const fills = Object.fromEntries(await Promise.all(Object.entries(m.bars).map(async ([k,v])=>[k,await load(v.file)])));
+  const clamp = (v,max)=>Math.max(0,Math.min(max,Number(v)||0));
+  function draw(ctx,state,rect=[0,0,ctx.canvas.width,ctx.canvas.width*208/2172]) {
+    const [x,y,w,h]=rect; ctx.save(); ctx.translate(x,y); ctx.scale(w/2172,h/208); ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(base,0,0);
+    for(const [key,bar] of Object.entries(m.bars)) {const [bx,by,bw,bh]=bar.rect; const n=Math.round(bw*clamp(state[key],bar.max)/bar.max); if(n>0)ctx.drawImage(fills[key],0,0,n,bh,bx,by,n,bh);}
+    function number(key,text){const a=m.numbers[key],s=a.scale;const left=Math.round(a.center[0]-(text.length*6-1)*s/2),top=Math.round(a.center[1]-7*s/2);for(let i=0;i<text.length;i++){const c=text[i]===':'?10:Number(text[i]);ctx.drawImage(digits,c*6,0,5,7,left+i*6*s,top,5*s,7*s);}}
+    const sec=Math.ceil(clamp(state.time,5999)); number('time',`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`);
+    number('score',String(Math.floor(clamp(state.score,99999999))).padStart(8,'0')); number('combo',String(Math.floor(clamp(state.combo,99))).padStart(2,'0')); ctx.restore();
+  }
+  return {draw,manifest:m};
+}
+// Optional helper, use ONLY if game has no timer. dt is seconds of active play.
+export function tickTimer(state,dt,paused=false){if(!paused)state.time=Math.max(0,state.time-Math.max(0,Number(dt)||0));return state.time;}

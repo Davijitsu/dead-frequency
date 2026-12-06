@@ -1,14 +1,20 @@
 [gd_resource type="Resource" script_class="DadosAtaque" format=3]
 
 [ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chute_vento.mp3" id="som_golpe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chute_impacto.mp3" id="som_acerto"]
 
 [resource]
 script = ExtResource("1")
 nome = "Chute alto"
+categoria = 3
 animacao = &"karate_kick"
 quadros_ativos = PackedInt32Array(3, 4)
 area = Rect2(30, -192, 86, 62)
 dano = 12
 knockback = Vector2(90, 0)
 hitstop = 0.07
+cancelar_a_partir_do_quadro = 6
 aereo = false
+som_golpe = ExtResource("som_golpe")
+som_acerto = ExtResource("som_acerto")

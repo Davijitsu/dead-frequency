@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "virtual_resolution": [
+    640,
+    360
+  ],
+  "canvas": [
+    288,
+    56
+  ],
+  "alpha": "RGBA; binary alpha; transparent outside",
+  "layer_order": [
+    "background",
+    "fill",
+    "frame"
+  ],
+  "fill_direction": "left_to_right",
+  "bars": {
+    "hp": {
+      "frame": "assets/hp_frame.png",
+      "background": "assets/hp_background.png",
+      "fill": "assets/hp_fill.png",
+      "fill_rect": {
+        "x": 49,
+        "y": 23,
+        "width": 225,
+        "height": 15
+      },
+      "max": 100
+    },
+    "parry": {
+      "frame": "assets/parry_frame.png",
+      "background": "assets/parry_background.png",
+      "fill": "assets/parry_fill.png",
+      "fill_rect": {
+        "x": 48,
+        "y": 21,
+        "width": 226,
+        "height": 14
+      },
+      "max": 100
+    },
+    "ki": {
+      "frame": "assets/ki_frame.png",
+      "background": "assets/ki_background.png",
+      "fill": "assets/ki_fill.png",
+      "fill_rect": {
+        "x": 58,
+        "y": 23,
+        "width": 209,
+        "height": 14
+      },
+      "max": 100
+    }
+  },
+  "panels": {
+    "timer": {
+      "file": "assets/timer_frame.png",
+      "size": [
+        80,
+        32
+      ]
+    },
+    "score": {
+      "file": "assets/score_frame.png",
+      "size": [
+        144,
+        28
+      ]
+    }
+  }
+}

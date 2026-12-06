@@ -1,0 +1,16 @@
+{
+  "base": "andread_bar_base.png",
+  "bars": {
+    "hp": {
+      "file": "andread_hp_fill.png",
+      "rect": [
+        8,
+        58,
+        744,
+        48
+      ],
+      "max": 100,
+      "fill_direction": "right_to_left"
+    }
+  }
+}

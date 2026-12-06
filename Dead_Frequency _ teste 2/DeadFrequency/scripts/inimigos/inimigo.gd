@@ -1,0 +1,426 @@
+class_name Inimigo
+extends CharacterBody2D
+## Inimigo básico (por enquanto só ANDREAD): segue o jogador no estilo beat 'em up clássico —
+## primeiro se alinha na mesma faixa de profundidade (Y do chão) e para a uma distância
+## de luta, ao lado dele.
+##
+## Luta (dificuldade moderada):
+##  - Ataca quando está alinhado e perto: soco (mais comum) ou chute. O começo da animação
+##    avisa o golpe; a hitbox só liga nos quadros ativos. Depois espera um tempo (recarga).
+##  - Às vezes bloqueia o primeiro golpe de uma sequência (só de frente, nunca atordoado,
+##    no máximo algumas vezes seguidas). Golpe bloqueado não dá pontos/KI ao jogador.
+##    Depois de bloquear, contra-ataca mais rápido.
+##
+## Golpes (Hurtbox, camada hurtbox_inimigo):
+##  - soco → reação no rosto (hit_head); chute → reação na barriga (hit_body). Pisca branco,
+##    é empurrado e fica atordoado até a reação acabar; outro golpe recomeça a reação.
+##  - golpe final → cai (knockdown), fica deitado piscando, some e não volta (aparece uma vez).
+##
+## Coordenadas como no Lutador: position = ponto no piso (Y-sort e perspectiva usam este ponto).
+
+signal vida_mudou(vida: int, vida_max: int)
+## Vida chegou a 0 (no golpe final).
+signal derrotado
+## Terminou de piscar no chão e saiu da cena.
+signal sumiu
+
+enum Estado { SEGUINDO, ATINGIDO, CAINDO, NO_CHAO, ATACANDO, BLOQUEANDO }
+
+const ANIM_IDLE := &"idle"
+const ANIM_WALK := &"walk"
+const ANIM_HIT_HEAD := &"hit_head"
+const ANIM_HIT_BODY := &"hit_body"
+const ANIM_KNOCKDOWN := &"knockdown"
+const ANIM_BLOCK := &"block"
+const ANIM_BLOCK_END := &"block_end"
+
+## Nome mostrado na barra de vida.
+@export var nome: String = "ANDREAD"
+@export var vida_max: int = 100
+
+@export_group("Ataque")
+@export var ataque_soco: DadosAtaque
+@export var ataque_chute: DadosAtaque
+## Chance de escolher o soco (o resto é chute).
+@export_range(0.0, 1.0, 0.05) var chance_soco: float = 0.65
+## Espera entre ataques (sorteada entre min e max, segundos).
+@export var recarga_min: float = 1.5
+@export var recarga_max: float = 2.5
+## Espera antes do primeiro ataque quando chega perto.
+@export var recarga_inicial: float = 0.8
+## Alcance extra além da distância de luta para começar um golpe (px no tamanho 1.0).
+@export var folga_alcance: float = 30.0
+
+@export_group("Defesa")
+## Chance de bloquear o primeiro golpe de uma sequência.
+@export_range(0.0, 1.0, 0.05) var chance_bloqueio: float = 0.30
+## Bloqueios seguidos no máximo (depois disso o próximo golpe entra).
+@export var max_bloqueios_seguidos: int = 2
+## Quanto tempo segura a guarda depois do último golpe bloqueado.
+@export var tempo_guarda: float = 0.45
+## Recarga do contra-ataque depois de bloquear.
+@export var recarga_apos_bloqueio: float = 0.3
+## Multiplicador do empurrão quando bloqueia.
+@export var fator_empurrao_defesa: float = 1.0
+
+@export_group("Movimento")
+## Velocidade de caminhada (px/s no tamanho 1.0).
+@export var velocidade: float = 120.0
+## Fator da velocidade na profundidade (como no Lutador).
+@export_range(0.1, 1.0, 0.05) var fator_profundidade: float = 0.7
+## Distância horizontal em que ele para, ao lado do jogador (px no tamanho 1.0).
+@export var distancia_luta: float = 85.0
+## Diferença de profundidade aceitável para considerar "alinhado".
+@export var tolerancia_profundidade: float = 4.0
+@export var aceleracao: float = 10.0
+## Velocidade do walk igual à velocidade de movimento (ajuste fino).
+@export var velocidade_anim_walk: float = 1.0
+
+@export_group("Reação a golpes")
+## Multiplicador do knockback do golpe.
+@export var fator_empurrao: float = 2.5
+## Empurrão para trás ao cair (px/s no tamanho 1.0).
+@export var empurrao_queda: float = 260.0
+
+@export_group("Derrota")
+## Segundos deitado, parado, antes de começar a piscar.
+@export var tempo_deitado: float = 0.6
+## Segundos piscando antes de sumir.
+@export var tempo_piscando: float = 1.2
+
+@export_group("Perspectiva")
+@export var y_fundo: float = 318.0
+@export var y_frente: float = 536.0
+@export var escala_fundo: float = 0.60
+@export var escala_frente: float = 1.08
+## Ligado se o desenho original olha para a direita.
+@export var sprite_olha_para_direita: bool = true
+
+## Quem ele persegue (o jogador). A fase define.
+var alvo: Node2D
+var vida: int
+var estado: Estado = Estado.SEGUINDO
+
+@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var sombra: Node2D = $Sombra
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var hitbox: Hitbox = $Hitbox
+
+var _escala := 1.0
+var _hurtbox_base_y := 0.0
+var _hitstop := 0.0
+var _anim_terminou := false
+var _tempo_no_chao := 0.0
+var _olhando_esquerda := true
+var _recarga := 0.0
+var _ataque: DadosAtaque
+var _bloqueios_seguidos := 0
+var _guarda := 0.0
+var _baixando_guarda := false
+var _som_golpe: AudioStreamPlayer
+var _som_acerto: AudioStreamPlayer
+
+
+func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	vida = vida_max
+	hurtbox.dono = self
+	hurtbox.defesa = _defende
+	hurtbox.golpe_recebido.connect(_ao_receber_golpe)
+	hitbox.dono = self
+	hitbox.acertou.connect(_ao_acertar)
+	hitbox.bloqueado.connect(func(_a: Hurtbox, _d: DadosAtaque) -> void: _hitstop = 0.05)
+	sprite.animation_finished.connect(func() -> void: _anim_terminou = true)
+	sprite.frame_changed.connect(_ao_mudar_quadro)
+	_som_golpe = _criar_som()
+	_som_acerto = _criar_som()
+	_recarga = recarga_inicial
+	_hurtbox_base_y = hurtbox.position.y
+	_atualizar_perspectiva()
+	sprite.play(ANIM_IDLE)
+
+
+func _criar_som() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = &"Master"
+	add_child(p)
+	return p
+
+
+func _tocar_som(p: AudioStreamPlayer, s: AudioStream, volume_db := 0.0, tom := 1.0) -> void:
+	if s == null:
+		return
+	p.stream = s
+	p.volume_db = volume_db
+	p.pitch_scale = tom
+	p.play()
+
+
+func _physics_process(delta: float) -> void:
+	if _hitstop > 0.0:
+		_hitstop -= delta
+		sprite.speed_scale = 0.0
+		if _hitstop <= 0.0:
+			sprite.speed_scale = 1.0
+		return
+	match estado:
+		Estado.SEGUINDO:
+			_seguir(delta)
+		Estado.ATINGIDO:
+			_frear(delta, 8.0)
+			if _anim_terminou:
+				estado = Estado.SEGUINDO
+		Estado.ATACANDO:
+			_frear(delta, 12.0)
+			if _anim_terminou:
+				_terminar_ataque()
+		Estado.BLOQUEANDO:
+			_bloquear(delta)
+		Estado.CAINDO:
+			_frear(delta, 3.0)
+			if _anim_terminou:
+				estado = Estado.NO_CHAO
+				_tempo_no_chao = 0.0
+				velocity = Vector2.ZERO
+		Estado.NO_CHAO:
+			_no_chao(delta)
+			return
+	move_and_slide()
+	_atualizar_perspectiva()
+
+
+func _frear(delta: float, forca: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-forca * delta))
+
+
+# --------------------------------------------------------------------------- seguir
+
+func _seguir(delta: float) -> void:
+	if alvo == null or not is_instance_valid(alvo):
+		velocity = Vector2.ZERO
+		_animar(false)
+		return
+	# Fica do lado em que já está (não atravessa o jogador).
+	var lado := signf(global_position.x - alvo.global_position.x)
+	if lado == 0.0:
+		lado = 1.0
+	var ponto := alvo.global_position + Vector2(lado * distancia_luta * _escala, 0.0)
+	var dif := ponto - global_position
+	var dir := Vector2.ZERO
+	if absf(dif.x) > 6.0:
+		dir.x = signf(dif.x)
+	if absf(dif.y) > tolerancia_profundidade:
+		dir.y = signf(dif.y)
+	var alvo_vel := Vector2(dir.x, dir.y * fator_profundidade) * velocidade * _escala
+	velocity = velocity.lerp(alvo_vel, 1.0 - exp(-aceleracao * delta))
+	if dir == Vector2.ZERO and velocity.length() < 4.0:
+		velocity = Vector2.ZERO
+	_virar_para(alvo.global_position.x)
+	_animar(velocity.length() > 8.0)
+	# Só conta a recarga quando está perto (não ataca assim que entra na tela).
+	var dx := absf(alvo.global_position.x - global_position.x)
+	var perto := dx <= (distancia_luta + folga_alcance) * _escala
+	if perto:
+		_recarga -= delta
+	if perto and _recarga <= 0.0 and _alinhado() and _alvo_pode_apanhar():
+		_atacar()
+
+
+func _alinhado() -> bool:
+	var alcance := ataque_soco.alcance_profundidade if ataque_soco else 18.0
+	return absf(alvo.global_position.y - global_position.y) <= minf(alcance, tolerancia_profundidade * 2.0)
+
+
+func _alvo_pode_apanhar() -> bool:
+	var hb := alvo.get_node_or_null(^"Hurtbox") as Hurtbox
+	return hb == null or (hb.vulneravel and hb.monitorable)
+
+
+# --------------------------------------------------------------------------- ataque
+
+func _atacar() -> void:
+	var d := ataque_soco if randf() < chance_soco else ataque_chute
+	if d == null:
+		d = ataque_soco if ataque_soco else ataque_chute
+	if d == null:
+		return
+	_ataque = d
+	estado = Estado.ATACANDO
+	_virar_para(alvo.global_position.x)
+	hitbox.iniciar_golpe(d)
+	_atualizar_hitbox()
+	_tocar(d.animacao)
+
+
+func _ao_mudar_quadro() -> void:
+	if estado != Estado.ATACANDO or _ataque == null:
+		return
+	var ativo := _ataque.quadros_ativos.has(sprite.frame)
+	if ativo and not hitbox.esta_ligada():
+		_atualizar_hitbox()
+		hitbox.ligar()
+		_tocar_som(_som_golpe, _ataque.som_golpe, -4.0, 0.9)
+	elif not ativo and hitbox.esta_ligada():
+		hitbox.desligar()
+
+
+func _ao_acertar(_alvo: Hurtbox, d: DadosAtaque) -> void:
+	_som_golpe.stop()
+	_tocar_som(_som_acerto, d.som_acerto, 0.0, 0.9)
+	_hitstop = d.hitstop
+
+
+func _terminar_ataque() -> void:
+	hitbox.desligar()
+	_ataque = null
+	_recarga = randf_range(recarga_min, recarga_max)
+	estado = Estado.SEGUINDO
+	_bloqueios_seguidos = 0
+
+
+func _atualizar_hitbox() -> void:
+	var lado := -1.0 if _olhando_esquerda else 1.0
+	hitbox.scale = Vector2(lado * _escala, _escala)
+
+
+# --------------------------------------------------------------------------- defesa
+
+## Callable da Hurtbox: true = bloqueou (o golpe não entra).
+func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
+	var atacante: Node2D = hb.dono if hb else null
+	if atacante == null:
+		return false
+	var lado := signf(atacante.global_position.x - global_position.x)
+	match estado:
+		Estado.BLOQUEANDO:
+			if _baixando_guarda:
+				return false
+			if lado != 0.0 and (lado < 0.0) != _olhando_esquerda:
+				return false  # pelas costas
+		Estado.SEGUINDO:
+			if _bloqueios_seguidos >= max_bloqueios_seguidos or randf() >= chance_bloqueio:
+				_bloqueios_seguidos = 0
+				return false
+			_virar_para(atacante.global_position.x)
+			estado = Estado.BLOQUEANDO
+			_baixando_guarda = false
+			_tocar(ANIM_BLOCK)
+		_:
+			return false  # atacando, atordoado ou caído: não defende
+	_bloqueios_seguidos += 1
+	_guarda = tempo_guarda
+	velocity = Vector2(-lado * dados.knockback.x * fator_empurrao_defesa * _escala, 0.0)
+	_hitstop = 0.05
+	_tocar_som(_som_acerto, dados.som_acerto, -10.0, 1.6)
+	return true
+
+
+func _bloquear(delta: float) -> void:
+	_frear(delta, 10.0)
+	if _baixando_guarda:
+		if _anim_terminou:
+			_baixando_guarda = false
+			estado = Estado.SEGUINDO
+			_recarga = minf(_recarga, recarga_apos_bloqueio)
+		return
+	_guarda -= delta
+	if _guarda <= 0.0 and _anim_terminou:
+		_baixando_guarda = true
+		_tocar(ANIM_BLOCK_END)
+
+
+func _animar(andando: bool) -> void:
+	if andando:
+		if sprite.animation != ANIM_WALK:
+			sprite.play(ANIM_WALK)
+		sprite.speed_scale = clampf(velocity.length() / maxf(velocidade * _escala, 1.0), 0.5, 1.5) * velocidade_anim_walk
+	else:
+		if sprite.animation != ANIM_IDLE:
+			sprite.play(ANIM_IDLE)
+		sprite.speed_scale = 1.0
+
+
+func _virar_para(x: float) -> void:
+	if absf(x - global_position.x) > 2.0:
+		_olhando_esquerda = x < global_position.x
+		sprite.flip_h = _olhando_esquerda == sprite_olha_para_direita
+
+
+func _tocar(anim: StringName) -> void:
+	_anim_terminou = false
+	sprite.speed_scale = 1.0
+	sprite.play(anim)
+	sprite.frame = 0
+
+
+# --------------------------------------------------------------------------- golpes
+
+func _ao_receber_golpe(dados: DadosAtaque, hitbox: Hitbox) -> void:
+	if estado == Estado.CAINDO or estado == Estado.NO_CHAO:
+		return
+	# Apanhar interrompe o golpe e a guarda.
+	hitbox.desligar()
+	_ataque = null
+	_baixando_guarda = false
+	_recarga = maxf(_recarga, recarga_apos_bloqueio + 0.4)
+	vida = maxi(vida - dados.dano, 0)
+	vida_mudou.emit(vida, vida_max)
+	var atacante: Node2D = hitbox.dono if hitbox and hitbox.dono else null
+	var lado := signf(global_position.x - atacante.global_position.x) if atacante else -1.0
+	if lado == 0.0:
+		lado = 1.0
+	if atacante:
+		_virar_para(atacante.global_position.x)
+	_piscar_branco()
+	if vida == 0:
+		_cair(lado)
+		return
+	_hitstop = dados.hitstop
+	velocity = Vector2(lado * dados.knockback.x * fator_empurrao * _escala, 0.0)
+	estado = Estado.ATINGIDO
+	_tocar(ANIM_HIT_BODY if _e_chute(dados) else ANIM_HIT_HEAD)
+
+
+func _e_chute(dados: DadosAtaque) -> bool:
+	return dados.categoria == DadosAtaque.Categoria.CHUTE_FRACO \
+		or dados.categoria == DadosAtaque.Categoria.CHUTE_FORTE
+
+
+func _piscar_branco() -> void:
+	sprite.modulate = Color(2.2, 2.2, 2.2)
+	var t := create_tween()
+	t.tween_interval(0.06)
+	t.tween_property(sprite, "modulate", Color.WHITE, 0.1)
+
+
+func _cair(lado: float) -> void:
+	estado = Estado.CAINDO
+	hurtbox.set_deferred(&"monitorable", false)  # no chão não apanha mais
+	velocity = Vector2(lado * empurrao_queda * _escala, 0.0)
+	_tocar(ANIM_KNOCKDOWN)
+	derrotado.emit()
+
+
+func _no_chao(delta: float) -> void:
+	_tempo_no_chao += delta
+	if _tempo_no_chao < tempo_deitado:
+		return
+	var t := _tempo_no_chao - tempo_deitado
+	if t < tempo_piscando:
+		visible = int(t * 14.0) % 2 == 0
+		return
+	visible = false
+	sumiu.emit()
+	queue_free()
+
+
+# --------------------------------------------------------------------------- perspectiva
+
+func _atualizar_perspectiva() -> void:
+	var t := clampf(inverse_lerp(y_fundo, y_frente, global_position.y), 0.0, 1.0)
+	_escala = lerpf(escala_fundo, escala_frente, t)
+	sprite.scale = Vector2.ONE * _escala
+	sombra.scale = Vector2.ONE * _escala
+	hurtbox.position = Vector2(0.0, _hurtbox_base_y * _escala)
+	hurtbox.scale = Vector2.ONE * _escala
+	_atualizar_hitbox()

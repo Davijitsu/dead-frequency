@@ -65,6 +65,33 @@
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/flying_kick_4.png" id="64"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi/flying_kick_5.png" id="65"]
 
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_0.png" id="j0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_1.png" id="j1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_2.png" id="j2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_3.png" id="j3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_4.png" id="j4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_5.png" id="j5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_6.png" id="j6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_jab_7.png" id="j7"]
+
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_0.png" id="k0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_1.png" id="k1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_2.png" id="k2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_3.png" id="k3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_4.png" id="k4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_5.png" id="k5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_6.png" id="k6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_7.png" id="k7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_8.png" id="k8"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/karate_kick_left_9.png" id="k9"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/block_1.png" id="b1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/block_2.png" id="b2"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/block_3.png" id="b3"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/block_4.png" id="b4"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/block_5.png" id="b5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/block_6.png" id="b6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi/block_7.png" id="b7"]
+
 [resource]
 animations = [{
 "frames": [{
@@ -248,6 +275,35 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("j0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("j1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("j2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("j3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("j4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("j5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("j6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("j7")
+}],
+"loop": false,
+"name": &"karate_jab",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("50")
 }, {
 "duration": 1.0,
@@ -274,6 +330,41 @@ animations = [{
 "loop": false,
 "name": &"karate_kick",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("k0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("k9")
+}],
+"loop": false,
+"name": &"karate_kick_left",
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -308,4 +399,35 @@ animations = [{
 "loop": false,
 "name": &"flying_kick",
 "speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("b1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("b2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("b3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("b4")
+}],
+"loop": false,
+"name": &"block",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("b5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("b6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("b7")
+}],
+"loop": false,
+"name": &"block_end",
+"speed": 16.0
 }]

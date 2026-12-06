@@ -6,6 +6,7 @@ extends CharacterBody2D
 ##
 ## Soco alternado: se `ataque_soco_2` existir, apertar soco de novo (ou segurar) alterna
 ## soco 1 / soco 2 (ex.: jab de esquerda e direto de direita do Davi).
+## Chute alternado: o mesmo com `ataque_chute_2` (ex.: chute de direita e de esquerda da Akemi).
 ##
 ## Coordenadas:
 ##  - position (do nó)  = ponto da personagem NO PISO. Colisão, Y-sort e perspectiva usam este ponto.
@@ -22,8 +23,16 @@ signal estado_mudou(anterior: Estado, novo: Estado)
 signal ataque_iniciado(dados: DadosAtaque)
 signal golpe_acertou(hurtbox: Hurtbox, dados: DadosAtaque)
 signal aterrissou
+## Defendeu um golpe; `tempo_na_guarda` = segundos desde que levantou a guarda (parry perfeito).
+signal golpe_bloqueado(dados: DadosAtaque, tempo_na_guarda: float)
+## Levou um golpe (sem defender).
+signal atingido(dados: DadosAtaque)
 
-enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING }
+enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT }
+
+const ANIM_BLOCK := &"block"          # levanta a guarda e segura no último quadro
+const ANIM_BLOCK_END := &"block_end"  # abaixa a guarda
+const ACAO_BLOQUEAR := &"bloquear"
 
 const ANIM_IDLE := &"idle"
 const ANIM_COMBAT_IDLE := &"combat_idle"
@@ -69,6 +78,9 @@ const ACAO_CHUTE := &"chute"
 @export_range(0.0, 2.0, 0.05, "suffix:s") var janela_alternar_soco: float = 0.45
 ## Segurar o botão de soco repete os socos alternados (só quando existe ataque_soco_2).
 @export var segurar_repete_soco: bool = true
+## Segundo chute da sequência (ex.: chute de esquerda). Vazio = o chute é sempre o mesmo.
+## Apertar chute de novo logo depois alterna chute 1 / chute 2 (mesma janela do soco).
+@export var ataque_chute_2: DadosAtaque
 @export var ataque_soco_voador: DadosAtaque
 @export var ataque_chute_voador: DadosAtaque
 ## Comando apertado um pouco antes da hora é guardado por este tempo (input buffer).
@@ -107,6 +119,10 @@ const ACAO_CHUTE := &"chute"
 @onready var hitbox: Hitbox = $Hitbox
 @onready var hurtbox: Hurtbox = $Hurtbox
 
+## Sons do golpe (DadosAtaque.som_golpe ao começar, som_acerto ao acertar).
+var _som_golpe: AudioStreamPlayer
+var _som_acerto: AudioStreamPlayer
+
 var estado: Estado = Estado.IDLE
 var altura := 0.0           # acima do piso, em px
 var piso := 0.0             # altura do chão embaixo dos pés (0 = piso, >0 = em cima de plataforma)
@@ -130,6 +146,17 @@ var _ultimo_toque_tempo := -10.0
 var _hurtbox_base_y := 0.0
 var _proximo_e_soco_2 := false  # alternância do soco
 var _tempo_pos_soco := 99.0     # segundos desde o fim do último soco
+var _proximo_e_chute_2 := false # alternância do chute
+var _tempo_pos_chute := 99.0    # segundos desde o fim do último chute
+var _baixando_guarda := false   # BLOCK: soltou o botão, tocando block_end
+var _atordoado := 0.0           # HURT: segundos até voltar a se mexer
+
+@export_group("Defesa")
+## Segundos sem controle depois de levar um golpe.
+@export_range(0.05, 1.0, 0.01, "suffix:s") var tempo_atordoado: float = 0.35
+## Empurrão ao levar golpe / ao defender (multiplica o knockback do golpe).
+@export var fator_empurrao_recebido: float = 2.0
+@export var fator_empurrao_defesa: float = 0.8
 
 
 func _ready() -> void:
@@ -138,6 +165,15 @@ func _ready() -> void:
 	hitbox.dono = self
 	hurtbox.dono = self
 	hitbox.acertou.connect(_ao_acertar)
+	hitbox.bloqueado.connect(func(_alvo: Hurtbox, _d: DadosAtaque) -> void: aplicar_hitstop(0.04))
+	hurtbox.defesa = _defende
+	hurtbox.golpe_recebido.connect(_ao_ser_atingido)
+	_som_golpe = AudioStreamPlayer.new()
+	_som_golpe.name = "SomGolpe"
+	add_child(_som_golpe)
+	_som_acerto = AudioStreamPlayer.new()
+	_som_acerto.name = "SomAcerto"
+	add_child(_som_acerto)
 	_hurtbox_base_y = hurtbox.position.y
 	_atualizar_perspectiva()
 	_mudar_estado(Estado.IDLE)
@@ -154,6 +190,7 @@ func _physics_process(delta: float) -> void:
 	_ler_comandos(delta)
 	_tempo_no_estado += delta
 	_tempo_pos_soco = 0.0 if estado == Estado.PUNCH else _tempo_pos_soco + delta
+	_tempo_pos_chute = 0.0 if estado == Estado.KICK else _tempo_pos_chute + delta
 
 	match estado:
 		Estado.IDLE, Estado.WALK, Estado.COMBAT_IDLE:
@@ -166,6 +203,10 @@ func _physics_process(delta: float) -> void:
 			_estado_golpe_aereo(delta)
 		Estado.LANDING:
 			_estado_aterrissagem(delta)
+		Estado.BLOCK:
+			_estado_bloqueio(delta)
+		Estado.HURT:
+			_estado_atingido(delta)
 
 	var vel_antes := velocity
 	var pos_antes := global_position
@@ -194,6 +235,8 @@ func _ler_comandos(delta: float) -> void:
 	# Durante um soco alternável, o próximo soco fica guardado até o quadro de emenda.
 	if estado == Estado.PUNCH and ataque_soco_2 and Input.is_action_just_pressed(ACAO_SOCO):
 		_buffer[ACAO_SOCO] = maxf(buffer_entrada, 0.35)
+	if estado == Estado.KICK and ataque_chute_2 and Input.is_action_just_pressed(ACAO_CHUTE):
+		_buffer[ACAO_CHUTE] = maxf(buffer_entrada, 0.35)
 	_verificar_corrida()
 
 
@@ -243,13 +286,20 @@ func _mudar_estado(novo: Estado) -> void:
 		Estado.PUNCH:
 			_iniciar_ataque(_escolher_soco())
 		Estado.KICK:
-			_iniciar_ataque(ataque_chute)
+			_iniciar_ataque(_escolher_chute())
 		Estado.FLYING_PUNCH:
 			_iniciar_ataque(ataque_soco_voador)
 		Estado.FLYING_KICK:
 			_iniciar_ataque(ataque_chute_voador)
 		Estado.LANDING:
 			_tocar(ANIM_LANDING)
+		Estado.BLOCK:
+			_baixando_guarda = false
+			em_combate = true
+			_tocar(ANIM_BLOCK, true)
+		Estado.HURT:
+			em_combate = true
+			_tocar(ANIM_COMBAT_IDLE, true)
 	if anterior != novo:
 		estado_mudou.emit(anterior, novo)
 
@@ -275,6 +325,9 @@ func _estado_chao(delta: float) -> void:
 
 ## Pulo ou golpe a partir do chão. Devolve true se trocou de estado.
 func _tentar_acao_no_chao() -> bool:
+	if Input.is_action_pressed(ACAO_BLOQUEAR) and pode_bloquear():
+		_mudar_estado(Estado.BLOCK)
+		return true
 	if _tem(ACAO_PULAR):
 		_consumir(ACAO_PULAR)
 		_mudar_estado(Estado.JUMP)  # soco/chute no buffer viram golpe aéreo
@@ -509,6 +562,7 @@ func _iniciar_ataque(dados: DadosAtaque) -> void:
 	_tempo_sem_atacar = 0.0
 	hitbox.iniciar_golpe(dados)
 	_tocar(dados.animacao, true)
+	_tocar_som(_som_golpe, dados.som_golpe)
 	ataque_iniciado.emit(dados)
 
 
@@ -519,6 +573,15 @@ func _escolher_soco() -> DadosAtaque:
 	var usar_2 := _proximo_e_soco_2 and _tempo_pos_soco <= janela_alternar_soco
 	_proximo_e_soco_2 = not usar_2
 	return ataque_soco_2 if usar_2 else ataque_soco
+
+
+## Chute 1 ou chute 2: alterna enquanto os chutes vierem em sequência.
+func _escolher_chute() -> DadosAtaque:
+	if ataque_chute_2 == null:
+		return ataque_chute
+	var usar_2 := _proximo_e_chute_2 and _tempo_pos_chute <= janela_alternar_soco
+	_proximo_e_chute_2 = not usar_2
+	return ataque_chute_2 if usar_2 else ataque_chute
 
 
 func _atualizar_hitbox_por_quadro() -> void:
@@ -533,7 +596,78 @@ func _atualizar_hitbox_por_quadro() -> void:
 
 func _ao_acertar(alvo: Hurtbox, dados: DadosAtaque) -> void:
 	aplicar_hitstop(dados.hitstop)
+	if dados.som_acerto:
+		_som_golpe.stop()  # o som de impacto já inclui o golpe; não sobrepor o "vento"
+		_tocar_som(_som_acerto, dados.som_acerto)
 	golpe_acertou.emit(alvo, dados)
+
+
+# --------------------------------------------------------------------------- defesa
+
+## Só quem tem a animação de bloqueio (por enquanto a Akemi) defende.
+func pode_bloquear() -> bool:
+	return sprite.sprite_frames.has_animation(ANIM_BLOCK)
+
+
+## BLOCK: parada com a guarda alta enquanto segurar o botão; soltou, abaixa e volta.
+func _estado_bloqueio(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
+	if not _baixando_guarda and not Input.is_action_pressed(ACAO_BLOQUEAR):
+		_baixando_guarda = true
+		if sprite.sprite_frames.has_animation(ANIM_BLOCK_END):
+			_tocar(ANIM_BLOCK_END, true)
+		else:
+			_anim_terminou = true
+	if _baixando_guarda and _anim_terminou:
+		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+## Hurtbox pergunta: este golpe foi defendido? Só de frente e com a guarda alta.
+func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
+	if estado != Estado.BLOCK or _baixando_guarda:
+		return false
+	var atacante: Node2D = hb.dono if hb else null
+	if atacante:
+		var lado := signf(atacante.global_position.x - global_position.x)
+		if lado != 0.0 and (lado < 0.0) != olhando_esquerda:
+			return false  # golpe pelas costas
+		velocity = Vector2(-lado * dados.knockback.x * fator_empurrao_defesa * _escala_atual, 0.0)
+	aplicar_hitstop(0.05)
+	golpe_bloqueado.emit(dados, _tempo_no_estado)
+	return true
+
+
+## Levou o golpe: interrompe o que fazia, pisca vermelho, é empurrado e fica atordoado.
+func _ao_ser_atingido(dados: DadosAtaque, hb: Hitbox) -> void:
+	aplicar_hitstop(dados.hitstop)
+	sprite.modulate = Color(1.8, 0.55, 0.55)
+	var t := create_tween()
+	t.tween_interval(0.08)
+	t.tween_property(sprite, "modulate", Color.WHITE, 0.15)
+	atingido.emit(dados)
+	if altura > piso:
+		return  # no ar: só o efeito visual
+	var lado := -1.0 if olhando_esquerda else 1.0
+	if hb and hb.dono:
+		lado = signf(global_position.x - hb.dono.global_position.x)
+		_virar_para(-lado)
+	velocity = Vector2(lado * dados.knockback.x * fator_empurrao_recebido * _escala_atual, 0.0)
+	_atordoado = tempo_atordoado
+	_mudar_estado(Estado.HURT)
+
+
+func _estado_atingido(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-8.0 * delta))
+	_atordoado -= delta
+	if _atordoado <= 0.0:
+		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+func _tocar_som(player: AudioStreamPlayer, som: AudioStream) -> void:
+	if som == null or player == null:
+		return
+	player.stream = som
+	player.play()
 
 
 ## Congela a personagem por alguns instantes (impacto). Inimigos chamarão o deles.

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/inimigo.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/efeitos/sombra_oval.gd" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/andread/andread_frames.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/combate/hurtbox.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/combate/hitbox.gd" id="5"]
+[ext_resource type="Resource" path="res://resources/ataques/andread_soco.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/ataques/andread_chute.tres" id="7"]
+
+[sub_resource type="RectangleShape2D" id="ShapePes"]
+size = Vector2(60, 10)
+
+[sub_resource type="RectangleShape2D" id="ShapeHitbox"]
+size = Vector2(60, 40)
+
+[sub_resource type="RectangleShape2D" id="ShapeHurtbox"]
+size = Vector2(70, 200)
+
+[node name="Andread" type="CharacterBody2D"]
+texture_filter = 1
+motion_mode = 1
+script = ExtResource("1")
+ataque_soco = ExtResource("6")
+ataque_chute = ExtResource("7")
+
+[node name="Sombra" type="Node2D" parent="."]
+script = ExtResource("2")
+tamanho = Vector2(116, 22)
+cor = Color(0.05, 0.02, 0, 0.45)
+pixelado = true
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("3")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -116)
+
+[node name="ColisaoPes" type="CollisionShape2D" parent="."]
+shape = SubResource("ShapePes")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -110)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4")
+
+[node name="Forma" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("ShapeHurtbox")
+debug_color = Color(0.1, 0.6, 1, 0.3)
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 4
+monitorable = false
+script = ExtResource("5")
+
+[node name="Forma" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("ShapeHitbox")
+disabled = true
+debug_color = Color(1, 0.2, 0.1, 0.35)

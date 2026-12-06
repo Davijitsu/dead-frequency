@@ -10,7 +10,20 @@ const CENAS_LUTADORES := {
 @onready var mundo: Node2D = $Mundo
 
 
+## Modo de jogo desta fase (relógio e regras do HUD).
+## Academia: contagem regressiva de 10 minutos (10:00 → 00:00).
+@export var modo: EstadoCombate.Modo = EstadoCombate.Modo.ARCADE
+## Tempo da contagem regressiva desta fase (s). Só vale para esta fase; as regras gerais
+## do arcade (180 s por seção, 99 s chefe) continuam em RegrasCombate.
+@export var tempo_limite: int = 600
+## Arcade com tempo de chefe (regras.tempo_chefe) em vez de tempo_limite.
+@export var tempo_de_chefe: bool = false
+## Relógio em segundos com 2 dígitos (99) em vez de MM:SS (só serve para até 99 s).
+@export var tempo_em_segundos: bool = false
+
 var pausa: MenuPausa
+var estado: EstadoCombate
+var hud: HUD
 
 
 func _ready() -> void:
@@ -19,6 +32,113 @@ func _ready() -> void:
 	add_child(pausa)
 	pausa.salvar_pedido.connect(_salvar)
 	_colocar_lutador()
+	_montar_hud()
+	_colocar_inimigo()
+	_montar_camera()
+
+
+## Largura do cenário (a imagem do fundo). A câmera acompanha o lutador dentro dela.
+var _camera: Camera2D
+
+
+func _montar_camera() -> void:
+	var fundo := get_node_or_null(^"Cenario") as Sprite2D
+	_camera = Camera2D.new()
+	_camera.name = "Camera"
+	_camera.limit_left = 0
+	_camera.limit_top = 0
+	_camera.limit_right = int(fundo.texture.get_width()) if fundo and fundo.texture else 960
+	_camera.limit_bottom = int(fundo.texture.get_height()) if fundo and fundo.texture else 540
+	_camera.position_smoothing_enabled = true
+	_camera.position_smoothing_speed = 6.0
+	add_child(_camera)
+	_seguir_jogador()
+	_camera.reset_smoothing()
+	_camera.make_current()
+
+
+func _process(_delta: float) -> void:
+	_seguir_jogador()
+
+
+func _seguir_jogador() -> void:
+	var j := jogador()
+	if _camera and j:
+		_camera.position = Vector2(j.position.x, 270.0)
+
+
+## Inimigo de teste: ANDREAD entra pela direita e segue o jogador.
+const CENA_ANDREAD := "res://scenes/inimigos/andread.tscn"
+@export var posicao_andread: Vector2 = Vector2(1120, 445)
+var andread: Inimigo
+
+
+func _colocar_inimigo() -> void:
+	andread = (load(CENA_ANDREAD) as PackedScene).instantiate() as Inimigo
+	andread.position = posicao_andread
+	andread.alvo = jogador()
+	mundo.add_child(andread)
+	hud.mostrar_inimigo(andread.nome, andread.vida, andread.vida_max, true)
+	andread.vida_mudou.connect(func(v: int, m: int) -> void: hud.mostrar_inimigo(andread.nome, v, m))
+	andread.derrotado.connect(estado.registrar_inimigo_derrotado)
+	andread.sumiu.connect(hud.esconder_inimigo)
+
+
+func _montar_hud() -> void:
+	estado = EstadoCombate.new()
+	estado.name = "EstadoCombate"
+	estado.modo = modo
+	estado.secao_chefe = tempo_de_chefe
+	estado.regras = RegrasCombate.new()
+	estado.regras.tempo_arcade = tempo_limite
+	add_child(estado)
+	hud = HUD.new()
+	hud.name = "HUD"
+	hud.tempo_em_segundos = tempo_em_segundos
+	add_child(hud)
+	hud.observar(estado)
+	var j := jogador()
+	if j:
+		# Só acertos confirmados pontuam: golpe_acertou vem da Hitbox, uma vez por alvo.
+		j.golpe_acertou.connect(func(_alvo: Hurtbox, dados: DadosAtaque) -> void:
+			estado.registrar_acerto(dados.categoria))
+		j.hurtbox.golpe_recebido.connect(func(dados: DadosAtaque, _hb: Hitbox) -> void:
+			estado.receber_golpe(dados.categoria))
+		# Defesa (tecla I): bloquear logo que o golpe chega = parry perfeito.
+		j.golpe_bloqueado.connect(func(_dados: DadosAtaque, tempo_na_guarda: float) -> void:
+			if tempo_na_guarda <= estado.regras.janela_parry:
+				estado.registrar_parry_perfeito()
+			else:
+				estado.registrar_defesa_comum())
+	# Sem vida: o inimigo para de atacar.
+	estado.derrota.connect(func() -> void:
+		if is_instance_valid(andread):
+			andread.alvo = null)
+
+
+## Atalhos de teste do HUD (só em build de depuração): ainda não há inimigos,
+## parry, itens nem especiais no jogo, então estes eventos são simulados aqui.
+func _unhandled_input(evento: InputEvent) -> void:
+	if not OS.is_debug_build() or get_tree().paused or estado == null:
+		return
+	var tecla := evento as InputEventKey
+	if tecla == null or not tecla.pressed or tecla.echo:
+		return
+	match tecla.physical_keycode:
+		KEY_1: estado.receber_golpe(DadosAtaque.Categoria.SOCO_FORTE)
+		KEY_2: estado.registrar_parry_perfeito()
+		KEY_3: estado.registrar_defesa_comum()
+		KEY_4: estado.registrar_falha_parry()
+		KEY_5: estado.gastar_contra_ataque()
+		KEY_6: estado.usar_especial()
+		KEY_7: estado.usar_supremo()
+		KEY_8: estado.comer_alimento()
+		KEY_9: estado.registrar_inimigo_derrotado()
+		KEY_0: estado.concluir_secao()
+		KEY_MINUS: estado.mudar_modo(wrapi(estado.modo + 1, 0, EstadoCombate.Modo.size()), tempo_de_chefe)
+		KEY_EQUAL: estado.reiniciar()
+		_: return
+	get_viewport().set_input_as_handled()
 
 
 func _salvar() -> void:
