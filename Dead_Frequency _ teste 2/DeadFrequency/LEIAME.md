@@ -1,6 +1,6 @@
 # Dead Frequency — Protótipo 03: combate e pulo
 
-Akemi Sato e Davi Silva andam, correm, pulam, socam e chutam dentro da academia (a Akemi também ataca no ar). Ainda sem inimigos ou vida.
+Akemi Sato e Davi Silva andam, correm, pulam, socam, chutam (também no ar), defendem e agarram dentro da academia, contra o inimigo Andread, com HUD de vida, parry e KI.
 
 Feito para **Godot 4.7** (GDScript, renderer Compatibility).
 
@@ -24,8 +24,26 @@ O jogo começa em `scenes/ui/menu_principal.tscn`. Recursos em `assets/ui/` (do 
 | Pular | Espaço | `pular` |
 | Soco | O | `soco` |
 | Chute | P | `chute` |
+| Defesa | I (segurar) | `bloquear` |
+| Agarrar | U | `agarrar` |
+| Confirmar / pausa | Enter (e Enter do teclado numérico) | `menu_confirmar` |
+| Voltar | Esc | `menu_voltar` |
 
-No ar: **O** = soco voador, **P** = chute voador (um por pulo). Espaço + O/P quase juntos também vira golpe aéreo.
+### Comandos na luta
+
+- **Soco (O):** apertar de novo, ou segurar, alterna os dois socos (Davi: jab de esquerda e direto de direita; Akemi: direita e esquerda).
+  Parou por mais de `janela_alternar_soco` (0,45 s), recomeça no primeiro.
+- **Chute (P):** apertar de novo alterna as pernas (`ataque_chute_2`; Davi: `davi_chute_esquerdo.tres`, Akemi: `akemi_chute_esquerdo.tres`), com a mesma janela do soco.
+- **No ar:** **O** = soco voador, **P** = chute voador (um por pulo). Espaço + O/P quase juntos também vira golpe aéreo.
+- **Defesa (segurar I):** defende golpes de frente (pelas costas não). Soltou, abaixa a guarda.
+  O Davi muda a defesa conforme o golpe: animações `block_soco_N` / `block_chute_N`, sorteadas sem repetir a anterior.
+- **Parry perfeito:** apertar I logo antes do golpe chegar (`janela_parry` × técnica do lutador) enche mais a barra de parry e dá KI e pontos.
+- **Agarrar (U) perto do inimigo:** segura por até `tempo_max_segurando` (1,6 s). **O** segurando = arremesso (derruba o inimigo).
+- **Pegar comida:** **O** em cima da coxinha come (+25 HP, `cura_alimento`). Passar por cima não pega. Se ninguém pegar em 4 s, o Andread vai comer.
+- **Pausa:** Enter abre o menu de pausa (veja abaixo).
+- **Atalhos de teste (só em build de depuração, na academia):** 1 = levar soco forte · 2 = parry perfeito · 3 = defesa comum ·
+  4 = falha no parry · 5 = contra-ataque · 6 = especial · 7 = supremo · 8 = comer · 9 = inimigo derrotado · 0 = concluir seção ·
+  − = trocar modo · = = reiniciar o HUD.
 
 Dica: em **Debug → Visible Collision Shapes** você vê o piso, os pés, a hurtbox (azul) e a hitbox (vermelha, só nos quadros ativos).
 
@@ -33,7 +51,7 @@ Dica: em **Debug → Visible Collision Shapes** você vê o piso, os pés, a hur
 
 Os dois usam o mesmo script, `scripts/personagens/lutador.gd` (`class_name Lutador`). Cada um é uma cena:
 `scenes/personagens/akemi_sato.tscn` e `scenes/personagens/davi_silva.tscn`, com o seu SpriteFrames e os seus golpes (`resources/ataques/`).
-Golpe vazio no Inspector = o lutador não tem aquele golpe (o Davi não tem soco/chute voador).
+Golpe vazio no Inspector = o lutador não tem aquele golpe.
 
 - A academia (`scripts/main/academia.gd`) troca a Akemi da cena pelo lutador escolhido na seleção (`CENAS_LUTADORES`).
   Rodando a academia direto (F6), aparece a Akemi.
