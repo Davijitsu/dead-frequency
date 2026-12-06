@@ -1,25 +1,25 @@
-Preciso completar o pacote do HUD V2 da Akemi Sato (pixel art 16-bit, mesmo estilo do hud_base.png e do preview.png que já te enviei). Já tenho: hud_base.png (2172×208, fundo transparente, barras vazias e sem números) e preview.png (2172×208, com valores de exemplo). Faltam os arquivos abaixo. Gere todos exatamente nas medidas pedidas, PNG RGBA com fundo transparente, sem antialiasing, sem sombra fora da área e sem texto extra.
+I need to complete the Akemi Sato HUD V2 package (16-bit pixel art, same style as the hud_base.png and preview.png I already sent you). I already have: hud_base.png (2172×208, transparent background, empty bars and no numbers) and preview.png (2172×208, with sample values). The files below are missing. Generate all of them at exactly the requested sizes, RGBA PNG with a transparent background, no antialiasing, no shadow outside the area and no extra text.
 
 1) hp_fill.png, parry_fill.png, ki_fill.png
-- Cada um é SÓ o preenchimento da barra CHEIA (100%), recortado no retângulo do canal da barra no hud_base.png, sem moldura e sem fundo.
-- HP vermelho, PARRY azul, KI dourado, com os mesmos segmentos inclinados do preview.png, mas indo até o fim do canal.
-- O tamanho de cada PNG deve ser exatamente a largura × altura do canal da barra no hud_base.png, e o desenho deve encaixar pixel a pixel quando colado na posição (x, y) do canal.
-- O jogo recorta o preenchimento da esquerda para a direita (mostra de 0 até largura × valor/100), então a textura não pode ter nada fora do formato do canal.
+- Each one is ONLY the fill of the FULL bar (100%), cropped to the rectangle of the bar's channel in hud_base.png, with no frame and no background.
+- HP red, PARRY blue, KI gold, with the same slanted segments as preview.png, but going all the way to the end of the channel.
+- Each PNG must be exactly the width × height of the bar's channel in hud_base.png, and the drawing must fit pixel for pixel when pasted at the channel's (x, y) position.
+- The game crops the fill from left to right (shows from 0 to width × value/100), so the texture must have nothing outside the channel shape.
 
 2) digits.png
-- Uma tira com 11 caracteres na ordem: 0 1 2 3 4 5 6 7 8 9 :
-- Cada caractere ocupa 5 px de largura × 7 px de altura, com 1 px transparente entre eles (passo de 6 px). Tamanho total: 65 × 7 px.
-- Caractere n começa em x = n × 6. Os dois-pontos ficam na posição 10 (x = 60).
-- Mesmo estilo dos números amarelos/dourados do preview.png (TIME 02:59, SCORE 00001250, COMBO x 03), cor sólida com contorno escuro se couber em 5×7.
+- A strip with 11 characters in this order: 0 1 2 3 4 5 6 7 8 9 :
+- Each character is 5 px wide × 7 px tall, with 1 transparent px between them (6 px step). Total size: 65 × 7 px.
+- Character n starts at x = n × 6. The colon is at position 10 (x = 60).
+- Same style as the yellow/gold numbers in preview.png (TIME 02:59, SCORE 00001250, COMBO x 03), solid color with a dark outline if it fits in 5×7.
 
-3) hud_manifest.json (coordenadas no espaço 2172×208 do hud_base.png), exatamente neste formato:
+3) hud_manifest.json (coordinates in the 2172×208 space of hud_base.png), in exactly this format:
 {
   "base": "hud_base.png",
   "digits": "digits.png",
   "bars": {
-    "hp":    {"file": "hp_fill.png",    "rect": [x, y, largura, altura], "max": 100},
-    "parry": {"file": "parry_fill.png", "rect": [x, y, largura, altura], "max": 100},
-    "ki":    {"file": "ki_fill.png",    "rect": [x, y, largura, altura], "max": 100}
+    "hp":    {"file": "hp_fill.png",    "rect": [x, y, width, height], "max": 100},
+    "parry": {"file": "parry_fill.png", "rect": [x, y, width, height], "max": 100},
+    "ki":    {"file": "ki_fill.png",    "rect": [x, y, width, height], "max": 100}
   },
   "numbers": {
     "time":  {"center": [x, y], "scale": s},
@@ -27,8 +27,8 @@ Preciso completar o pacote do HUD V2 da Akemi Sato (pixel art 16-bit, mesmo esti
     "combo": {"center": [x, y], "scale": s}
   }
 }
-- "rect" de cada barra = posição e tamanho do canal no hud_base.png (o mesmo tamanho do PNG de preenchimento correspondente).
-- "center" = centro onde o texto deve ficar: tempo "MM:SS" dentro do torii (onde está 02:59 no preview), score com 8 dígitos à direita de "SCORE" (onde está 00001250) e combo com 2 dígitos depois de "COMBO x" (onde está 03).
-- "scale" = número inteiro que multiplica os dígitos de 5×7 para ficarem do tamanho dos números do preview.png (o tempo é maior que o score).
+- Each bar's "rect" = position and size of the channel in hud_base.png (the same size as the matching fill PNG).
+- "center" = where the text should be centered: "MM:SS" time inside the torii (where 02:59 is in the preview), 8-digit score to the right of "SCORE" (where 00001250 is) and 2-digit combo after "COMBO x" (where 03 is).
+- "scale" = integer that multiplies the 5×7 digits so they match the size of the numbers in preview.png (the time is bigger than the score).
 
-Entregue os 5 arquivos (hp_fill.png, parry_fill.png, ki_fill.png, digits.png, hud_manifest.json) prontos para baixar, de preferência num zip, sem mudar o hud_base.png.
+Deliver the 5 files (hp_fill.png, parry_fill.png, ki_fill.png, digits.png, hud_manifest.json) ready to download, preferably in a zip, without changing hud_base.png.

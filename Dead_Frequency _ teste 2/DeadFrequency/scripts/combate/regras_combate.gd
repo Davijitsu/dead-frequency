@@ -1,7 +1,7 @@
 class_name RegrasCombate
 extends Resource
 ## Números do combate (HP, parry, KI, score, combo, tempo). Valores iniciais do pacote
-## de HUD (HUD/LEIA_ME.md) — ajustáveis após playtest, sem mexer no código.
+## de HUD (HUD/README.md) — ajustáveis após playtest, sem mexer no código.
 ## Crie um .tres com este script para ter regras diferentes por fase/modo.
 
 @export_group("Máximos")

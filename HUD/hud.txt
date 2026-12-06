@@ -1,7 +1,7 @@
 // Canvas renderer. No dependencies. Use your existing game state as source of truth.
 export async function loadHUD(baseURL = './') {
   const root = new URL(baseURL, document.baseURI);
-  const m = await fetch(new URL('hud_manifest.json',root)).then(r=>{if(!r.ok) throw Error('Manifesto HUD');return r.json()});
+  const m = await fetch(new URL('hud_manifest.json',root)).then(r=>{if(!r.ok) throw Error('HUD manifest');return r.json()});
   const load = async file => {const im = new Image(); im.src = new URL(file,root).href; await im.decode(); return im};
   const base = await load(m.base), digits = await load(m.digits);
   const fills = Object.fromEntries(await Promise.all(Object.entries(m.bars).map(async ([k,v])=>[k,await load(v.file)])));
