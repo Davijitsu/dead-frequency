@@ -158,3 +158,11 @@ Para ajustar, abra `academia.tscn`, selecione o nó e arraste os pontos do polí
 O script troca para `walk` sozinho quando ela existir. Enquanto não existir, a personagem desliza em `idle`.
 
 Os quadros precisam ter a mesma escala da `idle.png` (cerca de 220 px de altura) e os pés na base do quadro. Se o novo PNG vier do mesmo jeito que o anterior, com xadrez falso, o `processar_recursos.py` trata do mesmo jeito.
+
+## Menu de pausa (na fase)
+
+- **Enter** abre: a fase congela (`get_tree().paused`) e a tela fica em tons de cinza (shader de tela em `scripts/ui/menu_pausa.gd`).
+- **↑/↓** navegam (dá a volta), **Enter** confirma, **Esc** volta ao jogo.
+- **RESUME** continua · **SAVE GAME** grava `user://savegame.json` (lutador, fase, posição) e mostra "GAME SAVED" · **EXIT GAME** volta ao menu principal.
+- Arte: `assets/ui/pausa/pause_resume|save|exit.png` (uma imagem por opção selecionada; originais em `ferramentas/originais/ui_pausa/`).
+- O save ainda não é carregado por nenhuma tela: `Jogo.carregar_jogo()` já devolve os dados para um futuro CONTINUE.

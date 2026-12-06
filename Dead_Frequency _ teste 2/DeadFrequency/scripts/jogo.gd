@@ -30,6 +30,29 @@ func _ready() -> void:
 	camada.add_child(_cortina)
 
 
+## Arquivo do jogo salvo (no Windows: %APPDATA%/Godot/app_userdata/<projeto>/savegame.json).
+const ARQUIVO_SAVE := "user://savegame.json"
+
+
+## Grava o progresso. `dados` vem da fase (lutador, posição…); a data é acrescentada aqui.
+func salvar_jogo(dados: Dictionary) -> bool:
+	dados["salvo_em"] = Time.get_datetime_string_from_system()
+	var f := FileAccess.open(ARQUIVO_SAVE, FileAccess.WRITE)
+	if f == null:
+		push_warning("Não foi possível salvar: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	f.store_string(JSON.stringify(dados, "\t"))
+	return true
+
+
+## Lê o jogo salvo ({} se não houver).
+func carregar_jogo() -> Dictionary:
+	if not FileAccess.file_exists(ARQUIVO_SAVE):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_SAVE))
+	return d if d is Dictionary else {}
+
+
 func trocar_cena(caminho: String, duracao: float = 0.35) -> void:
 	if em_transicao:
 		return
@@ -39,6 +62,7 @@ func trocar_cena(caminho: String, duracao: float = 0.35) -> void:
 	t.tween_property(_cortina, "modulate:a", 1.0, duracao)
 	await t.finished
 	get_tree().change_scene_to_file(caminho)
+	get_tree().paused = false  # saindo do menu de pausa, a cena nova começa rodando
 	await get_tree().process_frame
 	await get_tree().process_frame
 	cena_trocada.emit(caminho)
