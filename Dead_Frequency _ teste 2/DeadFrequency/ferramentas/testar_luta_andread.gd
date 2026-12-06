@@ -30,9 +30,29 @@ func _so_golpes(a: Inimigo) -> void:
 	a.chance_recuar = 0.0
 	a.chance_anti_aereo = 0.0
 	a.chance_variar = 0.0
+	# Sem "ler o padrão": senão ele defende o 2º soco igual mesmo com chance_bloqueio = 0.
+	a.chance_bloqueio_repetitivo = 0.0
 	a.busca_comida = false
 	a.recarga_apos_acerto_min = a.recarga_min
 	a.recarga_apos_acerto_max = a.recarga_max
+
+
+## Segundos até o primeiro quadro ativo do golpe atual do inimigo (pela velocidade da animação).
+func _ate_o_golpe(a: Inimigo) -> float:
+	var fps := a.sprite.sprite_frames.get_animation_speed(a.sprite.animation) * a.sprite.speed_scale
+	return (a._ataque.quadros_ativos[0] - a.sprite.frame - a.sprite.frame_progress) / maxf(fps, 0.001)
+
+
+## Espera o inimigo terminar o que estiver fazendo (golpe, guarda, reação) e ficar só seguindo,
+## sem atacar. Cada passo começa do zero, sem um golpe de antes já no meio.
+func _esperar_parado(a: Inimigo) -> void:
+	a._recarga = 99.0
+	for i in 300:
+		if a.estado == Inimigo.Estado.SEGUINDO:
+			break
+		await physics_frame
+	a._recarga = 99.0
+	await quadros(10)
 
 
 func _initialize() -> void:
@@ -98,14 +118,14 @@ func _rodar() -> void:
 	# --- 3) Parry perfeito: aperta I logo antes do golpe chegar
 	var perfeitos := [0]
 	estado.parry_perfeito_feito.connect(func() -> void: perfeitos[0] += 1)
-	await quadros(90)
+	await _esperar_parado(andread)
 	andread.global_position = akemi.global_position + Vector2(90, 0)
 	andread._recarga = 0.0
 	var pressionou := false
 	for i in 150:
 		await physics_frame
 		if not pressionou and andread.estado == Inimigo.Estado.ATACANDO \
-				and andread._ataque and andread.sprite.frame >= andread._ataque.quadros_ativos[0] - 1:
+				and andread._ataque and _ate_o_golpe(andread) > 0.0 and _ate_o_golpe(andread) <= 0.04:  # bem dentro da janela de parry
 			Input.action_press(&"bloquear")
 			pressionou = true
 		if perfeitos[0] > 0:
@@ -139,9 +159,7 @@ func _rodar() -> void:
 
 	# --- 5) Sem bloqueio, o soco entra
 	andread.chance_bloqueio = 0.0
-	andread._recarga = 99.0
-	await quadros(90)
-	andread._recarga = 99.0
+	await _esperar_parado(andread)
 	andread.global_position = akemi.global_position + Vector2(80, 0)
 	await quadros(5)
 	Input.action_press(&"soco")
@@ -153,7 +171,7 @@ func _rodar() -> void:
 
 	# --- 6) Combo jab → soco: dois golpes seguidos, sem voltar para a guarda
 	checar(andread.sprite.sprite_frames.has_animation(&"jab"), "Andread tem animação jab")
-	await quadros(120)
+	await _esperar_parado(andread)  # ao apanhar no passo 5 ele volta a atacar
 	andread.chance_jab = 1.0
 	andread.chance_combo = 1.0
 	akemi.olhando_esquerda = false
