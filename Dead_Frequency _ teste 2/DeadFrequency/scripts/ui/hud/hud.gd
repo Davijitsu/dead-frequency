@@ -1,6 +1,6 @@
 class_name HUD
 extends CanvasLayer
-## HUD V2 da Akemi Sato: hud_base.png (2172 × 208) fixo no topo da tela, preenchimentos das
+## HUD V2: moldura do lutador (Akemi: hud_base.png 2172 × 208; Davi: davi/hud_base.png 2172 × 364) fixo no topo da tela, preenchimentos das
 ## barras recortados da esquerda para a direita e números desenhados com digits.png.
 ## Coordenadas e escalas vêm de assets/ui/hud/hud_manifest.json, no espaço nativo 2172 × 208;
 ## o conjunto inteiro é reduzido proporcionalmente para a largura da tela (nearest-neighbor).
@@ -22,9 +22,14 @@ const DOIS_PONTOS := 10
 @export var tempo_em_segundos: bool = false
 ## Duração da interpolação visual das barras (s). O valor lógico muda na hora.
 @export var duracao_interpolacao: float = 0.12
+## Lutador em jogo: escolhe a moldura (assets/ui/hud/<primeiro nome>/, ex.: "DAVI SILVA" → davi/).
+## Sem pasta própria (ou vazio), usa a moldura padrão (Akemi).
+@export var lutador: String = ""
 
 var estado: EstadoCombate
 var manifesto: Dictionary = {}
+## Pasta da moldura em uso (a padrão ou a do lutador).
+var pasta := PASTA
 
 var _desenho: Control
 var _base: Texture2D
@@ -57,6 +62,7 @@ var _altura_hud := 0.0
 
 func _ready() -> void:
 	layer = 10
+	pasta = pasta_do_lutador(lutador)
 	manifesto = _ler_manifesto()
 	_base = _textura(manifesto.get("base", ""))
 	_digitos = _textura(manifesto.get("digits", ""))
@@ -285,8 +291,8 @@ func _carregar_barra_inimigo(nome: String) -> void:
 	_nome_atual = nome
 	_barra_inimigo = {}
 	var id := nome.to_lower()
-	var pasta := PASTA_INIMIGOS + id + "/"
-	var caminho := pasta + id + "_bar_manifest.json"
+	var pasta_inimigo := PASTA_INIMIGOS + id + "/"
+	var caminho := pasta_inimigo + id + "_bar_manifest.json"
 	if not FileAccess.file_exists(caminho):
 		push_warning("HUD: barra do inimigo não encontrada: %s" % caminho)
 		return
@@ -295,8 +301,8 @@ func _carregar_barra_inimigo(nome: String) -> void:
 		return
 	var hp: Dictionary = m.get("bars", {}).get("hp", {})
 	var r: Array = hp.get("rect", [0, 0, 0, 0])
-	var base := _textura_em(pasta, m.get("base", ""))
-	var fill := _textura_em(pasta, hp.get("file", ""))
+	var base := _textura_em(pasta_inimigo, m.get("base", ""))
+	var fill := _textura_em(pasta_inimigo, hp.get("file", ""))
 	if base == null or fill == null:
 		return
 	_barra_inimigo = {
@@ -357,15 +363,27 @@ func _mostrar_mensagem(texto: String, cor: Color) -> void:
 # --------------------------------------------------------------------------- arquivos
 
 func _ler_manifesto() -> Dictionary:
-	if not FileAccess.file_exists(MANIFESTO):
-		push_warning("HUD: manifesto não encontrado em %s" % MANIFESTO)
+	var arquivo := pasta + "hud_manifest.json"
+	if not FileAccess.file_exists(arquivo):
+		push_warning("HUD: manifesto não encontrado em %s" % arquivo)
 		return {}
-	var d = JSON.parse_string(FileAccess.get_file_as_string(MANIFESTO))
+	var d = JSON.parse_string(FileAccess.get_file_as_string(arquivo))
 	return d if d is Dictionary else {}
 
 
+## Procura na pasta da moldura; o que ela não tem (ex.: digits.png) vem da pasta padrão.
 func _textura(arquivo: String) -> Texture2D:
+	if arquivo != "" and ResourceLoader.exists(pasta.path_join(arquivo)):
+		return _textura_em(pasta, arquivo)
 	return _textura_em(PASTA, arquivo)
+
+
+## Pasta da moldura de um lutador ("DAVI SILVA" → assets/ui/hud/davi/), ou a padrão.
+static func pasta_do_lutador(nome: String) -> String:
+	var slug := nome.strip_edges().get_slice(" ", 0).to_lower()
+	if slug != "" and FileAccess.file_exists(PASTA + slug + "/hud_manifest.json"):
+		return PASTA + slug + "/"
+	return PASTA
 
 
 func _textura_em(pasta: String, arquivo: String) -> Texture2D:

@@ -93,6 +93,7 @@ func _montar_hud() -> void:
 	estado.regras.tempo_arcade = tempo_limite
 	add_child(estado)
 	hud = HUD.new()
+	hud.lutador = Jogo.lutador_escolhido if Jogo.lutador_escolhido != "" else "AKEMI SATO"
 	hud.name = "HUD"
 	hud.tempo_em_segundos = tempo_em_segundos
 	add_child(hud)

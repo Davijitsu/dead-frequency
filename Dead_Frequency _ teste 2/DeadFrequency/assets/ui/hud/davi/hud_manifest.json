@@ -1,0 +1,59 @@
+{
+  "bars": {
+    "hp": {
+      "file": "hp_fill.png",
+      "max": 100,
+      "rect": [
+        462,
+        155,
+        404,
+        28
+      ]
+    },
+    "ki": {
+      "file": "ki_fill.png",
+      "max": 100,
+      "rect": [
+        454,
+        249,
+        412,
+        28
+      ]
+    },
+    "parry": {
+      "file": "parry_fill.png",
+      "max": 100,
+      "rect": [
+        516,
+        202,
+        350,
+        28
+      ]
+    }
+  },
+  "base": "hud_base.png",
+  "digits": "digits.png",
+  "numbers": {
+    "combo": {
+      "center": [
+        1998,
+        191
+      ],
+      "scale": 6
+    },
+    "score": {
+      "center": [
+        1582,
+        191
+      ],
+      "scale": 4
+    },
+    "time": {
+      "center": [
+        1095,
+        215
+      ],
+      "scale": 6
+    }
+  }
+}
