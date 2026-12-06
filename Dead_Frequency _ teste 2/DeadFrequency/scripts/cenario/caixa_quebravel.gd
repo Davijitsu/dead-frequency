@@ -20,6 +20,8 @@ signal quebrou
 @export var tempo_piscando: float = 1.0
 @export var som_batida: AudioStream = preload("res://assets/audio/cenario/caixa_batendo.mp3")
 @export var som_quebra: AudioStream = preload("res://assets/audio/cenario/caixa_quebrando.mp3")
+## Item que sai de dentro quando quebra (ex.: coxinha). Vazio = caixa sem nada.
+@export var item_dentro: PackedScene
 
 const QUADROS := "res://assets/backgrounds/caixa/caixa_%02d.png"
 const TOTAL_QUADROS := 12
@@ -72,6 +74,7 @@ func _quebrar() -> void:
 		sombra.visible = false
 	z_index = -1  # pedaços no chão ficam embaixo de todo mundo
 	_tocar_som(som_quebra, 1.0)
+	_soltar_item()
 	var t := create_tween()
 	for q in range(primeiro_quadro_quebra, TOTAL_QUADROS):
 		t.tween_callback(func() -> void: sprite.texture = _texturas[q])
@@ -82,6 +85,14 @@ func _quebrar() -> void:
 		t.tween_callback(func() -> void: sprite.visible = not sprite.visible)
 		t.tween_interval(tempo_piscando / piscadas)
 	t.tween_callback(queue_free)
+
+
+func _soltar_item() -> void:
+	if item_dentro == null or get_parent() == null:
+		return
+	var item := item_dentro.instantiate() as Node2D
+	item.position = position
+	get_parent().add_child.call_deferred(item)
 
 
 func _tremer(px: float) -> void:

@@ -104,16 +104,17 @@ func _montar_hud() -> void:
 		j.golpe_acertou.connect(func(_alvo: Hurtbox, dados: DadosAtaque) -> void:
 			estado.registrar_acerto(dados.categoria))
 		j.hurtbox.golpe_recebido.connect(func(dados: DadosAtaque, _hb: Hitbox) -> void:
-			estado.receber_golpe(dados.categoria))
+			estado.receber_golpe(dados.categoria, j.fator_defesa))
 		# Defesa (tecla I): bloquear logo que o golpe chega = parry perfeito.
 		j.golpe_bloqueado.connect(func(_dados: DadosAtaque, tempo_na_guarda: float) -> void:
-			if tempo_na_guarda <= estado.regras.janela_parry:
+			if tempo_na_guarda <= estado.regras.janela_parry * j.fator_tecnica:
 				estado.registrar_parry_perfeito()
 			else:
 				estado.registrar_defesa_comum())
 	# Sem vida: o inimigo para de atacar.
 	# Energia da Akemi (vida) para escolher como ela levanta; sem vida ela cai e o Andread ri.
 	if j:
+		j.comeu.connect(estado.curar)
 		estado.mudou.connect(func() -> void:
 			j.energia = float(estado.hp) / maxf(float(estado.regras.hp_max), 1.0))
 	estado.derrota.connect(func() -> void:

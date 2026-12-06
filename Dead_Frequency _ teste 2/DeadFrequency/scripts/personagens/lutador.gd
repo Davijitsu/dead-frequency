@@ -27,6 +27,8 @@ signal aterrissou
 signal golpe_bloqueado(dados: DadosAtaque, tempo_na_guarda: float)
 ## Levou um golpe (sem defender).
 signal atingido(dados: DadosAtaque)
+## Comeu um alimento (ItemComida); `cura` = HP a devolver.
+signal comeu(cura: int)
 
 enum Estado { IDLE, WALK, COMBAT_IDLE, JUMP, PUNCH, KICK, FLYING_PUNCH, FLYING_KICK, LANDING, BLOCK, HURT, GRAB, GRAB_HOLD, GRAB_END, THROW, AGARRADA, CAIDA, LEVANTANDO }
 
@@ -194,6 +196,26 @@ var derrotada := false
 var _quem_segura: Node2D
 var _anim_dano: StringName = ANIM_HURT_HEAD
 var _tempo_deitada := 0.0
+
+@export_group("Ficha")
+## Nome do lutador na tabela da seleção (assets/ui/fighters.json). Os 5 stats viram números
+## de jogo, comparados com a Akemi (referência: o jogo foi ajustado com ela):
+##  POWER → dano dos golpes; SPEED → velocidade de andar e correr; DEFENSE → dano recebido;
+##  GRAPPLING → dano do arremesso e alcance do agarrão; TECHNIQUE → janela do parry perfeito.
+## Vazio = não usa a tabela (valores do Inspector).
+@export var ficha: String = ""
+const TABELA_LUTADORES := "res://assets/ui/fighters.json"
+## Stats da Akemi e os valores de jogo dela (velocidades e alcance do agarrão).
+const FICHA_REFERENCIA := [7, 8, 9, 5, 10]
+const VELOCIDADE_REFERENCIA := 228.0
+const CORRIDA_REFERENCIA := 408.0
+const ALCANCE_AGARRAR_REFERENCIA := 95.0
+## Multiplicadores vindos da ficha (1.0 = como a Akemi).
+var fator_dano := 1.0
+var fator_defesa := 1.0
+var fator_agarrao := 1.0
+var fator_tecnica := 1.0
+var stats: Array = []
 ## Empurrão ao levar golpe / ao defender (multiplica o knockback do golpe).
 @export var fator_empurrao_recebido: float = 2.0
 @export var fator_empurrao_defesa: float = 0.8
@@ -209,6 +231,9 @@ var _tempo_deitada := 0.0
 @export var golpes_ate_voz_garantida: int = 5
 ## Variação aleatória do tom (+/-).
 @export var variacao_tom_voz: float = 0.06
+## Grito ao perder (toca uma vez, com eco).
+@export var voz_derrota: AudioStream
+const BUS_ECO := &"VozEco"
 var _som_voz: AudioStreamPlayer
 var _ultima_voz_ms := -100000
 var _golpes_sem_voz := 0
@@ -233,6 +258,7 @@ func _ready() -> void:
 	_som_voz = AudioStreamPlayer.new()
 	_som_voz.name = "SomVoz"
 	add_child(_som_voz)
+	_aplicar_ficha()
 	_hurtbox_base_y = hurtbox.position.y
 	_atualizar_perspectiva()
 	_mudar_estado(Estado.IDLE)
@@ -448,6 +474,9 @@ func _tentar_acao_no_chao() -> bool:
 		_consumir(ACAO_PULAR)
 		_mudar_estado(Estado.JUMP)  # soco/chute no buffer viram golpe aéreo
 		return true
+	if _tem(ACAO_SOCO) and _pegar_comida():
+		_consumir(ACAO_SOCO)
+		return false
 	if _tem(ACAO_SOCO) and ataque_soco:
 		_consumir(ACAO_SOCO)
 		_tempo_ultimo_golpe_chao = 0.0
@@ -902,6 +931,7 @@ func _talvez_gritar() -> void:
 	_ultima_voz = i
 	_golpes_sem_voz = 0
 	_ultima_voz_ms = Time.get_ticks_msec()
+	_som_voz.bus = &"Master"
 	_som_voz.stream = vozes_golpe[i]
 	_som_voz.pitch_scale = randf_range(1.0 - variacao_tom_voz, 1.0 + variacao_tom_voz)
 	_som_voz.play()
@@ -1020,6 +1050,31 @@ func _colidir_com(outro: Variant, colidir: bool) -> void:
 		corpo.add_collision_exception_with(self)
 
 
+# --------------------------------------------------------------------------- comida
+
+## Pode pegar comida do chão (de pé, com os pés no piso, sem estar presa ou caída).
+func pode_comer() -> bool:
+	return not derrotada and altura <= 1.0 and piso <= 0.0 \
+		and not estado in [Estado.AGARRADA, Estado.CAIDA, Estado.LEVANTANDO, Estado.HURT]
+
+
+## Soco em cima de uma comida = pega e come (em vez de socar). true = pegou.
+func _pegar_comida() -> bool:
+	if not pode_comer():
+		return false
+	for item in get_tree().get_nodes_in_group(&"itens"):
+		if item.has_method(&"pode_ser_pego_por") and item.pode_ser_pego_por(self):
+			item.comer_por(self)
+			return true
+	return false
+
+
+## Pegou uma comida (ItemComida): a fase cura o HP pelo sinal `comeu`.
+func comer(item: Node) -> void:
+	var cura: int = item.get(&"cura") if item and item.get(&"cura") != null else 0
+	comeu.emit(cura)
+
+
 # --------------------------------------------------------------------------- agarrada / caída / levantar
 
 ## A guarda está alta (o inimigo usa para decidir agarrar).
@@ -1066,9 +1121,46 @@ func ser_derrubada(dados: DadosAtaque, por: Node2D) -> void:
 
 ## Perdeu: cai (se ainda está de pé) e fica no chão.
 func derrotar() -> void:
+	if not derrotada:
+		_gritar_derrota()
 	derrotada = true
 	if estado != Estado.CAIDA and estado != Estado.AGARRADA:
 		_derrubar(1.0 if olhando_esquerda else -1.0)
+
+
+## Grito de derrota num bus com eco (criado na primeira vez).
+func _gritar_derrota() -> void:
+	if voz_derrota == null:
+		return
+	_som_voz.stream = voz_derrota
+	_som_voz.pitch_scale = 1.0
+	_som_voz.bus = _bus_eco()
+	_som_voz.play()
+
+
+static func _bus_eco() -> StringName:
+	if AudioServer.get_bus_index(BUS_ECO) == -1:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, BUS_ECO)
+		AudioServer.set_bus_send(i, &"Master")
+		var eco := AudioEffectDelay.new()
+		eco.dry = 1.0
+		eco.tap1_active = true
+		eco.tap1_delay_ms = 220.0
+		eco.tap1_level_db = -7.0
+		eco.tap2_active = true
+		eco.tap2_delay_ms = 440.0
+		eco.tap2_level_db = -13.0
+		eco.feedback_active = true
+		eco.feedback_delay_ms = 330.0
+		eco.feedback_level_db = -16.0
+		AudioServer.add_bus_effect(i, eco)
+		var sala := AudioEffectReverb.new()
+		sala.room_size = 0.6
+		sala.wet = 0.25
+		AudioServer.add_bus_effect(i, sala)
+	return BUS_ECO
 
 
 func _derrubar(lado: float) -> void:
@@ -1090,3 +1182,36 @@ func _estado_levantando(delta: float) -> void:
 	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))
 	if _anim_terminou:
 		_mudar_estado(Estado.COMBAT_IDLE)
+
+
+# --------------------------------------------------------------------------- ficha (stats)
+
+## Lê os stats do lutador na tabela da seleção e ajusta os números de jogo.
+func _aplicar_ficha() -> void:
+	if ficha == "" or not FileAccess.file_exists(TABELA_LUTADORES):
+		return
+	var tabela = JSON.parse_string(FileAccess.get_file_as_string(TABELA_LUTADORES))
+	if not tabela is Dictionary:
+		return
+	for l: Dictionary in tabela.get("fighters", []):
+		if str(l.get("name", "")) == ficha:
+			stats = l.get("stats", [])
+	if stats.size() < 5:
+		push_warning("Ficha %s não encontrada em %s" % [ficha, TABELA_LUTADORES])
+		return
+	var r := FICHA_REFERENCIA
+	fator_dano = float(stats[0]) / r[0]
+	velocidade_movimento = VELOCIDADE_REFERENCIA * float(stats[1]) / r[1]
+	velocidade_corrida = CORRIDA_REFERENCIA * float(stats[1]) / r[1]
+	fator_defesa = float(r[2]) / float(stats[2])
+	fator_agarrao = float(stats[3]) / r[3]
+	alcance_agarrar = ALCANCE_AGARRAR_REFERENCIA * (0.8 + 0.04 * float(stats[3]))
+	fator_tecnica = float(stats[4]) / r[4]
+
+
+## Dano de um golpe deste lutador num inimigo (POWER; arremesso também GRAPPLING).
+func dano_em_inimigo(dados: DadosAtaque) -> int:
+	var f := fator_dano
+	if dados.categoria == DadosAtaque.Categoria.ARREMESSO:
+		f = fator_agarrao
+	return maxi(1, roundi(dados.dano * f))

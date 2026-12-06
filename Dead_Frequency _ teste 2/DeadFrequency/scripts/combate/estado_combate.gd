@@ -225,8 +225,9 @@ func gastar_contra_ataque() -> bool:
 # --------------------------------------------------------------------------- dano / cura
 
 ## O jogador levou um golpe desta categoria (dano das regras, não do DadosAtaque).
-func receber_golpe(categoria: DadosAtaque.Categoria) -> void:
-	receber_dano(_dano_da_categoria(categoria))
+## `fator`: DEFENSE do lutador (menor que 1 = mais resistente).
+func receber_golpe(categoria: DadosAtaque.Categoria, fator: float = 1.0) -> void:
+	receber_dano(maxi(1, roundi(_dano_da_categoria(categoria) * fator)))
 
 
 func receber_dano(quantidade: int) -> void:

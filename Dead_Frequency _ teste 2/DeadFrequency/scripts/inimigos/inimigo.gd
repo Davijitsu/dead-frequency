@@ -119,6 +119,10 @@ const QUADROS_NO_AR := {&"jump": [2, 7], &"air_kick": [2, 8], &"air_punch": [1, 
 ## Velocidade máxima para a frente no ar (px/s no tamanho 1.0).
 @export var velocidade_pulo: float = 420.0
 
+@export_group("Comida")
+## Vai comer a comida do chão (ItemComida) que o jogador demorou a pegar, se estiver ferido.
+@export var busca_comida: bool = true
+
 @export_group("Agarrão")
 ## Golpe usado ao derrubar (categoria ARREMESSO: o dano no jogador vem das regras).
 @export var ataque_derrubar: DadosAtaque
@@ -334,6 +338,8 @@ func _seguir(delta: float) -> void:
 	var lado := signf(global_position.x - alvo.global_position.x)
 	if lado == 0.0:
 		lado = 1.0
+	if _buscar_comida(delta):
+		return
 	if _ler_jogador(delta):
 		return
 	# Recuo: um passo para trás, saindo do alcance do golpe que o jogador começou.
@@ -374,6 +380,47 @@ func _seguir(delta: float) -> void:
 		if randf() >= chance_pulo_simples:
 			d = ataque_chute_aereo if randf() < 0.55 else ataque_soco_aereo
 		_pular(d)
+
+
+# --------------------------------------------------------------------------- comida
+
+## Comida no chão que o jogador demorou a pegar (null = nenhuma).
+func _comida_disponivel() -> Node2D:
+	if not busca_comida or vida <= 0 or vida >= vida_max:
+		return null
+	var melhor: Node2D = null
+	for item in get_tree().get_nodes_in_group(&"itens"):
+		if item is Node2D and item.has_method(&"disponivel_para_inimigo") and item.disponivel_para_inimigo():
+			if melhor == null or global_position.distance_to(item.global_position) \
+					< global_position.distance_to(melhor.global_position):
+				melhor = item
+	return melhor
+
+
+## Anda até a comida e come quando chega. true = está ocupado com isso.
+func _buscar_comida(delta: float) -> bool:
+	var item := _comida_disponivel()
+	if item == null:
+		return false
+	var dif := item.global_position - global_position
+	var alcance: Vector2 = item.get(&"alcance") if item.get(&"alcance") != null else Vector2(40, 14)
+	if absf(dif.x) <= alcance.x * 0.6 and absf(dif.y) <= alcance.y * 0.6:
+		item.comer_por(self)
+		return true
+	var dir := Vector2(signf(dif.x) if absf(dif.x) > 4.0 else 0.0, signf(dif.y) if absf(dif.y) > 4.0 else 0.0)
+	var alvo_vel := Vector2(dir.x, dir.y * fator_profundidade) * velocidade * 1.15 * _escala
+	velocity = velocity.lerp(alvo_vel, 1.0 - exp(-aceleracao * delta))
+	_virar_para(item.global_position.x)
+	_animar(velocity.length() > 8.0)
+	return true
+
+
+## Comeu (ItemComida): recupera uma fração da vida máxima.
+func comer(item: Node) -> void:
+	var fracao: float = item.get(&"cura_inimigo") if item and item.get(&"cura_inimigo") != null else 0.25
+	vida = mini(vida_max, vida + maxi(1, roundi(fracao * vida_max)))
+	vida_mudou.emit(vida, vida_max)
+	_recarga = maxf(_recarga, 0.4)
 
 
 func _alinhado() -> bool:
@@ -558,9 +605,9 @@ func _ao_receber_golpe(dados: DadosAtaque, hb: Hitbox) -> void:
 	_combo_pendente = false
 	_baixando_guarda = false
 	_recarga = maxf(_recarga, recarga_apos_bloqueio + 0.4)
-	vida = maxi(vida - dados.dano, 0)
-	vida_mudou.emit(vida, vida_max)
 	var atacante: Node2D = hb.dono if hb and hb.dono else null
+	vida = maxi(vida - _dano_de(dados, atacante), 0)
+	vida_mudou.emit(vida, vida_max)
 	var lado := signf(global_position.x - atacante.global_position.x) if atacante else -1.0
 	if lado == 0.0:
 		lado = 1.0
@@ -711,7 +758,7 @@ func ser_arremessado(dados: DadosAtaque, por: Node2D) -> void:
 	var lado := signf(global_position.x - por.global_position.x) if por else 1.0
 	if lado == 0.0:
 		lado = 1.0
-	vida = maxi(vida - (dados.dano if dados else 20), 0)
+	vida = maxi(vida - (_dano_de(dados, por) if dados else 20), 0)
 	vida_mudou.emit(vida, vida_max)
 	_piscar_branco()
 	if vida == 0:
@@ -955,3 +1002,10 @@ func _ler_jogador(_delta: float) -> bool:
 	if not no_ar:
 		_anti_aereo = false
 	return false
+
+
+## Dano que um golpe faz nele: o do golpe, ajustado pela ficha de quem bateu (POWER / GRAPPLING).
+func _dano_de(dados: DadosAtaque, atacante: Node) -> int:
+	if atacante and atacante.has_method(&"dano_em_inimigo"):
+		return atacante.dano_em_inimigo(dados)
+	return dados.dano

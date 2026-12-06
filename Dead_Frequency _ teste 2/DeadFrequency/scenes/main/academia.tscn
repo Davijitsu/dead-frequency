@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/cenario/boneco_treino.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/cenario/caixa_quebravel.gd" id="13"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/caixa/caixa_01.png" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/itens/coxinha.tscn" id="15"]
 
 [sub_resource type="RectangleShape2D" id="ShapeSacoPes"]
 size = Vector2(30, 10)
@@ -148,6 +149,7 @@ debug_color = Color(0.1, 0.6, 1, 0.3)
 position = Vector2(1050, 420)
 script = ExtResource("13")
 altura_topo = 96.0
+item_dentro = ExtResource("15")
 
 [node name="Sombra" type="Node2D" parent="Mundo/Caixa"]
 position = Vector2(6, -8)

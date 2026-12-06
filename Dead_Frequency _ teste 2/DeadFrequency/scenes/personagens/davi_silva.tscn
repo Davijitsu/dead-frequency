@@ -8,6 +8,12 @@
 [ext_resource type="Resource" path="res://resources/ataques/davi_jab.tres" id="6"]
 [ext_resource type="Resource" path="res://resources/ataques/davi_direto.tres" id="7"]
 [ext_resource type="Resource" path="res://resources/ataques/davi_chute.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_arremesso.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/ataques/davi_soco_voador.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/ataques/davi_chute_voador.tres" id="11"]
+[ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_soco_forte.mp3" id="voz1"]
+[ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_soco_forte_2.mp3" id="voz2"]
+[ext_resource type="AudioStream" path="res://assets/audio/vozes/davi_derrotado.mp3" id="voz_derrota"]
 
 [sub_resource type="RectangleShape2D" id="ShapePes"]
 size = Vector2(60, 10)
@@ -22,6 +28,9 @@ size = Vector2(66, 196)
 texture_filter = 1
 motion_mode = 1
 script = ExtResource("1")
+ficha = "DAVI SILVA"
+vozes_golpe = Array[AudioStream]([ExtResource("voz1"), ExtResource("voz2")])
+voz_derrota = ExtResource("voz_derrota")
 velocidade_movimento = 175.0
 velocidade_corrida = 315.0
 altura_pulo = 105.0
@@ -29,6 +38,10 @@ tempo_no_ar = 0.6
 ataque_soco = ExtResource("6")
 ataque_soco_2 = ExtResource("7")
 ataque_chute = ExtResource("8")
+ataque_arremesso = ExtResource("9")
+quadro_impacto_arremesso = 7
+ataque_soco_voador = ExtResource("10")
+ataque_chute_voador = ExtResource("11")
 passada_ciclo = 160.0
 passada_ciclo_corrida = 320.0
 

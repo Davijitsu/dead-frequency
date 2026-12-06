@@ -3,6 +3,8 @@ extends SceneTree
 ##
 ## Rodar (na pasta do projeto):
 ##   Godot_console.exe --headless --path . -s "<caminho absoluto>/ferramentas/processar_davi.gd"
+## Depois rode processar_davi_reacoes.gd: este script reescreve davi_frames.tres e as
+## animações de dano/queda/levantar/agarrar/derrubada (acrescentadas por ele) somem.
 ##
 ## Os sheets do Davi já têm transparência real (diferente dos da Akemi), então aqui não há
 ## remoção de xadrez: só separação dos quadros, escala, âncora nos pés e alfa binário.

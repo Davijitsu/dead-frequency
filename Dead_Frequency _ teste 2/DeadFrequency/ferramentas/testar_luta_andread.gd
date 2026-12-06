@@ -30,6 +30,7 @@ func _so_golpes(a: Inimigo) -> void:
 	a.chance_recuar = 0.0
 	a.chance_anti_aereo = 0.0
 	a.chance_variar = 0.0
+	a.busca_comida = false
 	a.recarga_apos_acerto_min = a.recarga_min
 	a.recarga_apos_acerto_max = a.recarga_max
 
@@ -349,6 +350,10 @@ func _rodar() -> void:
 
 	await _testar_novos(cena, akemi, estado)
 	await _testar_ia(cena, akemi)
+	await _testar_ficha(cena, akemi)
+	await _testar_davi(cena, akemi)
+	await _testar_comida(cena, akemi, estado)
+	await _testar_vozes(cena, akemi)
 
 	print("\n%d ok, %d falhas" % [ok, falhas])
 	quit(1 if falhas > 0 else 0)
@@ -490,3 +495,165 @@ func _testar_ia(cena: Node, akemi: Lutador) -> void:
 	checar(a._recarga <= 0.9, "IA: depois de acertar, pressiona (recarga %.2f)" % a._recarga)
 	a.alvo = null
 	a.global_position.x += 3000.0
+
+
+## 14) Davi: dano no rosto/corpo, queda e levantar, agarrão e derrubada (arremesso).
+func _testar_davi(cena: Node, akemi: Lutador) -> void:
+	for n in cena.get_tree().get_nodes_in_group(&"inimigos"):
+		(n as Inimigo).alvo = null
+		(n as Node2D).global_position.x += 3000.0
+	akemi.global_position.x += 2500.0
+	var davi: Lutador = (load("res://scenes/personagens/davi_silva.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(davi)
+	davi.global_position = Vector2(500, 440)
+	await quadros(10)
+	for a in [&"hurt_head", &"hurt_body", &"fall", &"get_up_strong", &"get_up_tired", &"grab", &"grab_hold", &"grab_end", &"throw"]:
+		checar(davi.sprite.sprite_frames.has_animation(a), "Davi tem animação %s" % a)
+	checar(davi.pode_agarrar(), "Davi pode agarrar")
+	var soco: DadosAtaque = load("res://resources/ataques/andread_soco.tres")
+	var chute: DadosAtaque = load("res://resources/ataques/andread_chute.tres")
+	davi.hurtbox.receber_golpe(soco, null)
+	await quadros(4)
+	checar(davi.sprite.animation == &"hurt_head", "Davi: soco → dano no rosto (%s)" % davi.sprite.animation)
+	await quadros(40)
+	davi.hurtbox.receber_golpe(chute, null)
+	await quadros(4)
+	checar(davi.sprite.animation == &"hurt_body", "Davi: chute → dano no corpo (%s)" % davi.sprite.animation)
+	await quadros(40)
+	for energia in [1.0, 0.2]:
+		davi.energia = energia
+		davi.ser_derrubada(null, null)
+		var caiu := davi.estado == Lutador.Estado.CAIDA
+		var anim := &""
+		for i in 400:
+			await physics_frame
+			if davi.estado == Lutador.Estado.LEVANTANDO:
+				anim = davi.sprite.animation
+			if anim != &"" and davi.estado == Lutador.Estado.COMBAT_IDLE:
+				break
+		var esperado := &"get_up_strong" if energia > 0.5 else &"get_up_tired"
+		checar(caiu and anim == esperado, "Davi cai e levanta (energia %.1f → %s)" % [energia, anim])
+	# Agarrão: Andread machucado na frente, U agarra, O derruba.
+	var a: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(a)
+	_so_golpes(a)
+	a.global_position = davi.global_position + Vector2(70, 0)
+	await quadros(2)
+	a._recarga = 99.0
+	a.vida = 40
+	davi.olhando_esquerda = false
+	davi.em_combate = true
+	await quadros(20)
+	Input.action_press(&"agarrar"); await quadros(2); Input.action_release(&"agarrar")
+	var segurou := false
+	for i in 60:
+		await physics_frame
+		if davi.estado == Lutador.Estado.GRAB_HOLD:
+			segurou = true
+			break
+	checar(segurou, "Davi agarra o Andread")
+	Input.action_press(&"soco"); await quadros(2); Input.action_release(&"soco")
+	var derrubou := false
+	for i in 120:
+		await physics_frame
+		if a.estado == Inimigo.Estado.DERRUBADO:
+			derrubou = true
+			break
+	checar(derrubou and a.vida < 40, "Davi derruba o Andread (vida %d)" % a.vida)
+
+
+## 15) Ficha (stats da tabela da seleção): Akemi é a referência; Davi bate mais forte,
+## é mais lento, um pouco menos resistente, arremessa mais forte e tem parry mais curto.
+func _testar_ficha(cena: Node, akemi: Lutador) -> void:
+	checar(akemi.stats == [7, 8, 9, 5, 10] or akemi.stats == [7.0, 8.0, 9.0, 5.0, 10.0], "Akemi leu a ficha (%s)" % [akemi.stats])
+	checar(is_equal_approx(akemi.fator_dano, 1.0) and is_equal_approx(akemi.fator_defesa, 1.0) \
+		and is_equal_approx(akemi.velocidade_movimento, 228.0), "Akemi = referência (multiplicadores 1.0)")
+	var davi: Lutador = (load("res://scenes/personagens/davi_silva.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(davi)
+	await quadros(2)
+	var soco: DadosAtaque = load("res://resources/ataques/akemi_soco.tres")
+	var arremesso: DadosAtaque = load("res://resources/ataques/akemi_arremesso.tres")
+	checar(davi.dano_em_inimigo(soco) > akemi.dano_em_inimigo(soco), "POWER 9 > 7: Davi bate mais forte (%d x %d)" % [davi.dano_em_inimigo(soco), akemi.dano_em_inimigo(soco)])
+	checar(davi.velocidade_movimento < akemi.velocidade_movimento, "SPEED 6 < 8: Davi anda mais devagar (%.0f x %.0f)" % [davi.velocidade_movimento, akemi.velocidade_movimento])
+	checar(davi.fator_defesa > akemi.fator_defesa, "DEFENSE 8 < 9: Davi leva um pouco mais de dano (x%.3f)" % davi.fator_defesa)
+	checar(davi.dano_em_inimigo(arremesso) > akemi.dano_em_inimigo(arremesso), "GRAPPLING 6 > 5: arremesso do Davi mais forte (%d x %d)" % [davi.dano_em_inimigo(arremesso), akemi.dano_em_inimigo(arremesso)])
+	checar(davi.fator_tecnica < akemi.fator_tecnica, "TECHNIQUE 7 < 10: parry perfeito do Davi mais curto (x%.1f)" % davi.fator_tecnica)
+	checar(davi.pode_bloquear() and davi.ataque_soco_voador != null and davi.ataque_chute_voador != null, "Davi tem os mesmos controles: bloqueio (I) e golpes no ar")
+	davi.queue_free()
+
+
+## 15) Coxinha: sai da caixa quebrada, o jogador come e recupera HP; se demorar, o Andread come.
+func _testar_comida(cena: Node, akemi: Lutador, estado: EstadoCombate) -> void:
+	var caixa: CaixaQuebravel = cena.mundo.get_node(^"Caixa")
+	checar(caixa.item_dentro != null, "caixa da academia tem a coxinha dentro")
+	var soco: DadosAtaque = load("res://resources/ataques/akemi_soco.tres")
+	for i in caixa.golpes_para_quebrar:
+		caixa.hurtbox.golpe_recebido.emit(soco, null)
+	await quadros(3)
+	var itens := cena.get_tree().get_nodes_in_group(&"itens")
+	checar(itens.size() == 1 and itens[0] is ItemComida, "caixa quebrada solta a coxinha (%d itens)" % itens.size())
+	if itens.is_empty():
+		return
+	var cox: ItemComida = itens[0]
+	await quadros(50)
+	checar(cox.pronto, "coxinha terminou o pulo e está no chão")
+	# Jogador ferido passa por cima: come e cura.
+	estado.reiniciar()
+	akemi.derrotada = false
+	await quadros(2)
+	estado.receber_dano(40)
+	var hp0 := estado.hp
+	for i in 300:
+		if akemi.pode_comer():
+			break
+		await physics_frame
+	akemi.global_position = cox.global_position + Vector2(10, 0)
+	await quadros(10)
+	checar(is_instance_valid(cox), "só passar por cima não pega a coxinha")
+	Input.action_press(&"soco")
+	await quadros(2)
+	Input.action_release(&"soco")
+	await quadros(2)
+	checar(not is_instance_valid(cox), "soco em cima da coxinha: pegou")
+	checar(akemi.estado != Lutador.Estado.PUNCH, "pegou em vez de socar")
+	checar(estado.hp == hp0 + estado.regras.cura_alimento, "HP subiu %d (%d → %d)" % [estado.regras.cura_alimento, hp0, estado.hp])
+	# Ninguém pega: depois do tempo o Andread vai até ela e come.
+	var a: Inimigo = (load("res://scenes/inimigos/andread.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(a)
+	_so_golpes(a)
+	a.busca_comida = true
+	a.global_position = akemi.global_position + Vector2(-300, 0)
+	await quadros(2)
+	a.alvo = akemi
+	a._recarga = 99.0
+	a.vida = a.vida_max / 2
+	var c2: ItemComida = (load("res://scenes/itens/coxinha.tscn") as PackedScene).instantiate()
+	c2.position = a.position + Vector2(-160, 10)
+	cena.mundo.add_child(c2)
+	await quadros(40)
+	checar(is_instance_valid(c2) and a._comida_disponivel() == null, "antes do tempo o Andread não vai buscar")
+	akemi.global_position.x += 600.0  # jogador longe da comida
+	c2.tempo_no_chao = c2.tempo_para_inimigo
+	var vida0 := a.vida
+	for i in 400:
+		await physics_frame
+		if not is_instance_valid(c2):
+			break
+	checar(not is_instance_valid(c2), "Andread foi até a coxinha e comeu")
+	checar(a.vida == vida0 + roundi(a.vida_max * 0.25), "vida do Andread subiu 25%% (%d → %d)" % [vida0, a.vida])
+	a.alvo = null
+	a.queue_free()
+
+
+## 16) Vozes: Davi grita ao golpear; derrota toca o grito com eco.
+func _testar_vozes(cena: Node, akemi: Lutador) -> void:
+	var davi: Lutador = (load("res://scenes/personagens/davi_silva.tscn") as PackedScene).instantiate()
+	cena.mundo.add_child(davi)
+	await quadros(2)
+	checar(davi.vozes_golpe.size() == 2, "Davi tem 2 gritos de luta")
+	checar(davi.voz_derrota != null and akemi.voz_derrota != null, "Akemi e Davi têm grito de derrota")
+	davi.derrotar()
+	checar(davi._som_voz.playing and davi._som_voz.stream == davi.voz_derrota and davi._som_voz.bus == Lutador.BUS_ECO, "derrota: grito toca no bus com eco")
+	var i := AudioServer.get_bus_index(Lutador.BUS_ECO)
+	checar(i != -1 and AudioServer.get_bus_effect(i, 0) is AudioEffectDelay, "bus VozEco tem eco (delay)")
+	davi.queue_free()

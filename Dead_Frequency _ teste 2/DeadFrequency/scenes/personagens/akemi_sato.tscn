@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://resources/ataques/akemi_chute_esquerdo.tres" id="11"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/akemi_haaa.mp3" id="voz1"]
 [ext_resource type="AudioStream" path="res://assets/audio/vozes/akemi_kiaa.mp3" id="voz2"]
+[ext_resource type="AudioStream" path="res://assets/audio/vozes/akemi_derrotada.mp3" id="voz_derrota"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_arremesso.tres" id="arremesso"]
 
 [sub_resource type="RectangleShape2D" id="ShapePes"]
@@ -28,6 +29,7 @@ size = Vector2(60, 170)
 texture_filter = 1
 motion_mode = 1
 script = ExtResource("1")
+ficha = "AKEMI SATO"
 ataque_soco = ExtResource("10")
 ataque_soco_2 = ExtResource("6")
 ataque_chute = ExtResource("7")
@@ -42,6 +44,7 @@ frenagem_golpe = 36.0
 altura_pulo = 196.0
 ataque_arremesso = ExtResource("arremesso")
 vozes_golpe = Array[AudioStream]([ExtResource("voz1"), ExtResource("voz2")])
+voz_derrota = ExtResource("voz_derrota")
 tempo_no_ar = 0.54
 agachamento_pulo = 0.04
 velocidade_anim_golpes = 1.2
