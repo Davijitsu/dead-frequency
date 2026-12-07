@@ -61,6 +61,8 @@ func _initialize() -> void:
 
 func _rodar() -> void:
 	var cena := (load("res://scenes/main/academia.tscn") as PackedScene).instantiate()
+	cena.vida_infinita = false  # o teste confere o dano no lutador
+	cena.reaparecer_inimigo = false
 	root.add_child(cena)
 	await quadros(5)
 	var akemi: Lutador = cena.jogador()
@@ -686,7 +688,7 @@ func _testar_defesa_davi(cena: Node) -> void:
 	davi.global_position = Vector2(400, 440)
 	await quadros(3)
 	var sf := davi.sprite.sprite_frames
-	checar(sf.get_frame_count(&"block") == 2 and sf.has_animation(&"block_chute_4") and sf.has_animation(&"block_soco_2"), "Davi tem a guarda e 8 defesas (3 de soco, 5 de chute)")
+	checar(sf.get_frame_count(&"block") >= 2 and sf.has_animation(&"block_chute_4") and sf.has_animation(&"block_soco_2"), "Davi tem a guarda e 8 defesas (3 de soco, 5 de chute)")
 	Input.action_press(&"bloquear")
 	await quadros(6)
 	checar(davi.estado == Lutador.Estado.BLOCK, "Davi levanta a guarda (I)")

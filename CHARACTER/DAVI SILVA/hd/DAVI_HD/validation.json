@@ -1,0 +1,2170 @@
+[
+  {
+    "file": "combat_idle.png",
+    "source_original": "a_clean_flat_2d_pixel_art_sprite_sheet_illustrat.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 8,
+    "detected_large_components": 8,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 10,
+    "loop": true,
+    "tallest_standing_frame_px_estimate": 471,
+    "tallest_foreground_px": 471,
+    "foreground_boxes_read_only": [
+      [
+        101,
+        22,
+        294,
+        480
+      ],
+      [
+        486,
+        10,
+        679,
+        480
+      ],
+      [
+        871,
+        9,
+        1066,
+        480
+      ],
+      [
+        1254,
+        21,
+        1441,
+        480
+      ],
+      [
+        102,
+        538,
+        292,
+        992
+      ],
+      [
+        486,
+        538,
+        677,
+        992
+      ],
+      [
+        870,
+        537,
+        1062,
+        992
+      ],
+      [
+        1254,
+        532,
+        1446,
+        992
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      239,
+      17,
+      240
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "09b6dc457d45b20aabf0f90805d489a94bea5542b6eeeb27f39e6feff4e3f7e1"
+  },
+  {
+    "file": "idle.png",
+    "source_original": "a_crisp_clean_sprite_sheet_style_image_a_bright.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 8,
+    "detected_large_components": 8,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 6,
+    "loop": true,
+    "tallest_standing_frame_px_estimate": 471,
+    "tallest_foreground_px": 471,
+    "foreground_boxes_read_only": [
+      [
+        101,
+        21,
+        297,
+        480
+      ],
+      [
+        485,
+        11,
+        676,
+        480
+      ],
+      [
+        869,
+        9,
+        1056,
+        480
+      ],
+      [
+        1253,
+        24,
+        1439,
+        480
+      ],
+      [
+        102,
+        536,
+        292,
+        992
+      ],
+      [
+        485,
+        536,
+        676,
+        992
+      ],
+      [
+        869,
+        540,
+        1061,
+        992
+      ],
+      [
+        1253,
+        532,
+        1444,
+        992
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      238,
+      17,
+      240
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "967d73103c6de76414cc690bf422b9c6881e5b7c27a088ec42bcd3ed924d1768"
+  },
+  {
+    "file": "walk.png",
+    "source_original": "a_clean_full_frame_pixel_art_sprite_sheet_animat.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 8,
+    "detected_large_components": 8,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 10,
+    "loop": true,
+    "tallest_standing_frame_px_estimate": 458,
+    "tallest_foreground_px": 458,
+    "foreground_boxes_read_only": [
+      [
+        92,
+        13,
+        298,
+        471
+      ],
+      [
+        488,
+        14,
+        676,
+        471
+      ],
+      [
+        882,
+        14,
+        1058,
+        471
+      ],
+      [
+        1275,
+        16,
+        1443,
+        471
+      ],
+      [
+        125,
+        527,
+        292,
+        983
+      ],
+      [
+        508,
+        527,
+        681,
+        983
+      ],
+      [
+        886,
+        527,
+        1065,
+        983
+      ],
+      [
+        1247,
+        526,
+        1449,
+        983
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      239,
+      22,
+      239
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "ec82fe3703a74101b37db2745d5732f9ed0dd02faff805045fcc7df0e337098a"
+  },
+  {
+    "file": "run.png",
+    "source_original": "a_clean_sprite_sheet_on_a_uniform_bright_magenta_b.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 8,
+    "detected_large_components": 8,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 14,
+    "loop": true,
+    "tallest_standing_frame_px_estimate": 452,
+    "tallest_foreground_px": 452,
+    "foreground_boxes_read_only": [
+      [
+        78,
+        24,
+        308,
+        474
+      ],
+      [
+        463,
+        25,
+        691,
+        474
+      ],
+      [
+        774,
+        35,
+        1098,
+        469
+      ],
+      [
+        1174,
+        43,
+        1490,
+        469
+      ],
+      [
+        93,
+        542,
+        317,
+        992
+      ],
+      [
+        460,
+        542,
+        698,
+        992
+      ],
+      [
+        784,
+        541,
+        1077,
+        992
+      ],
+      [
+        1228,
+        537,
+        1459,
+        989
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      241,
+      16,
+      240
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "b3731987c8a8b77fe7cf1583862c13b147c919a0f27ad9f8e74cf92e8ebf6459"
+  },
+  {
+    "file": "jab.png",
+    "source_original": "a_clean_sprite_sheet_style_image_a_bright_flat_ma.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 16,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 468,
+    "tallest_foreground_px": 468,
+    "foreground_boxes_read_only": [
+      [
+        159,
+        11,
+        359,
+        478
+      ],
+      [
+        642,
+        16,
+        876,
+        478
+      ],
+      [
+        1138,
+        22,
+        1404,
+        478
+      ],
+      [
+        113,
+        531,
+        484,
+        990
+      ],
+      [
+        637,
+        531,
+        908,
+        990
+      ],
+      [
+        1160,
+        522,
+        1361,
+        990
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      242,
+      13,
+      241
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "706ebb6b52c2028ee07a8c3f8e9894b4938ed3beea081640ceda107fcb5a7b9d"
+  },
+  {
+    "file": "cross.png",
+    "source_original": "a_clean_high_resolution_sprite_sheet_on_a_flat_ma.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 14,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 467,
+    "tallest_foreground_px": 467,
+    "foreground_boxes_read_only": [
+      [
+        136,
+        11,
+        354,
+        477
+      ],
+      [
+        629,
+        14,
+        869,
+        477
+      ],
+      [
+        1118,
+        15,
+        1433,
+        477
+      ],
+      [
+        108,
+        526,
+        482,
+        991
+      ],
+      [
+        629,
+        525,
+        906,
+        992
+      ],
+      [
+        1159,
+        525,
+        1380,
+        992
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      239,
+      18,
+      241
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "72695a398bae531356c0a066df6b0057ffcc53c4307b07d866aca81f46e9ac5a"
+  },
+  {
+    "file": "power_cross.png",
+    "source_original": "a_crisp_high_detail_pixel_art_sprite_sheet_on_a_f.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 463,
+    "tallest_foreground_px": 463,
+    "foreground_boxes_read_only": [
+      [
+        131,
+        17,
+        332,
+        480
+      ],
+      [
+        622,
+        25,
+        887,
+        480
+      ],
+      [
+        1109,
+        31,
+        1424,
+        480
+      ],
+      [
+        62,
+        537,
+        494,
+        992
+      ],
+      [
+        590,
+        537,
+        913,
+        992
+      ],
+      [
+        1157,
+        530,
+        1356,
+        992
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      238,
+      15,
+      240
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "58ddcf547c328793e01edcdaef3f194147d5d538444298e473f65923f8af3eec"
+  },
+  {
+    "file": "kick.png",
+    "source_original": "a_detailed_sprite_sheet_style_pixel_art_image_a_c.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 8,
+    "detected_large_components": 8,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 454,
+    "tallest_foreground_px": 454,
+    "foreground_boxes_read_only": [
+      [
+        84,
+        25,
+        270,
+        479
+      ],
+      [
+        470,
+        30,
+        641,
+        476
+      ],
+      [
+        836,
+        28,
+        1035,
+        475
+      ],
+      [
+        1175,
+        42,
+        1490,
+        475
+      ],
+      [
+        32,
+        553,
+        375,
+        988
+      ],
+      [
+        436,
+        542,
+        699,
+        988
+      ],
+      [
+        835,
+        540,
+        1011,
+        988
+      ],
+      [
+        1196,
+        539,
+        1389,
+        991
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      239,
+      19,
+      240
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "2bb498763a6936bcc687ea0349fda4f59376ab08b5f01a1cddf83d246a238ce6"
+  },
+  {
+    "file": "kick_left.png",
+    "source_original": "a_clean_sprite_sheet_style_image_a_single_large_1.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 8,
+    "detected_large_components": 8,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 452,
+    "tallest_foreground_px": 452,
+    "foreground_boxes_read_only": [
+      [
+        70,
+        25,
+        275,
+        477
+      ],
+      [
+        462,
+        29,
+        659,
+        475
+      ],
+      [
+        840,
+        25,
+        1051,
+        477
+      ],
+      [
+        1203,
+        24,
+        1506,
+        476
+      ],
+      [
+        54,
+        539,
+        423,
+        988
+      ],
+      [
+        459,
+        537,
+        693,
+        988
+      ],
+      [
+        842,
+        537,
+        1032,
+        988
+      ],
+      [
+        1222,
+        536,
+        1427,
+        988
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      239,
+      15,
+      240
+    ],
+    "issues": [
+      "extended_kick_crosses_nominal_cell_boundary",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "21957e09040b8f82e64c47c68c486c42a7ccce8d6deca64002045ae824cc94f6"
+  },
+  {
+    "file": "block.png",
+    "source_original": "davi_em_guarda_alta_sprite_sheet.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 4,
+    "detected_large_components": 4,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 530,
+    "tallest_foreground_px": 530,
+    "foreground_boxes_read_only": [
+      [
+        60,
+        15,
+        308,
+        545
+      ],
+      [
+        444,
+        15,
+        694,
+        545
+      ],
+      [
+        828,
+        15,
+        1075,
+        545
+      ],
+      [
+        1212,
+        23,
+        1452,
+        545
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      240,
+      16,
+      237
+    ],
+    "issues": [
+      "sprites_extend_below_first_row",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "9ce38c6a6f78b0a813148db55e0922b270f7fb713f0b4f1b3be68a1c266d6df6"
+  },
+  {
+    "file": "block_end.png",
+    "source_original": "sequência_de_guarda_do_lutador_davi.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 3,
+    "detected_large_components": 3,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 490,
+    "tallest_foreground_px": 490,
+    "foreground_boxes_read_only": [
+      [
+        74,
+        13,
+        308,
+        503
+      ],
+      [
+        456,
+        13,
+        691,
+        503
+      ],
+      [
+        842,
+        13,
+        1077,
+        503
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      244,
+      19,
+      242
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "0182f32f5f8c36a88cb09ef44e5006d8b75076e37b2f20e8f8ce313605592432"
+  },
+  {
+    "file": "block_hits.png",
+    "source_original": "davi_defesa_e_checagem_de_chute.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 8,
+    "detected_large_components": 8,
+    "grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 472,
+    "tallest_foreground_px": 472,
+    "foreground_boxes_read_only": [
+      [
+        84,
+        17,
+        302,
+        488
+      ],
+      [
+        465,
+        25,
+        682,
+        488
+      ],
+      [
+        850,
+        33,
+        1069,
+        488
+      ],
+      [
+        1240,
+        17,
+        1450,
+        488
+      ],
+      [
+        86,
+        530,
+        297,
+        1001
+      ],
+      [
+        462,
+        529,
+        685,
+        1001
+      ],
+      [
+        846,
+        530,
+        1051,
+        1001
+      ],
+      [
+        1234,
+        529,
+        1445,
+        1001
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      241,
+      14,
+      241
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "444e54e4687117240bddeb24a1efcf79b6c89a5b781b4028bc34db66171354d7"
+  },
+  {
+    "file": "hurt_head.png",
+    "source_original": "a_crisp_high_resolution_sprite_sheet_style_image.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 7,
+    "detected_large_components": 7,
+    "grid": {
+      "columns": 7,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 568,
+    "tallest_foreground_px": 568,
+    "foreground_boxes_read_only": [
+      [
+        38,
+        94,
+        297,
+        662
+      ],
+      [
+        351,
+        104,
+        612,
+        662
+      ],
+      [
+        661,
+        100,
+        927,
+        661
+      ],
+      [
+        970,
+        98,
+        1222,
+        662
+      ],
+      [
+        1268,
+        111,
+        1537,
+        662
+      ],
+      [
+        1565,
+        113,
+        1821,
+        662
+      ],
+      [
+        1876,
+        98,
+        2136,
+        661
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      241,
+      15,
+      242
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "2ecab0d8676864b786596c579125910f2a82a6aeae7c84a7e07593c2acee48eb"
+  },
+  {
+    "file": "hurt_body.png",
+    "source_original": "a_wide_horizontal_pixel_art_sprite_strip_on_a_sol.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 7,
+    "detected_large_components": 7,
+    "grid": {
+      "columns": 7,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 564,
+    "tallest_foreground_px": 564,
+    "foreground_boxes_read_only": [
+      [
+        37,
+        94,
+        295,
+        658
+      ],
+      [
+        352,
+        108,
+        605,
+        658
+      ],
+      [
+        661,
+        154,
+        888,
+        658
+      ],
+      [
+        976,
+        238,
+        1209,
+        658
+      ],
+      [
+        1271,
+        156,
+        1504,
+        658
+      ],
+      [
+        1566,
+        120,
+        1818,
+        658
+      ],
+      [
+        1878,
+        97,
+        2135,
+        658
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      233,
+      21,
+      238
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "4c6f4e8231a9cc284b4914679ecb0ce000481a0e4f66b72b3de18fa0b56d192c"
+  },
+  {
+    "file": "jump_1.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_style_pixel_art_ima.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 5,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 572,
+    "tallest_foreground_px": 572,
+    "foreground_boxes_read_only": [
+      [
+        77,
+        107,
+        346,
+        679
+      ],
+      [
+        518,
+        180,
+        774,
+        679
+      ],
+      [
+        971,
+        261,
+        1215,
+        679
+      ],
+      [
+        1424,
+        107,
+        1642,
+        665
+      ],
+      [
+        1861,
+        24,
+        2081,
+        589
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      236,
+      16,
+      237
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "21390189af51999650cc4fa80f8cfe4d422d7af5f71dbc4324142bde66dfb3aa"
+  },
+  {
+    "file": "jump_2.png",
+    "source_original": "a_clean_bright_magenta_chroma_key_background_wi.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 4,
+    "detected_large_components": 4,
+    "grid": {
+      "columns": 4,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 595,
+    "tallest_foreground_px": 595,
+    "foreground_boxes_read_only": [
+      [
+        180,
+        14,
+        414,
+        460
+      ],
+      [
+        701,
+        85,
+        920,
+        612
+      ],
+      [
+        1213,
+        257,
+        1466,
+        678
+      ],
+      [
+        1749,
+        84,
+        2028,
+        679
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      237,
+      27,
+      239
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "366e6a0b146d8aa496629ef5591b85a0d9d72dc73af8be3bea92e941f004c7b1"
+  },
+  {
+    "file": "grab.png",
+    "source_original": "a_clean_sprite_sheet_style_image_a_wide_panorama.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 5,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 545,
+    "tallest_foreground_px": 545,
+    "foreground_boxes_read_only": [
+      [
+        74,
+        94,
+        318,
+        639
+      ],
+      [
+        468,
+        98,
+        775,
+        639
+      ],
+      [
+        864,
+        103,
+        1315,
+        638
+      ],
+      [
+        1314,
+        104,
+        1725,
+        638
+      ],
+      [
+        1770,
+        103,
+        2105,
+        638
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      236,
+      19,
+      240
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "clinch_hand_position_requires_review",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "72b95d095f668dc20a8b1171f3722631e06f263510eab91155a77ea20b84146e"
+  },
+  {
+    "file": "grab_hold.png",
+    "source_original": "a_clean_sprite_sheet_on_a_solid_bright_magenta_bac.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 4,
+    "detected_large_components": 4,
+    "grid": {
+      "columns": 4,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 6,
+    "loop": true,
+    "tallest_standing_frame_px_estimate": 634,
+    "tallest_foreground_px": 634,
+    "foreground_boxes_read_only": [
+      [
+        93,
+        41,
+        407,
+        675
+      ],
+      [
+        633,
+        76,
+        953,
+        673
+      ],
+      [
+        1178,
+        40,
+        1491,
+        672
+      ],
+      [
+        1722,
+        41,
+        2038,
+        675
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      238,
+      17,
+      237
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "clinch_hand_position_requires_review",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "c5db94c01bb043f58d390d73955a7d49088d9b2ae7586b5f73663b58353da10d"
+  },
+  {
+    "file": "grab_end.png",
+    "source_original": "a_clean_sprite_sheet_style_image_on_a_solid_bright.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 3,
+    "detected_large_components": 3,
+    "grid": {
+      "columns": 3,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 711,
+    "tallest_foreground_px": 711,
+    "foreground_boxes_read_only": [
+      [
+        65,
+        166,
+        504,
+        869
+      ],
+      [
+        582,
+        165,
+        940,
+        869
+      ],
+      [
+        1103,
+        158,
+        1451,
+        869
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      236,
+      22,
+      242
+    ],
+    "issues": [
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "ef0692d1cd24d94838b77c13d0be6fd9f2f4cd8855082fd876d7fb66d38569b6"
+  },
+  {
+    "file": "throw_1.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_on_a_solid_bright.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 6,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 522,
+    "tallest_foreground_px": 522,
+    "foreground_boxes_read_only": [
+      [
+        31,
+        100,
+        302,
+        622
+      ],
+      [
+        388,
+        128,
+        659,
+        622
+      ],
+      [
+        749,
+        154,
+        1016,
+        622
+      ],
+      [
+        1114,
+        155,
+        1384,
+        622
+      ],
+      [
+        1438,
+        162,
+        1741,
+        623
+      ],
+      [
+        1781,
+        221,
+        2141,
+        623
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      234,
+      28,
+      237
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "clinch_hand_position_requires_review",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "7f87b03e8c2dae4a2fb6891f51a1501a8f9eb19a00e9c6315b2d64d90c40d3d1"
+  },
+  {
+    "file": "throw_2.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_style_image_with_a.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 6,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 459,
+    "tallest_foreground_px": 459,
+    "foreground_boxes_read_only": [
+      [
+        34,
+        151,
+        311,
+        596
+      ],
+      [
+        408,
+        187,
+        675,
+        597
+      ],
+      [
+        748,
+        258,
+        1072,
+        596
+      ],
+      [
+        1136,
+        336,
+        1402,
+        596
+      ],
+      [
+        1519,
+        256,
+        1754,
+        597
+      ],
+      [
+        1876,
+        138,
+        2112,
+        597
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      237,
+      22,
+      239
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "d5ace9449342da4aea10a7ae38b97ea16808ca7c5cd3e69f9061c452b96131d2"
+  },
+  {
+    "file": "fall_1.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_style_image_on_a_so.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 5,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 431,
+    "tallest_foreground_px": 431,
+    "foreground_boxes_read_only": [
+      [
+        62,
+        155,
+        295,
+        586
+      ],
+      [
+        423,
+        158,
+        692,
+        585
+      ],
+      [
+        791,
+        158,
+        1146,
+        585
+      ],
+      [
+        1224,
+        195,
+        1636,
+        498
+      ],
+      [
+        1694,
+        264,
+        2153,
+        513
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      238,
+      15,
+      240
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "eef9dd56d28ad58e4fc9c9ac24b3169bd2ed2216241f1c288c58cc1bd6a270c1"
+  },
+  {
+    "file": "fall_2.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_style_image_on_a_s.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 4,
+    "detected_large_components": 4,
+    "grid": {
+      "columns": 4,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 12,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": null,
+    "tallest_foreground_px": 269,
+    "foreground_boxes_read_only": [
+      [
+        25,
+        260,
+        486,
+        529
+      ],
+      [
+        593,
+        355,
+        1058,
+        543
+      ],
+      [
+        1120,
+        364,
+        1599,
+        543
+      ],
+      [
+        1664,
+        364,
+        2145,
+        543
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      236,
+      23,
+      240
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "c6d0d4eaa019b26d7bf0ec12f30d8dfc82ba7f7601c56db52395be36d63eea5f"
+  },
+  {
+    "file": "get_up_tired_1.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_style_image_a_clea.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 6,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 7,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": null,
+    "tallest_foreground_px": 267,
+    "foreground_boxes_read_only": [
+      [
+        11,
+        429,
+        388,
+        518
+      ],
+      [
+        422,
+        357,
+        788,
+        517
+      ],
+      [
+        799,
+        316,
+        1148,
+        514
+      ],
+      [
+        1166,
+        288,
+        1451,
+        511
+      ],
+      [
+        1533,
+        273,
+        1787,
+        511
+      ],
+      [
+        1893,
+        240,
+        2128,
+        507
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      237,
+      20,
+      242
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "start_pose_differs_from_fall_2_end",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "88f0dface3f0b513495f13d8388d6bc0058b186bc8696e6178d1bfce236d8ad8"
+  },
+  {
+    "file": "get_up_tired_2.png",
+    "source_original": "davi_levantada_cansada_em_cinco_quadros.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 7,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 477,
+    "tallest_foreground_px": 477,
+    "foreground_boxes_read_only": [
+      [
+        95,
+        140,
+        389,
+        475
+      ],
+      [
+        594,
+        95,
+        883,
+        467
+      ],
+      [
+        1100,
+        37,
+        1390,
+        466
+      ],
+      [
+        109,
+        520,
+        370,
+        994
+      ],
+      [
+        622,
+        517,
+        862,
+        994
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      241,
+      13,
+      241
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "a1a2c726826c49555f8e3949767bf3db0dbd08a6bcdf61205dd40b22edbaf33a"
+  },
+  {
+    "file": "get_up_strong_1.png",
+    "source_original": "sequência_de_kip_up_do_lutador_davi.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 16,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 477,
+    "tallest_foreground_px": 477,
+    "foreground_boxes_read_only": [
+      [
+        12,
+        298,
+        501,
+        424
+      ],
+      [
+        544,
+        177,
+        962,
+        412
+      ],
+      [
+        1073,
+        107,
+        1488,
+        417
+      ],
+      [
+        115,
+        618,
+        407,
+        993
+      ],
+      [
+        620,
+        517,
+        884,
+        994
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      240,
+      16,
+      242
+    ],
+    "issues": [
+      "already_reaches_guard_in_part_1",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "856d6b3da9223d403b726480c5ea731c3b65ffb198f95988e590c31e190d2b11"
+  },
+  {
+    "file": "get_up_strong_2.png",
+    "source_original": "sequência_de_guarda_muay_thai_em_pixel_art.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 16,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 481,
+    "tallest_foreground_px": 481,
+    "foreground_boxes_read_only": [
+      [
+        100,
+        92,
+        384,
+        480
+      ],
+      [
+        609,
+        52,
+        884,
+        480
+      ],
+      [
+        1118,
+        21,
+        1393,
+        480
+      ],
+      [
+        102,
+        525,
+        369,
+        998
+      ],
+      [
+        627,
+        518,
+        872,
+        999
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      244,
+      13,
+      241
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "76e2ca612693d906cc9dcc2f0871fae6f4e28a783897b851391e0bce2e993b0e"
+  },
+  {
+    "file": "counter_soco.png",
+    "source_original": "sequência_de_cotovelada_giratória_em_pixel_art.png",
+    "width": 1536,
+    "height": 1024,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 16,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 470,
+    "tallest_foreground_px": 470,
+    "foreground_boxes_read_only": [
+      [
+        155,
+        12,
+        373,
+        482
+      ],
+      [
+        644,
+        14,
+        871,
+        482
+      ],
+      [
+        1137,
+        21,
+        1381,
+        483
+      ],
+      [
+        97,
+        526,
+        461,
+        996
+      ],
+      [
+        626,
+        526,
+        870,
+        994
+      ],
+      [
+        1146,
+        524,
+        1363,
+        994
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      242,
+      12,
+      242
+    ],
+    "issues": [
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "4e4ac1d30df76cdd745afb7cc9882a65d59d935ade331402eaa2cff5c5daef7c"
+  },
+  {
+    "file": "counter_chute.png",
+    "source_original": "a_clean_high_detail_2d_pixel_art_game_sprite_sh.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 6,
+    "detected_large_components": 6,
+    "grid": {
+      "columns": 6,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 3,
+      "rows": 2
+    },
+    "fps": 16,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 452,
+    "tallest_foreground_px": 452,
+    "foreground_boxes_read_only": [
+      [
+        34,
+        157,
+        256,
+        605
+      ],
+      [
+        386,
+        162,
+        556,
+        601
+      ],
+      [
+        651,
+        151,
+        946,
+        603
+      ],
+      [
+        1026,
+        161,
+        1492,
+        601
+      ],
+      [
+        1551,
+        150,
+        1761,
+        601
+      ],
+      [
+        1879,
+        157,
+        2117,
+        605
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      236,
+      18,
+      239
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "560f21bb082d1784464c8e7f95fea0271367814a783669b4d9050fd865e1473b"
+  },
+  {
+    "file": "counter_hold.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_like_scene_on_a_sol.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 4,
+    "detected_large_components": 4,
+    "grid": {
+      "columns": 4,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 6,
+    "loop": true,
+    "tallest_standing_frame_px_estimate": 664,
+    "tallest_foreground_px": 664,
+    "foreground_boxes_read_only": [
+      [
+        61,
+        30,
+        547,
+        694
+      ],
+      [
+        600,
+        32,
+        1086,
+        695
+      ],
+      [
+        1144,
+        37,
+        1626,
+        694
+      ],
+      [
+        1684,
+        32,
+        2172,
+        695
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      241,
+      28,
+      240
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "opponent_arm_visible",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "f335fefbeddb3cf72e5a310e60c6b1ede9258870cc188fbf6edb886f5af6609a"
+  },
+  {
+    "file": "taunt_a.png",
+    "source_original": "a_wide_horizontal_sprite_sheet_style_illustration.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 5,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 8,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 604,
+    "tallest_foreground_px": 604,
+    "foreground_boxes_read_only": [
+      [
+        66,
+        41,
+        363,
+        645
+      ],
+      [
+        485,
+        41,
+        803,
+        645
+      ],
+      [
+        831,
+        42,
+        1349,
+        645
+      ],
+      [
+        1405,
+        43,
+        1736,
+        645
+      ],
+      [
+        1842,
+        48,
+        2135,
+        645
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      236,
+      32,
+      237
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "8f971c5c6ca59a987107ab02a05a0baa580471fa4fc2a96bfa610ae828087cf1"
+  },
+  {
+    "file": "taunt_b.png",
+    "source_original": "a_clean_game_sprite_style_image_on_a_solid_bright.png",
+    "width": 2172,
+    "height": 724,
+    "frame_count": 5,
+    "detected_large_components": 5,
+    "grid": {
+      "columns": 5,
+      "rows": 1
+    },
+    "requested_grid": {
+      "columns": 4,
+      "rows": 2
+    },
+    "fps": 8,
+    "loop": false,
+    "tallest_standing_frame_px_estimate": 633,
+    "tallest_foreground_px": 633,
+    "foreground_boxes_read_only": [
+      [
+        78,
+        42,
+        339,
+        675
+      ],
+      [
+        421,
+        43,
+        762,
+        675
+      ],
+      [
+        895,
+        164,
+        1192,
+        675
+      ],
+      [
+        1333,
+        42,
+        1622,
+        675
+      ],
+      [
+        1668,
+        42,
+        2133,
+        675
+      ]
+    ],
+    "exact_magenta_fraction_of_detected_background": 0.0,
+    "background_corner_rgb": [
+      236,
+      19,
+      237
+    ],
+    "issues": [
+      "nonstandard_dimensions",
+      "nonstandard_grid",
+      "motion_lines_visible",
+      "background_not_uniform_exact_magenta"
+    ],
+    "sha256": "0cba4d3a4676be12febe9eac272cda0899e43b2e7e4f4508f68ad952f069e659"
+  }
+]

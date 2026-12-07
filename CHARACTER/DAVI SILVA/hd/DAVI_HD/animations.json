@@ -1,0 +1,893 @@
+{
+  "character": "DAVI",
+  "sheet_count": 32,
+  "notes": "PNG originals unchanged. FPS values are suggested defaults. Grid fields describe the visual arrangement, not guaranteed equal-size cells. See validation.csv for deviations; inspect before automatic slicing. Heights are read-only foreground bounding-box estimates, not exact anatomical measurements. Null standing height means no upright pose.",
+  "animations": {
+    "combat_idle": {
+      "files": [
+        "sheets/combat_idle.png"
+      ],
+      "frame_count": 8,
+      "fps": 10,
+      "loop": true,
+      "sheets": [
+        {
+          "file": "sheets/combat_idle.png",
+          "frame_count": 8,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "idle": {
+      "files": [
+        "sheets/idle.png"
+      ],
+      "frame_count": 8,
+      "fps": 6,
+      "loop": true,
+      "sheets": [
+        {
+          "file": "sheets/idle.png",
+          "frame_count": 8,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "walk": {
+      "files": [
+        "sheets/walk.png"
+      ],
+      "frame_count": 8,
+      "fps": 10,
+      "loop": true,
+      "sheets": [
+        {
+          "file": "sheets/walk.png",
+          "frame_count": 8,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "run": {
+      "files": [
+        "sheets/run.png"
+      ],
+      "frame_count": 8,
+      "fps": 14,
+      "loop": true,
+      "sheets": [
+        {
+          "file": "sheets/run.png",
+          "frame_count": 8,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "jab": {
+      "files": [
+        "sheets/jab.png"
+      ],
+      "frame_count": 6,
+      "fps": 16,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/jab.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "cross": {
+      "files": [
+        "sheets/cross.png"
+      ],
+      "frame_count": 6,
+      "fps": 14,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/cross.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "power_cross": {
+      "files": [
+        "sheets/power_cross.png"
+      ],
+      "frame_count": 6,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/power_cross.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "kick": {
+      "files": [
+        "sheets/kick.png"
+      ],
+      "frame_count": 8,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/kick.png",
+          "frame_count": 8,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "kick_left": {
+      "files": [
+        "sheets/kick_left.png"
+      ],
+      "frame_count": 8,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/kick_left.png",
+          "frame_count": 8,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "block": {
+      "files": [
+        "sheets/block.png"
+      ],
+      "frame_count": 4,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/block.png",
+          "frame_count": 4,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "block_end": {
+      "files": [
+        "sheets/block_end.png"
+      ],
+      "frame_count": 3,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/block_end.png",
+          "frame_count": 3,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "block_hits": {
+      "files": [
+        "sheets/block_hits.png"
+      ],
+      "frame_count": 8,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/block_hits.png",
+          "frame_count": 8,
+          "grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "hurt_head": {
+      "files": [
+        "sheets/hurt_head.png"
+      ],
+      "frame_count": 7,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/hurt_head.png",
+          "frame_count": 7,
+          "grid": {
+            "columns": 7,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 7,
+        "rows": 1
+      }
+    },
+    "hurt_body": {
+      "files": [
+        "sheets/hurt_body.png"
+      ],
+      "frame_count": 7,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/hurt_body.png",
+          "frame_count": 7,
+          "grid": {
+            "columns": 7,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 7,
+        "rows": 1
+      }
+    },
+    "jump": {
+      "files": [
+        "sheets/jump_1.png",
+        "sheets/jump_2.png"
+      ],
+      "frame_count": 9,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/jump_1.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 5,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        },
+        {
+          "file": "sheets/jump_2.png",
+          "frame_count": 4,
+          "grid": {
+            "columns": 4,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": null
+    },
+    "grab": {
+      "files": [
+        "sheets/grab.png"
+      ],
+      "frame_count": 5,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/grab.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 5,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 5,
+        "rows": 1
+      }
+    },
+    "grab_hold": {
+      "files": [
+        "sheets/grab_hold.png"
+      ],
+      "frame_count": 4,
+      "fps": 6,
+      "loop": true,
+      "sheets": [
+        {
+          "file": "sheets/grab_hold.png",
+          "frame_count": 4,
+          "grid": {
+            "columns": 4,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 1
+      }
+    },
+    "grab_end": {
+      "files": [
+        "sheets/grab_end.png"
+      ],
+      "frame_count": 3,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/grab_end.png",
+          "frame_count": 3,
+          "grid": {
+            "columns": 3,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 3,
+        "rows": 1
+      }
+    },
+    "throw": {
+      "files": [
+        "sheets/throw_1.png",
+        "sheets/throw_2.png"
+      ],
+      "frame_count": 12,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/throw_1.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 6,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        },
+        {
+          "file": "sheets/throw_2.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 6,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 6,
+        "rows": 1
+      }
+    },
+    "fall": {
+      "files": [
+        "sheets/fall_1.png",
+        "sheets/fall_2.png"
+      ],
+      "frame_count": 9,
+      "fps": 12,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/fall_1.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 5,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        },
+        {
+          "file": "sheets/fall_2.png",
+          "frame_count": 4,
+          "grid": {
+            "columns": 4,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": null
+    },
+    "get_up_tired": {
+      "files": [
+        "sheets/get_up_tired_1.png",
+        "sheets/get_up_tired_2.png"
+      ],
+      "frame_count": 11,
+      "fps": 7,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/get_up_tired_1.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 6,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        },
+        {
+          "file": "sheets/get_up_tired_2.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": null
+    },
+    "get_up_strong": {
+      "files": [
+        "sheets/get_up_strong_1.png",
+        "sheets/get_up_strong_2.png"
+      ],
+      "frame_count": 10,
+      "fps": 16,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/get_up_strong_1.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "file": "sheets/get_up_strong_2.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "counter_soco": {
+      "files": [
+        "sheets/counter_soco.png"
+      ],
+      "frame_count": 6,
+      "fps": 16,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/counter_soco.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "counter_chute": {
+      "files": [
+        "sheets/counter_chute.png"
+      ],
+      "frame_count": 6,
+      "fps": 16,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/counter_chute.png",
+          "frame_count": 6,
+          "grid": {
+            "columns": 6,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 3,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 6,
+        "rows": 1
+      }
+    },
+    "counter_hold": {
+      "files": [
+        "sheets/counter_hold.png"
+      ],
+      "frame_count": 4,
+      "fps": 6,
+      "loop": true,
+      "sheets": [
+        {
+          "file": "sheets/counter_hold.png",
+          "frame_count": 4,
+          "grid": {
+            "columns": 4,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 4,
+        "rows": 1
+      }
+    },
+    "taunt_a": {
+      "files": [
+        "sheets/taunt_a.png"
+      ],
+      "frame_count": 5,
+      "fps": 8,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/taunt_a.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 5,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 5,
+        "rows": 1
+      }
+    },
+    "taunt_b": {
+      "files": [
+        "sheets/taunt_b.png"
+      ],
+      "frame_count": 5,
+      "fps": 8,
+      "loop": false,
+      "sheets": [
+        {
+          "file": "sheets/taunt_b.png",
+          "frame_count": 5,
+          "grid": {
+            "columns": 5,
+            "rows": 1
+          },
+          "requested_grid": {
+            "columns": 4,
+            "rows": 2
+          },
+          "size_px": [
+            2172,
+            724
+          ]
+        }
+      ],
+      "grid": {
+        "columns": 5,
+        "rows": 1
+      }
+    }
+  }
+}

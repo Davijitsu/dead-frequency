@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dedkoarkkj3yi" path="res://scripts/personagens/lutador.gd" id="1"]
 [ext_resource type="Script" uid="uid://dcoci5j2dugkx" path="res://scripts/efeitos/sombra_oval.gd" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/characters/davi/davi_frames.tres" id="3"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/davi/davi_frames_hd.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/combate/hitbox.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/combate/hurtbox.gd" id="5"]
 [ext_resource type="Resource" path="res://resources/ataques/davi_jab.tres" id="6"]
@@ -36,14 +36,14 @@ vozes_golpe = Array[AudioStream]([ExtResource("voz1"), ExtResource("voz2")])
 voz_derrota = ExtResource("voz_derrota")
 velocidade_movimento = 175.0
 velocidade_corrida = 315.0
-altura_pulo = 105.0
-tempo_no_ar = 0.6
+altura_pulo = 160.0
+tempo_no_ar = 0.66
 ataque_soco = ExtResource("6")
 ataque_soco_2 = ExtResource("7")
 ataque_chute = ExtResource("8")
 ataque_chute_2 = ExtResource("12")
 ataque_arremesso = ExtResource("9")
-quadro_impacto_arremesso = 7
+quadro_impacto_arremesso = 6
 ataque_soco_voador = ExtResource("10")
 ataque_chute_voador = ExtResource("11")
 ataque_contra_soco = ExtResource("contra_soco")
@@ -62,7 +62,7 @@ texture_filter = 1
 sprite_frames = ExtResource("3")
 animation = &"idle"
 autoplay = "idle"
-offset = Vector2(0, -115)
+offset = Vector2(0, -142)
 
 [node name="ColisaoPes" type="CollisionShape2D" parent="."]
 shape = SubResource("ShapePes")
