@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/inimigos/inimigo.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/efeitos/sombra_oval.gd" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/characters/andread/andread_frames.tres" id="3"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/andread/andread_frames_hd.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/combate/hurtbox.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/combate/hitbox.gd" id="5"]
 [ext_resource type="Resource" path="res://resources/ataques/andread_soco.tres" id="6"]

@@ -1,0 +1,577 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_1_0.png" id="1_os1xv"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_1_1.png" id="2_ca8xn"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_1_2.png" id="3_ywmcp"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_1_3.png" id="4_pvy2f"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_1_4.png" id="5_tf4qu"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_2_0.png" id="6_hyx2h"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_2_1.png" id="7_jbl50"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_2_2.png" id="8_nhtgb"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_2_3.png" id="9_6vw6y"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_kick_2_4.png" id="10_skkis"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_0.png" id="11_wswjx"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_1.png" id="12_fgbhs"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_2.png" id="13_fi3hp"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_3.png" id="14_1uix5"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_4.png" id="15_ow3hq"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_5.png" id="16_rxkqh"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_6.png" id="17_m5qcp"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/air_punch_7.png" id="18_6ki5l"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/block_0.png" id="19_xmbfo"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/block_1.png" id="20_0fewg"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/block_2.png" id="21_ud3kl"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/block_3.png" id="22_msn7g"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/block_end_0.png" id="23_gujog"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/block_end_1.png" id="24_l50tl"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/block_end_2.png" id="25_mjv5s"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_0.png" id="26_nvtg7"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_1.png" id="27_wrvb8"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_2.png" id="28_t21c8"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_3.png" id="29_ci0sf"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_4.png" id="30_hfnrj"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_5.png" id="31_fmc6d"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_6.png" id="32_jg2m6"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/front_kick_7.png" id="33_b7of0"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/get_up_0.png" id="34_818q2"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/get_up_1.png" id="35_w8rro"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/get_up_2.png" id="36_782oh"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/get_up_3.png" id="37_6uudy"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/get_up_4.png" id="38_8vlpr"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/get_up_5.png" id="39_c1s8x"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/takedown_1_0.png" id="40_q3od8"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/takedown_1_1.png" id="41_7m208"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/takedown_1_2.png" id="42_i3c3t"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/grab_end_0.png" id="43_rbt3e"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/grab_end_1.png" id="44_p57x0"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/grab_end_2.png" id="45_ghebv"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_body_1.png" id="46_2vd67"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_body_2.png" id="47_4eqpk"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_body_3.png" id="48_0qlva"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_body_4.png" id="49_ygh4s"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_body_5.png" id="50_1k8it"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_body_6.png" id="51_oapi7"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_head_1.png" id="52_dcfeb"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_head_2.png" id="53_mreqk"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_head_3.png" id="54_uehky"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_head_4.png" id="55_hmicc"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_head_5.png" id="56_qv5gj"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/hit_head_6.png" id="57_v37k8"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_0.png" id="58_f134s"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jab_0.png" id="59_v22vh"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jab_1.png" id="60_46dgv"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jab_2.png" id="61_yrby1"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jab_3.png" id="62_aupn0"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jab_4.png" id="63_u04mn"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jab_5.png" id="64_ihnyu"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_1_1.png" id="65_q7m5s"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_1_2.png" id="66_fbfkm"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_1_3.png" id="67_pcyhm"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_1_4.png" id="68_ra4b6"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_2_0.png" id="69_lpc8c"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_2_1.png" id="70_ybndi"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_2_2.png" id="71_08pou"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/jump_2_3.png" id="72_8c8y0"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_0.png" id="73_yd83v"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_1.png" id="74_b8hd6"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_2.png" id="75_b0w84"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_3.png" id="76_1hdxk"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_4.png" id="77_nuefv"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_5.png" id="78_5jk6u"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_6.png" id="79_w6v6i"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/kick_7.png" id="80_gystx"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_1.png" id="81_47b6j"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_2.png" id="82_advrg"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_3.png" id="83_r8u0t"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_4.png" id="84_4lf8r"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_5.png" id="85_5fdxv"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_6.png" id="86_arn1y"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/punch_7.png" id="87_rswjo"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/takedown_1_3.png" id="88_mv754"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/takedown_1_4.png" id="89_mec8a"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_1_0.png" id="90_522lk"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_1_1.png" id="91_shc8u"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_1_2.png" id="92_dnr1k"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_1_3.png" id="93_p4ftp"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_2_0.png" id="94_io5vb"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_2_1.png" id="95_45fku"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_2_2.png" id="96_bpt3f"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_2_3.png" id="97_q1r2c"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/taunt_2_4.png" id="98_tqxvu"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/walk_0.png" id="99_kixgl"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/walk_1.png" id="100_jx7kg"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/walk_2.png" id="101_p3tpo"]
+[ext_resource type="Texture2D" path="res://assets/characters/andread_hd/walk_3.png" id="102_bgi4b"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_os1xv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_ca8xn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ywmcp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_pvy2f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_tf4qu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_hyx2h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_jbl50")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_nhtgb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_6vw6y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_skkis")
+}],
+"loop": 0,
+"name": &"air_kick",
+"speed": 13.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_wswjx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_fgbhs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_fi3hp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_1uix5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_ow3hq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_rxkqh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_m5qcp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_6ki5l")
+}],
+"loop": 0,
+"name": &"air_punch",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_xmbfo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_0fewg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_ud3kl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_msn7g")
+}],
+"loop": 0,
+"name": &"block",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("23_gujog")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_l50tl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_mjv5s")
+}],
+"loop": 0,
+"name": &"block_end",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("26_nvtg7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_wrvb8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_t21c8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_ci0sf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_hfnrj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_fmc6d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_jg2m6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_b7of0")
+}],
+"loop": 0,
+"name": &"front_kick",
+"speed": 13.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_w8rro")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_782oh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_6uudy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_8vlpr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_c1s8x")
+}],
+"loop": 0,
+"name": &"get_up",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("40_q3od8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_7m208")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_7m208")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_i3c3t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_i3c3t")
+}],
+"loop": 0,
+"name": &"grab",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("43_rbt3e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_p57x0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_ghebv")
+}],
+"loop": 0,
+"name": &"grab_end",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("46_2vd67")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_4eqpk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_0qlva")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_ygh4s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_1k8it")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_oapi7")
+}],
+"loop": 0,
+"name": &"hit_body",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("52_dcfeb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_mreqk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_uehky")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_hmicc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("56_qv5gj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("57_v37k8")
+}],
+"loop": 0,
+"name": &"hit_head",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("58_f134s")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("59_v22vh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("60_46dgv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("61_yrby1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("62_aupn0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("63_u04mn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("64_ihnyu")
+}],
+"loop": 0,
+"name": &"jab",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("65_q7m5s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("66_fbfkm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("67_pcyhm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("68_ra4b6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("69_lpc8c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("70_ybndi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("71_08pou")
+}, {
+"duration": 1.0,
+"texture": ExtResource("72_8c8y0")
+}],
+"loop": 0,
+"name": &"jump",
+"speed": 13.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("73_yd83v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("74_b8hd6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("75_b0w84")
+}, {
+"duration": 1.0,
+"texture": ExtResource("76_1hdxk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("77_nuefv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("78_5jk6u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("79_w6v6i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("80_gystx")
+}],
+"loop": 0,
+"name": &"kick",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("52_dcfeb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_mreqk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_uehky")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_w8rro")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_818q2")
+}],
+"loop": 0,
+"name": &"knockdown",
+"speed": 13.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("58_f134s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("81_47b6j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("82_advrg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("83_r8u0t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("84_4lf8r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("85_5fdxv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("86_arn1y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("87_rswjo")
+}],
+"loop": 0,
+"name": &"punch",
+"speed": 13.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("40_q3od8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_7m208")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_i3c3t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("88_mv754")
+}, {
+"duration": 1.0,
+"texture": ExtResource("88_mv754")
+}, {
+"duration": 1.0,
+"texture": ExtResource("89_mec8a")
+}, {
+"duration": 1.0,
+"texture": ExtResource("89_mec8a")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_8vlpr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_c1s8x")
+}],
+"loop": 0,
+"name": &"takedown",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("90_522lk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("91_shc8u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("92_dnr1k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("93_p4ftp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("94_io5vb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("95_45fku")
+}, {
+"duration": 1.0,
+"texture": ExtResource("96_bpt3f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("97_q1r2c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("98_tqxvu")
+}],
+"loop": 0,
+"name": &"taunt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("99_kixgl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("100_jx7kg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("101_p3tpo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("102_bgi4b")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.5
+}]
