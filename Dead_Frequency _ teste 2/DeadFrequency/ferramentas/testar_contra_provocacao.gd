@@ -28,6 +28,8 @@ func _initialize() -> void:
 func _abrir(lutador: String) -> Node:
 	root.get_node(^"Jogo").lutador_escolhido = lutador
 	var cena := (load("res://scenes/main/academia.tscn") as PackedScene).instantiate()
+	cena.vida_infinita = false  # o teste confere o dano no lutador
+	cena.reaparecer_inimigo = false
 	root.add_child(cena)
 	await quadros(5)
 	var a: Inimigo = cena.andread

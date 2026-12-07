@@ -8,12 +8,12 @@
 script = ExtResource("1")
 nome = "Soco de karatê"
 animacao = &"karate_punch"
-quadros_ativos = PackedInt32Array(3, 4)
-area = Rect2(30, -162, 78, 40)
+quadros_ativos = PackedInt32Array(3)
+area = Rect2(30, -176, 87, 43)
 dano = 8
 knockback = Vector2(50, 0)
 hitstop = 0.05
-cancelar_a_partir_do_quadro = 6
+cancelar_a_partir_do_quadro = 4
 aereo = false
 som_golpe = ExtResource("som_golpe")
 som_acerto = ExtResource("som_acerto")

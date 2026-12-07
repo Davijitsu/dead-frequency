@@ -37,6 +37,13 @@ const PERSONAGENS := {
 		"poses": [["combat_idle", 0], ["walk", 2], ["jab", 3], ["cross", 3], ["kick", 4],
 			["block", 2], ["hurt_head", 2], ["fall", 4]],
 	},
+	"akemi": {
+		"pasta": "AKEMI",
+		"frames": "res://assets/characters/akemi/akemi_frames.tres",
+		"guarda": ["combat_idle", 0],
+		"poses": [["combat_idle", 0], ["walk", 2], ["karate_punch", 3], ["karate_kick", 4],
+			["block", 2], ["hurt_head", 2], ["flying_kick", 3], ["fall", 4]],
+	},
 }
 
 ## Os outros personagens do lineup (o próprio personagem fica de fora e entra por último).
@@ -118,6 +125,7 @@ func _caixa(quadros: Array[Image]) -> Rect2i:
 func _tira(quadros: Array[Image], colunas := 0) -> Image:
 	if colunas <= 0:
 		colunas = _colunas(quadros.size())
+	quadros = _mesma_tela(quadros)
 	var c := _caixa(quadros)
 	var cols := mini(colunas, quadros.size())
 	var fils := ceili(quadros.size() / float(cols))
@@ -127,6 +135,25 @@ func _tira(quadros: Array[Image], colunas := 0) -> Image:
 		var destino := Vector2i((i % cols) * c.size.x, (i / cols) * c.size.y)
 		_colar(img, quadros[i], c, destino)
 	return img
+
+
+## Quadros de animações diferentes podem ter telas de tamanhos diferentes (folha de poses):
+## põe todos numa tela do maior tamanho, centrados e com a base embaixo (pés alinhados).
+func _mesma_tela(quadros: Array[Image]) -> Array[Image]:
+	var t := Vector2i.ZERO
+	var iguais := true
+	for img in quadros:
+		iguais = iguais and img.get_size() == quadros[0].get_size()
+		t = t.max(img.get_size())
+	if iguais:
+		return quadros
+	var lista: Array[Image] = []
+	for img in quadros:
+		var nova := Image.create_empty(t.x, t.y, false, Image.FORMAT_RGBA8)
+		nova.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()),
+			Vector2i((t.x - img.get_width()) / 2, t.y - img.get_height()))
+		lista.append(nova)
+	return lista
 
 
 ## Cola só os pixels opacos (sem meio-termo com o magenta, para o recorte voltar limpo).

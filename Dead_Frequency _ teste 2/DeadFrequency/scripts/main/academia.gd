@@ -21,6 +21,12 @@ const CENAS_LUTADORES := {
 ## Relógio em segundos com 2 dígitos (99) em vez de MM:SS (só serve para até 99 s).
 @export var tempo_em_segundos: bool = false
 
+## Teste: o lutador não perde vida com os golpes recebidos.
+@export var vida_infinita: bool = false
+## Teste: quando o inimigo some, outro aparece depois de tempo_reaparecer segundos (sem fim).
+@export var reaparecer_inimigo: bool = false
+@export var tempo_reaparecer: float = 3.0
+
 var pausa: MenuPausa
 var estado: EstadoCombate
 var hud: HUD
@@ -82,6 +88,11 @@ func _colocar_inimigo() -> void:
 	andread.vida_mudou.connect(func(v: int, m: int) -> void: hud.mostrar_inimigo(andread.nome, v, m))
 	andread.derrotado.connect(estado.registrar_inimigo_derrotado)
 	andread.sumiu.connect(hud.esconder_inimigo)
+	if reaparecer_inimigo:
+		andread.sumiu.connect(func() -> void:
+			await get_tree().create_timer(tempo_reaparecer).timeout
+			if is_inside_tree():
+				_colocar_inimigo())
 
 
 func _montar_hud() -> void:
@@ -104,7 +115,8 @@ func _montar_hud() -> void:
 		j.golpe_acertou.connect(func(_alvo: Hurtbox, dados: DadosAtaque) -> void:
 			estado.registrar_acerto(dados.categoria))
 		j.hurtbox.golpe_recebido.connect(func(dados: DadosAtaque, _hb: Hitbox) -> void:
-			estado.receber_golpe(dados.categoria, j.fator_defesa))
+			if not vida_infinita:
+				estado.receber_golpe(dados.categoria, j.fator_defesa))
 		# Defesa (tecla I): bloquear logo que o golpe chega = parry perfeito.
 		# Parry perfeito com KI suficiente = counter attack (segura o braço/perna e devolve).
 		j.golpe_bloqueado.connect(func(dados: DadosAtaque, tempo_na_guarda: float) -> void:

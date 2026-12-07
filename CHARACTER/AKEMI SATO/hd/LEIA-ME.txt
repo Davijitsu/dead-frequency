@@ -1,0 +1,41 @@
+AKEMI SATO — folhas HD, etapas 1 a 7
+
+29 PNGs principais: guarda aprovada + 28 animações.
+9 PNGs alternativos: outras gerações com fundo magenta.
+Todas as imagens são originais, sem recorte, reescala, recomposição ou alteração de cor. Cópias idênticas foram omitidas. Imagens com fundo xadrez ou branco foram excluídas.
+
+ATENÇÃO PARA A INTEGRAÇÃO:
+- O magenta gerado não é exatamente #FF00FF em todos os pixels; use tolerância na remoção do fundo.
+- Algumas folhas das etapas 4 a 7 saíram em uma única linha e/ou com dimensões diferentes de 1536 x 1024; grab_hold e grab_end também não seguem a grade NORMAL. Conferir segmentação, alinhamento, escala, continuidade entre partes (especialmente get_up_strong) e anatomia antes da importação.
+- Etapa 8 ainda não foi gerada: counter_chute_1, counter_chute_2, counter_hold, taunt.
+
+LISTA DE PRINCIPAIS (ordem, caminho, quadros esperados, dimensões reais)
+00 | novos/guarda_aprovada.png | 4 quadros esperados | 1536 x 1024
+01 | novos/combat_idle.png | 8 quadros esperados | 1536 x 1024
+02 | novos/idle.png | 8 quadros esperados | 1536 x 1024
+03 | novos/walk.png | 8 quadros esperados | 1536 x 1024
+04 | novos/run.png | 8 quadros esperados | 1536 x 1024
+05 | novos/karate_jab.png | 6 quadros esperados | 1536 x 1024
+06 | novos/karate_punch.png | 6 quadros esperados | 1536 x 1024
+07 | novos/karate_kick_1.png | 5 quadros esperados | 1536 x 1024
+08 | novos/karate_kick_2.png | 3 quadros esperados | 1536 x 1024
+09 | novos/karate_kick_left_1.png | 5 quadros esperados | 1536 x 1024
+10 | novos/karate_kick_left_2.png | 5 quadros esperados | 1536 x 1024
+11 | novos/block.png | 4 quadros esperados | 1536 x 1024
+12 | novos/block_end.png | 3 quadros esperados | 1536 x 1024
+13 | novos/jump.png | 8 quadros esperados | 1536 x 1024
+14 | novos/flying_kick.png | 4 quadros esperados | 2172 x 724
+15 | novos/flying_punch.png | 4 quadros esperados | 2172 x 724
+16 | novos/hurt_head.png | 5 quadros esperados | 1774 x 887
+17 | novos/hurt_body.png | 5 quadros esperados | 2172 x 724
+18 | novos/fall_1.png | 4 quadros esperados | 2172 x 724
+19 | novos/fall_2.png | 3 quadros esperados | 2172 x 724
+20 | novos/get_up_tired_1.png | 4 quadros esperados | 2172 x 724
+21 | novos/get_up_tired_2.png | 4 quadros esperados | 2172 x 724
+22 | novos/get_up_strong_1.png | 5 quadros esperados | 2172 x 724
+23 | novos/get_up_strong_2.png | 4 quadros esperados | 2172 x 724
+24 | novos/grab.png | 4 quadros esperados | 2172 x 724
+25 | novos/grab_hold.png | 2 quadros esperados | 1536 x 1024
+26 | novos/grab_end.png | 2 quadros esperados | 1774 x 887
+27 | novos/throw.png | 8 quadros esperados | 1536 x 1024
+28 | novos/counter_soco.png | 5 quadros esperados | 2172 x 724
