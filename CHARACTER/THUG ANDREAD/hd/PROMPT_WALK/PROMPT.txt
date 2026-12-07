@@ -1,0 +1,42 @@
+Attached:
+A) ANDREAD's approved look (his punch sheet). Copy this look EXACTLY.
+B) His current walk cycle. It looks WRONG, redraw it from scratch.
+
+What is wrong with attachment B (do NOT repeat):
+- The steps are uneven: some frames have a huge stride, others have the feet together.
+- In some frames a knee comes up high like marching, and the back foot kicks up behind him.
+- The body slides forward and back inside the cell and the height bounces too much.
+- The upper body leans and changes posture from frame to frame.
+- The last frame does not connect to the first, so the loop stutters.
+
+ANIMATION: walk, 8 frames, ONE loop, NORMAL grid (4 columns x 2 rows, cell 384x512),
+size 1536x1024, solid flat magenta #FF00FF background.
+
+Classic 8-frame side-view walk cycle, walking IN PLACE like on a treadmill:
+1 CONTACT  - right (front) heel touches the ground ahead, left foot behind on its toes, legs at the widest step
+2 DOWN     - weight drops onto the front leg, knee slightly bent, body at its LOWEST
+3 PASSING  - back foot passes next to the standing leg, lifted only a little (ankle height)
+4 UP       - standing leg straight, body at its HIGHEST, back foot swinging forward
+5 CONTACT  - same as 1 with the legs swapped (left foot in front)
+6 DOWN     - same as 2 with the legs swapped
+7 PASSING  - same as 3 with the legs swapped
+8 UP       - same as 4 with the legs swapped; it must lead smoothly back into frame 1
+
+Rules:
+- At least one foot is flat on the ground in every frame. Feet never rise above the other
+  shin. No high knees, no kicking the heel up behind.
+- Same stride length in frames 1 and 5. Medium stride, not a lunge.
+- His hips stay at the SAME horizontal position in the cell in every frame (treadmill walk,
+  no forward drift). The body only bobs up and down a little (about 8 px between DOWN and UP).
+- Upper body upright and steady, slight forward lean only, the same in every frame.
+  Shoulders swing a little against the legs.
+- Arms: street-thug swagger with fists half-raised and loose in front of the belly/chest,
+  black fingerless gloves; each arm swings a little opposite to its leg. Never fully open hands.
+- Head always looking forward (to the right), same face, same expression.
+- Same size in every frame: standing, about 440 px tall. Feet on a ground line 30 px above
+  the bottom of each cell.
+- Facing RIGHT. Same 16-bit pixel-art style, line work and colors as attachment A:
+  DARK MAROON/burgundy bomber jacket (NOT bright red) with TWO WHITE STRIPES on each upper sleeve,
+  ribbed cuffs and waistband, white tank top, black fingerless gloves, brown baggy cargo pants
+  with side pockets, white sneakers with maroon details, spiky brown hair.
+- Each frame stays inside its own cell. No text, no numbers, no grid lines, no floor, no shadow.

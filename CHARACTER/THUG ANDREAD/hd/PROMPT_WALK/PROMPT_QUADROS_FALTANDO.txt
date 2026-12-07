@@ -1,0 +1,35 @@
+Anexe: "Andread_ Caminhada em Pixel Art.png" (a folha nova, magenta, com 4 poses repetidas).
+
+Attached is ANDREAD's walk sheet. I like it a lot: keep EXACTLY this look, size, colors,
+pixel-art style and this arm pose (fists held loose in front of the chest and at the belt).
+Problem: the bottom row just repeats the top row, so the walk has only 4 poses and looks stiff.
+I need the COMPLETE walk cycle with 8 DIFFERENT poses.
+
+ANIMATION: walk, 8 frames, ONE loop, grid 4 columns x 2 rows (cell 384x512),
+size 1536x1024, solid flat magenta #FF00FF background.
+
+Side-view walk, walking IN PLACE like on a treadmill:
+1 CONTACT  - LEFT leg in front: front heel touches the ground ahead, back foot on its toes (= attached frame 1)
+2 DOWN     - weight on the front leg, knee slightly bent, body at its LOWEST (= attached frame 2)
+3 PASSING  - back foot passes next to the standing leg, lifted only to ankle height (= attached frame 3)
+4 UP       - NEW POSE: standing leg straight under the hips, body at its HIGHEST,
+             the other foot swinging forward just above the ground, knee slightly bent
+5 CONTACT  - same as 1 but the OTHER leg in front (the leg with the side pocket)
+6 DOWN     - same as 2 with the legs swapped
+7 PASSING  - same as 3 with the legs swapped
+8 UP       - same as 4 with the legs swapped; it must lead smoothly back into frame 1
+
+Rules:
+- Frames 1, 2 and 3 copy the attached frames 1, 2 and 3. Frames 4 to 8 are new, in the same style.
+- The legs must be clearly different between the two halves: in frames 1-4 the leg WITHOUT the
+  side pocket is in front; in frames 5-8 the leg WITH the side pocket is in front.
+- Arms swing a little opposite to the legs: when the left leg is in front, the right fist is a
+  bit forward; when the right leg is in front, the left fist is a bit forward. Fists stay loose
+  and half-raised, never open hands, never swinging far behind the body.
+- At least one foot flat on the ground in every frame. No high knees, no heel kicking up behind.
+- Same stride length in frames 1 and 5. The hips stay at the same horizontal position in every
+  cell; the body only bobs a little (lowest in DOWN, highest in UP).
+- Same size as the attached sheet in every frame (standing about 440 px tall), feet on a ground
+  line 30 px above the bottom of each cell.
+- Facing RIGHT. Each frame inside its own cell. No text, numbers, grid lines, floor or shadow.
+- Draw it with the image generator. Do not copy, crop or resize frames with code.
