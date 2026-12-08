@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosAtaque" format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/dados_ataque.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/soco_vento.mp3" id="som_golpe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/soco_impacto.mp3" id="som_acerto"]
+
+[resource]
+script = ExtResource("1")
+nome = "Soco no chão"
+animacao = &"ground_punch"
+quadros_ativos = PackedInt32Array(3)
+area = Rect2(30, -70, 90, 60)
+dano = 9
+knockback = Vector2(0, 0)
+hitstop = 0.08
+cancelar_a_partir_do_quadro = 5
+aereo = false
+som_golpe = ExtResource("som_golpe")
+som_acerto = ExtResource("som_acerto")

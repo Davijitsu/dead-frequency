@@ -1,11 +1,17 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/block_0.png" id="1_1a7vg"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/anti_air_kick_0.png" id="1_mgr85"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/anti_air_kick_1.png" id="2_1bxl6"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/block_1.png" id="2_o5mno"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/anti_air_kick_2.png" id="3_bou1y"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/block_2.png" id="3_l4kjc"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/block_3.png" id="4_edpwb"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/anti_air_kick_3.png" id="4_w76qe"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/block_end_0.png" id="5_hvnc6"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/anti_air_kick_4.png" id="5_psbol"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/block_end_1.png" id="6_rtcxu"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/anti_air_kick_5.png" id="6_w8mvg"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/block_end_2.png" id="7_2m00a"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/combat_idle_0.png" id="8_mp5rc"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/combat_idle_1.png" id="9_24wch"]
@@ -69,10 +75,16 @@
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/grab_hold_0.png" id="67_q5mkh"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/grab_hold_1.png" id="68_8vbkh"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_body_0.png" id="69_5q17o"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/ground_punch_0.png" id="69_yjp2d"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_body_1.png" id="70_26xc1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/ground_punch_1.png" id="70_ismom"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_body_2.png" id="71_njrkr"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/ground_punch_2.png" id="71_ufksn"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_body_3.png" id="72_q8ht1"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/ground_punch_3.png" id="72_t6hnf"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_body_4.png" id="73_5s3qf"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/ground_punch_4.png" id="73_70yvs"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/ground_punch_5.png" id="74_2aurp"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_head_0.png" id="74_rri0v"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_head_1.png" id="75_nc8nl"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_head_2.png" id="76_vo37j"]
@@ -80,49 +92,77 @@
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/hurt_head_4.png" id="78_rbdd2"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_0.png" id="79_w48xe"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_1.png" id="80_32558"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_ground_punch_0.png" id="81_1frd3"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_2.png" id="81_j0m6v"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_ground_punch_1.png" id="82_4d25f"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_3.png" id="82_55k43"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_4.png" id="83_d0f6s"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_ground_punch_2.png" id="83_wcsaq"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_ground_punch_3.png" id="84_dlt5w"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_5.png" id="84_vj8k3"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_6.png" id="85_i354u"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_ground_punch_4.png" id="85_m50mx"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/idle_7.png" id="86_krq2m"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_ground_punch_5.png" id="86_weg1y"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_1.png" id="87_eo6s5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_chute_alta.png" id="87_nhojr"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_chute_baixa.png" id="88_2r8aq"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_2.png" id="88_hwffv"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_chute_lateral.png" id="89_32lum"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_3.png" id="89_auygm"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_chute_media.png" id="90_il15m"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_4.png" id="90_s6nsp"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_gedan.png" id="91_cshdq"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_5.png" id="91_nkxvp"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_jab_0.png" id="92_htm04"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_jodan.png" id="92_v4cno"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_kakato_geri.png" id="93_googd"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_jab_1.png" id="93_veu2p"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_mae_geri.png" id="94_0o0g4"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_jab_2.png" id="94_wurt5"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_jab_3.png" id="95_605sv"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_soco_alta.png" id="95_ab11i"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_soco_baixa.png" id="96_2ps7r"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_jab_4.png" id="96_ncv5v"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_soco_cruzada.png" id="97_2xaeh"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_jab_5.png" id="97_kdbd7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_soco_media.png" id="98_3iorw"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_1_0.png" id="98_vebov"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_soto_uke.png" id="99_domw0"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_1_1.png" id="99_hbnui"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_1_2.png" id="100_h2op5"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_uchi_uke.png" id="100_vwp6v"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_1_3.png" id="101_aq33l"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_ushiro_geri.png" id="101_gb2pt"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/guarda_yoko_geri.png" id="102_gcxbm"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_1_4.png" id="102_l4k8v"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_2_0.png" id="103_4el50"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_2_1.png" id="104_i0bii"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_kick_2_2.png" id="105_jko6m"]
-[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_punch_0.png" id="106_ggkvr"]
-[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_punch_1.png" id="107_makmn"]
-[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_punch_2.png" id="108_ag6gk"]
-[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_punch_3.png" id="109_ljylq"]
-[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_punch_4.png" id="110_u1poj"]
-[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/karate_punch_5.png" id="111_fibag"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/kick_snap_0.png" id="112_78sy8"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_6.png" id="112_oep1c"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/jump_7.png" id="113_5fq30"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/kick_snap_1.png" id="113_gbo6d"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_0.png" id="114_b3f8d"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/kick_snap_2.png" id="114_j5jr7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/kick_snap_3.png" id="115_ds5tu"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_1.png" id="115_reuue"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/kick_snap_4.png" id="116_3qkvg"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_2.png" id="116_w3a5g"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/kick_snap_5.png" id="117_d5oe1"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_3.png" id="117_y7teb"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_4.png" id="118_38vvm"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/reverse_punch_0.png" id="118_mgr85"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/reverse_punch_1.png" id="119_1bxl6"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_5.png" id="119_xnyab"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_6.png" id="120_blsci"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/reverse_punch_2.png" id="120_bou1y"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/run_7.png" id="121_74ua7"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/reverse_punch_3.png" id="121_w76qe"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/throw_0.png" id="122_ncj62"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/reverse_punch_4.png" id="122_psbol"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/throw_1.png" id="123_stjnl"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/reverse_punch_5.png" id="123_w8mvg"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/throw_2.png" id="124_iikbi"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/throw_3.png" id="125_klmyb"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/throw_4.png" id="126_1loxx"]
@@ -137,9 +177,40 @@
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/walk_5.png" id="135_pugbu"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/walk_6.png" id="136_e5tcx"]
 [ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/walk_7.png" id="137_7vqke"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_0.png" id="162_ab11i"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_1.png" id="163_2ps7r"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_2.png" id="164_2xaeh"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_3.png" id="165_3iorw"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_4.png" id="166_domw0"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_5.png" id="167_vwp6v"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_6.png" id="168_gb2pt"]
+[ext_resource type="Texture2D" path="res://assets/characters/akemi_hd/taunt_7.png" id="169_gcxbm"]
 
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_mgr85")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_1bxl6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_bou1y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_w76qe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_psbol")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_w8mvg")
+}],
+"loop": 0,
+"name": &"anti_air_kick",
+"speed": 14.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("1_1a7vg")
@@ -422,6 +493,180 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("69_yjp2d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("70_ismom")
+}, {
+"duration": 1.0,
+"texture": ExtResource("71_ufksn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("72_t6hnf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("73_70yvs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("74_2aurp")
+}],
+"loop": 0,
+"name": &"ground_punch",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("81_1frd3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("82_4d25f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("83_wcsaq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("84_dlt5w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("85_m50mx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("86_weg1y")
+}],
+"loop": 0,
+"name": &"ground_punch_jump",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("87_nhojr")
+}],
+"loop": 0,
+"name": &"guarda_chute_alta",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("88_2r8aq")
+}],
+"loop": 0,
+"name": &"guarda_chute_baixa",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("89_32lum")
+}],
+"loop": 0,
+"name": &"guarda_chute_lateral",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("90_il15m")
+}],
+"loop": 0,
+"name": &"guarda_chute_media",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("91_cshdq")
+}],
+"loop": 0,
+"name": &"guarda_gedan",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("92_v4cno")
+}],
+"loop": 0,
+"name": &"guarda_jodan",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("93_googd")
+}],
+"loop": 0,
+"name": &"guarda_kakato_geri",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("94_0o0g4")
+}],
+"loop": 0,
+"name": &"guarda_mae_geri",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("95_ab11i")
+}],
+"loop": 0,
+"name": &"guarda_soco_alta",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("96_2ps7r")
+}],
+"loop": 0,
+"name": &"guarda_soco_baixa",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("97_2xaeh")
+}],
+"loop": 0,
+"name": &"guarda_soco_cruzada",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("98_3iorw")
+}],
+"loop": 0,
+"name": &"guarda_soco_media",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("99_domw0")
+}],
+"loop": 0,
+"name": &"guarda_soto_uke",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("100_vwp6v")
+}],
+"loop": 0,
+"name": &"guarda_uchi_uke",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("101_gb2pt")
+}],
+"loop": 0,
+"name": &"guarda_ushiro_geri",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("102_gcxbm")
+}],
+"loop": 0,
+"name": &"guarda_yoko_geri",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("69_5q17o")
 }, {
 "duration": 1.0,
@@ -566,57 +811,45 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("16_t6hnf")
+"texture": ExtResource("112_78sy8")
 }, {
 "duration": 1.0,
-"texture": ExtResource("17_70yvs")
+"texture": ExtResource("113_gbo6d")
 }, {
 "duration": 1.0,
-"texture": ExtResource("18_2aurp")
+"texture": ExtResource("114_j5jr7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("19_78sy8")
+"texture": ExtResource("115_ds5tu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("20_gbo6d")
+"texture": ExtResource("116_3qkvg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("21_j5jr7")
-}, {
-"duration": 1.0,
-"texture": ExtResource("22_ds5tu")
-}, {
-"duration": 1.0,
-"texture": ExtResource("23_3qkvg")
-}, {
-"duration": 1.0,
-"texture": ExtResource("24_d5oe1")
-}, {
-"duration": 1.0,
-"texture": ExtResource("25_mgr85")
+"texture": ExtResource("117_d5oe1")
 }],
 "loop": 0,
 "name": &"karate_kick_left",
-"speed": 18.0
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("106_ggkvr")
+"texture": ExtResource("118_mgr85")
 }, {
 "duration": 1.0,
-"texture": ExtResource("107_makmn")
+"texture": ExtResource("119_1bxl6")
 }, {
 "duration": 1.0,
-"texture": ExtResource("108_ag6gk")
+"texture": ExtResource("120_bou1y")
 }, {
 "duration": 1.0,
-"texture": ExtResource("109_ljylq")
+"texture": ExtResource("121_w76qe")
 }, {
 "duration": 1.0,
-"texture": ExtResource("110_u1poj")
+"texture": ExtResource("122_psbol")
 }, {
 "duration": 1.0,
-"texture": ExtResource("111_fibag")
+"texture": ExtResource("123_w8mvg")
 }],
 "loop": 0,
 "name": &"karate_punch",
@@ -664,28 +897,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("79_w48xe")
+"texture": ExtResource("162_ab11i")
 }, {
 "duration": 1.0,
-"texture": ExtResource("80_32558")
+"texture": ExtResource("163_2ps7r")
 }, {
 "duration": 1.0,
-"texture": ExtResource("81_j0m6v")
+"texture": ExtResource("164_2xaeh")
 }, {
 "duration": 1.0,
-"texture": ExtResource("82_55k43")
+"texture": ExtResource("165_3iorw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("83_d0f6s")
+"texture": ExtResource("166_domw0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("84_vj8k3")
+"texture": ExtResource("165_3iorw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("85_i354u")
+"texture": ExtResource("166_domw0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("86_krq2m")
+"texture": ExtResource("169_gcxbm")
 }],
 "loop": 0,
 "name": &"taunt_0",
@@ -693,25 +926,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_mp5rc")
+"texture": ExtResource("162_ab11i")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_24wch")
+"texture": ExtResource("163_2ps7r")
 }, {
 "duration": 1.0,
-"texture": ExtResource("10_lw5kx")
+"texture": ExtResource("166_domw0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_jijv3")
+"texture": ExtResource("167_vwp6v")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_2keo7")
+"texture": ExtResource("168_gb2pt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_yjp2d")
+"texture": ExtResource("167_vwp6v")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_ismom")
+"texture": ExtResource("168_gb2pt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("169_gcxbm")
 }],
 "loop": 0,
 "name": &"taunt_1",

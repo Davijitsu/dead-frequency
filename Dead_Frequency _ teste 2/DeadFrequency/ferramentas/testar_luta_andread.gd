@@ -63,6 +63,7 @@ func _rodar() -> void:
 	var cena := (load("res://scenes/main/academia.tscn") as PackedScene).instantiate()
 	cena.vida_infinita = false  # o teste confere o dano no lutador
 	cena.reaparecer_inimigo = false
+	cena.chegam_andread_ii_e_iii = false  # os testes usam o Andread comum
 	root.add_child(cena)
 	await quadros(5)
 	var akemi: Lutador = cena.jogador()
@@ -95,6 +96,12 @@ func _rodar() -> void:
 	checar(estado.hp < hp0, "golpe do Andread tirou vida (%d -> %d)" % [hp0, estado.hp])
 	checar(hurt_visto, "Akemi entrou em HURT")
 	await quadros(90)
+	# com as combinações ele pode ter emendado golpes e até derrubado: espera ela se recompor
+	await _esperar_parado(andread)
+	for i in 400:
+		if akemi.estado in [Lutador.Estado.COMBAT_IDLE, Lutador.Estado.IDLE]:
+			break
+		await physics_frame
 
 	# --- 2) Akemi segura I: golpe bloqueado, sem dano
 	var bloqueios := [0]
@@ -138,8 +145,13 @@ func _rodar() -> void:
 
 	# --- 4) Andread bloqueia o soco da Akemi
 	andread.chance_bloqueio = 1.0
+	var punir0 := andread.chance_punir
+	andread.chance_punir = 0.0  # 4) e 5) testam só a defesa e o soco: sem punir nem combinação
+	andread.chance_recuar = 0.0
+	andread.chance_combo = 0.0
 	andread._recarga = 99.0
 	await quadros(60)
+	await _esperar_parado(andread)  # pode estar no meio de uma combinação
 	andread.global_position = akemi.global_position + Vector2(80, 0)
 	akemi.olhando_esquerda = false
 	await quadros(5)
@@ -171,7 +183,8 @@ func _rodar() -> void:
 	checar(andread.vida < vida0, "soco sem bloqueio tira vida (%d -> %d)" % [vida0, andread.vida])
 	checar(estado.score > score0, "soco que entra dá pontos")
 
-	# --- 6) Combo jab → soco: dois golpes seguidos, sem voltar para a guarda
+	andread.chance_punir = punir0
+	# --- 6) Combinação a partir do jab: golpes seguidos, sem voltar para a guarda
 	checar(andread.sprite.sprite_frames.has_animation(&"jab"), "Andread tem animação jab")
 	await _esperar_parado(andread)  # ao apanhar no passo 5 ele volta a atacar
 	andread.chance_jab = 1.0
@@ -191,7 +204,7 @@ func _rodar() -> void:
 		if andread.estado == Inimigo.Estado.SEGUINDO and anims.size() >= 2:
 			break
 	akemi.hurtbox.golpe_recebido.disconnect(registrar)
-	checar(anims.size() >= 2 and anims[0] == &"jab" and anims[1] == &"punch", "jab emenda no soco (%s)" % [anims])
+	checar(anims.size() >= 2 and anims[0] == &"jab", "jab emenda em outro golpe, combinação (%s)" % [anims])
 	checar(golpes_recebidos.has(&"jab"), "jab acerta a Akemi (%s)" % [golpes_recebidos])
 	checar(estado.hp < hp2, "combo tira vida (%d -> %d)" % [hp2, estado.hp])
 
@@ -200,6 +213,7 @@ func _rodar() -> void:
 	andread._recarga = 99.0
 	andread.vida = 10000
 	andread.vida_max = 10000
+	andread.golpes_para_cair = 999  # aqui só a voz: sem cair por pancada seguida
 	var soco: DadosAtaque = load("res://resources/ataques/akemi_soco.tres")
 	var gemidos := 0
 	var ultima: int = andread._ultima_voz_ms
@@ -271,7 +285,9 @@ func _rodar() -> void:
 	a3.global_position = akemi.global_position + Vector2(70, 0)
 	await quadros(3)
 	a3._recarga = 99.0
-	# Com a vida cheia ele não se deixa agarrar: levanta a guarda.
+	# Sem chance de pegar ele não se deixa agarrar: levanta a guarda.
+	a3.chance_ser_agarrado_base = 0.0
+	a3.chance_ser_agarrado_por_golpe = 0.0
 	Input.action_press(&"agarrar")
 	await quadros(2)
 	Input.action_release(&"agarrar")
@@ -285,6 +301,7 @@ func _rodar() -> void:
 	checar(recusou and not a3.esta_agarrado(), "vida cheia: Andread recusa o agarrão (guarda)")
 	await quadros(60)
 	a3.vida = 40  # machucado: agora aceita
+	a3.chance_ser_agarrado_base = 1.0  # o agarrão é sorteio; aqui sempre pega
 	a3._recarga = 99.0
 	akemi.olhando_esquerda = false
 	a3.global_position = akemi.global_position + Vector2(70, 0)
@@ -346,6 +363,7 @@ func _rodar() -> void:
 	_so_golpes(a4)
 	a4.chance_bloqueio = 0.0
 	a4.chance_bloqueio_repetitivo = 1.0
+	a4.golpes_para_cair = 999  # aqui só a leitura do padrão: sem cair por pancada seguida
 	await quadros(2)
 	a4._recarga = 99.0
 	var soco_rep: DadosAtaque = load("res://resources/ataques/akemi_soco.tres")
@@ -447,12 +465,15 @@ func _testar_novos(cena: Node, akemi: Lutador, estado: EstadoCombate) -> void:
 	cena.mundo.add_child(g)
 	_so_golpes(g)
 	g.chance_agarrar = 1.0
+	g.chance_provocar_apos_derrubar = 1.0  # depois de derrubar é sorteio; aqui sempre provoca
+	g.chance_rir_apos_derrubar = 0.0
 	g.distancia_pulo_min = 99999.0
 	g.global_position = akemi.global_position + Vector2(85, 0)
 	await quadros(2)
 	estado.curar(estado.regras.hp_max)  # energia cheia
 	g._recarga = 0.0
 	g.alvo = akemi
+	akemi.chance_ser_agarrado_base = 1.0  # o agarrão é sorteio; aqui sempre pega
 	var hp0 := estado.hp
 	var vistos := {}
 	var anim_levantar := &""
@@ -563,6 +584,7 @@ func _testar_davi(cena: Node, akemi: Lutador) -> void:
 	await quadros(2)
 	a._recarga = 99.0
 	a.vida = 40
+	a.chance_ser_agarrado_base = 1.0  # o agarrão é sorteio; aqui sempre pega
 	davi.olhando_esquerda = false
 	davi.em_combate = true
 	await quadros(20)

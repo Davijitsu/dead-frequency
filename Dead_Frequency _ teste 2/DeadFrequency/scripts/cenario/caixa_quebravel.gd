@@ -45,11 +45,18 @@ func _ready() -> void:
 	_x_base = sprite.position.x
 	hurtbox.dono = self
 	hurtbox.golpe_recebido.connect(_ao_receber_golpe)
+	add_to_group(&"quebraveis")  # inimigo arremessado também bate (levar_golpe)
 	_som = AudioStreamPlayer.new()
 	add_child(_som)
 
 
 func _ao_receber_golpe(_dados: DadosAtaque, hitbox: Hitbox) -> void:
+	levar_golpe(hitbox.dono if hitbox else null)
+
+
+## Um golpe na caixa (soco, chute ou um corpo arremessado em cima dela): racha mais
+## um pouco; no último golpe que faltava, quebra.
+func levar_golpe(de: Node2D) -> void:
 	if quebrada:
 		return
 	golpes += 1
@@ -59,7 +66,7 @@ func _ao_receber_golpe(_dados: DadosAtaque, hitbox: Hitbox) -> void:
 	var i := mini(golpes - 1, quadros_dano.size() - 1)
 	if i >= 0:
 		sprite.texture = _texturas[quadros_dano[i]]
-	_tremer(3.0 * _lado_longe_de(hitbox.dono if hitbox else null))
+	_tremer(3.0 * _lado_longe_de(de))
 	_tocar_som(som_batida, randf_range(0.93, 1.07))
 
 

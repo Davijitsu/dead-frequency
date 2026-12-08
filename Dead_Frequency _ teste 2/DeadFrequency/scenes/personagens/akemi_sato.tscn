@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://resources/ataques/akemi_soco.tres" id="6"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_chute.tres" id="7"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_soco_voador.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_soco_chao.tres" id="soco_chao"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_soco_chao_pulando.tres" id="soco_chao_pulando"]
+[ext_resource type="Resource" path="res://resources/ataques/akemi_chute_anti_aereo.tres" id="chute_anti_aereo"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_chute_voador.tres" id="9"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_soco_esquerdo.tres" id="10"]
 [ext_resource type="Resource" path="res://resources/ataques/akemi_chute_esquerdo.tres" id="11"]
@@ -38,6 +41,9 @@ ataque_chute = ExtResource("7")
 ataque_chute_2 = ExtResource("11")
 ataque_soco_voador = ExtResource("8")
 ataque_chute_voador = ExtResource("9")
+ataque_soco_chao = ExtResource("soco_chao")
+ataque_soco_chao_pulando = ExtResource("soco_chao_pulando")
+ataque_chute_anti_aereo = ExtResource("chute_anti_aereo")
 ataque_contra_soco = ExtResource("contra_soco")
 ataque_contra_chute = ExtResource("contra_chute")
 passada_ciclo = 185.0

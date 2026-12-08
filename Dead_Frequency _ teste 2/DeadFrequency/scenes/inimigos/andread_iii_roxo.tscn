@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/inimigos/andread.tscn" id="1"]
+
+[node name="AndreadIII" instance=ExtResource("1")]
+nome = "ANDREAD III"
+vida_max = 190
+cor = Color(0.82, 0.58, 1, 1)
+fator_dano = 1.5
+recarga_min = 0.4
+recarga_max = 0.75
+recarga_inicial = 0.4
+chance_combo = 0.9
+max_golpes_combo = 4
+chance_bloqueio = 0.65
+max_bloqueios_seguidos = 4
+tempo_guarda = 0.55
+chance_bloqueio_repetitivo = 0.95
+golpes_repetidos_tolerados = 2
+chance_ser_agarrado_base = 0.03
+chance_ser_agarrado_por_dano = 0.5
+chance_ser_agarrado_por_golpe = 0.07
+golpes_para_cair = 5
+recarga_apos_acerto_min = 0.3
+recarga_apos_acerto_max = 0.6
+chance_punir = 0.95
+chance_recuar = 0.5
+chance_anti_aereo = 0.9
+chance_variar = 0.9
+chance_agarrar = 0.0
+bloqueios_para_agarrar = 2
+tempo_guarda_para_agarrar = 1.1
+chance_agarrar_bloqueando = 0.85
+velocidade = 170.0

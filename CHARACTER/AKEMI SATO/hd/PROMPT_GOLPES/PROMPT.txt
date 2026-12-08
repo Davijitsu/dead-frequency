@@ -1,0 +1,97 @@
+AKEMI — 4 golpes diferentes entre si (2 socos + 2 chutes)
+Envie a MENSAGEM 1 com os 2 anexos e depois as mensagens 2 a 5, uma imagem por mensagem.
+
+========================================================================
+MENSAGEM 1 (anexe ANEXO_A_aparencia.png e ANEXO_B_golpes_atuais.png)
+========================================================================
+Attached:
+A) AKEMI's approved look and fighting guard. Copy this look EXACTLY in everything you draw.
+B) Her current strikes (rows: jab, punch, kick, kick 2). They are WRONG: the two punches are
+   the same drawing, and the two kicks are the same drawing. In the game she alternates
+   between them, so the player sees the same move twice.
+
+I will ask for 4 new sprite sheets, one per message. Each one must be a CLEARLY DIFFERENT
+move: different arm or leg, different body rotation, different height. Wait for my next message.
+
+Rules for every sheet:
+- Size 1536x1024, solid flat magenta #FF00FF background.
+- Facing RIGHT. Side view, same camera as attachment A.
+- Frame 1 and the last frame are the guard from attachment A (same pose, same size).
+- Same size in every frame: standing, about 440 px tall. Feet on a ground line 30 px above the
+  bottom of each cell. The standing foot stays in place; she does not travel across the cell.
+- Same 16-bit pixel-art style, line work and colors as attachment A: white karate gi, black
+  belt, long brown ponytail with a red ribbon, bare feet, bare hands (no gloves).
+- Each frame stays inside its own cell, nothing crosses into the next cell.
+- No text, no numbers, no grid lines, no floor, no shadow, no motion lines, no effects.
+
+========================================================================
+MENSAGEM 2 — karate_jab
+========================================================================
+ANIMATION: karate_jab (kizami-zuki, quick lead-hand punch), 6 frames,
+grid 3 columns x 2 rows (cell 512x512), read left to right, top row first.
+
+1 GUARD    - the guard from attachment A
+2 SLIDE    - small slide forward with the FRONT foot, body stays upright and narrow
+3 SNAP     - the FRONT hand (the one held up near the chin) starts going straight forward
+4 HIT      - FRONT arm fully extended at FACE height, fist horizontal; shoulders barely turn,
+             the rear fist stays on the hip; stance stays short and upright
+5 RETRACT  - front hand pulls back fast toward the chin
+6 GUARD    - back to the guard from attachment A
+
+It must look light and fast: upright body, short stance, NO deep lunge, NO hip twist.
+
+========================================================================
+MENSAGEM 3 — karate_punch
+========================================================================
+ANIMATION: karate_punch (gyaku-zuki, powerful REAR-hand reverse punch), 6 frames,
+grid 3 columns x 2 rows (cell 512x512), read left to right, top row first.
+
+1 GUARD    - the guard from attachment A
+2 LOAD     - rear fist chambered at the hip, knees bend, weight drops
+3 TWIST    - hips and shoulders rotate toward the target, front knee bends forward,
+             back leg straightens into a long, deep front stance (zenkutsu-dachi)
+4 HIT      - the REAR arm fully extended at CHEST height and reaching FARTHER than the jab;
+             chest turned almost toward the viewer, the front hand pulled back to the hip,
+             back leg straight and heel on the ground
+5 RETURN   - hips turn back, the arm pulls back
+6 GUARD    - back to the guard from attachment A
+
+It must look heavy and different from the jab: other arm, deep long stance, big hip rotation.
+
+========================================================================
+MENSAGEM 4 — karate_kick
+========================================================================
+ANIMATION: karate_kick (mawashi-geri, REAR-leg roundhouse kick to the head), 8 frames,
+NORMAL grid (4 columns x 2 rows, cell 384x512), read left to right, top row first.
+
+1 GUARD    - the guard from attachment A
+2 LIFT     - the BACK leg lifts, knee coming forward and up
+3 CHAMBER  - knee raised to the side at chest height, foot tucked behind, standing foot
+             starts to pivot, hips turning over
+4 WHIP     - the shin whips around, hips fully turned, torso leaning back away from the kick
+5 HIT      - leg fully extended at HEAD height, striking with the instep/shin,
+             arms kept in a guard near the face
+6 RECOIL   - knee folds back to the chamber
+7 STEP     - leg comes down back to its original place
+8 GUARD    - back to the guard from attachment A
+
+========================================================================
+MENSAGEM 5 — karate_kick_left
+========================================================================
+ANIMATION: karate_kick_left (mae-geri, FRONT-leg front snap kick to the stomach), 8 frames,
+NORMAL grid (4 columns x 2 rows, cell 384x512), read left to right, top row first.
+
+1 GUARD    - the guard from attachment A
+2 KNEE UP  - the FRONT knee comes straight up in front of the body to chest height,
+             foot hanging below the knee, toes pulled back
+3 CHAMBER  - knee at its highest, body upright, hands in guard
+4 SNAP     - lower leg snaps straight forward
+5 HIT      - leg fully extended straight forward at STOMACH height, striking with the
+             ball of the foot, sole facing forward, torso upright (NOT leaning back,
+             NOT turned sideways)
+6 RECOIL   - lower leg snaps back, knee still up
+7 STEP     - front foot comes down in front, back into the stance
+8 GUARD    - back to the guard from attachment A
+
+It must look different from karate_kick: front leg, straight line forward, no hip turn,
+lower target.

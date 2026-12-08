@@ -52,8 +52,10 @@ const FOLHAS := {
 	"flying_punch": {"cols": 4, "fils": 1, "n": 4, "igualar": ["jump", 3, 0], "pes": true},
 	"hurt_head": {"cols": 5, "fils": 1, "n": 5, "ref": 0},
 	"hurt_body": {"cols": 5, "fils": 1, "n": 5, "ref": 0},
-	"fall_1": {"cols": 4, "fils": 1, "n": 4, "ref": 0},
-	"fall_2": {"cols": 3, "fils": 1, "n": 3, "escala_de": "fall_1"},
+	# "ajuste": escala a mais por quadro. Deitada, a folha da queda veio maior que a do levantar
+	# (o corpo no chão media 373 px contra 248-274 px no levantar): iguala os dois.
+	"fall_1": {"cols": 4, "fils": 1, "n": 4, "ref": 0, "ajuste": {2: 0.86, 3: 0.74}},
+	"fall_2": {"cols": 3, "fils": 1, "n": 3, "escala_de": "fall_1", "ajuste": {0: 0.72, 1: 0.72, 2: 0.70}},
 	"get_up_tired_2": {"cols": 4, "fils": 1, "n": 4, "ref": 3},
 	"get_up_tired_1": {"cols": 4, "fils": 1, "n": 4, "escala_de": "get_up_tired_2"},
 	"get_up_strong_1": {"cols": 5, "fils": 1, "n": 5, "ref": 4},
@@ -157,13 +159,18 @@ func _gerar_quadros() -> void:
 				escalas[nome] = h_outra / _altura(cortes[nome].quadros[f.igualar[2]])
 
 	# 3) grava cada quadro na tela do jogo, pés no mesmo ponto
+	#    ("-- quadros fall_1 fall_2" grava só essas folhas; as escalas continuam vindo de todas)
+	var so := OS.get_cmdline_user_args().slice(1)
 	for nome: String in FOLHAS:
+		if not so.is_empty() and not nome in so:
+			continue
 		var c: Dictionary = cortes[nome]
-		var e: float = escalas[nome]
+		var e_folha: float = escalas[nome]
 		var maior := 0
 		for i in c.quadros.size():
 			var q: Image = c.quadros[i]
 			var ancora: Vector2 = c.ancoras[i]
+			var e: float = e_folha * float((FOLHAS[nome] as Dictionary).get("ajuste", {}).get(i, 1.0))
 			q.resize(maxi(1, roundi(q.get_width() * e)), maxi(1, roundi(q.get_height() * e)), Image.INTERPOLATE_LANCZOS)
 			_limpar_alfa(q)
 			var tela := Image.create_empty(TELA.x, TELA.y, false, Image.FORMAT_RGBA8)
@@ -174,7 +181,7 @@ func _gerar_quadros() -> void:
 				push_warning("%s_%d encostou na borda da tela %s" % [nome, i, u])
 			maior = maxi(maior, u.end.x - PES.x)
 			tela.save_png(ProjectSettings.globalize_path(DESTINO).path_join("%s_%d.png" % [nome, i]))
-		print("%-20s %d quadros  escala %.3f  alcance %d px" % [nome, c.quadros.size(), e, maior])
+		print("%-20s %d quadros  escala %.3f  alcance %d px" % [nome, c.quadros.size(), e_folha, maior])
 
 	# 4) animações da etapa 8 que ainda não chegaram: quadros antigos na tela nova
 	for anim: String in DO_ANTIGO:

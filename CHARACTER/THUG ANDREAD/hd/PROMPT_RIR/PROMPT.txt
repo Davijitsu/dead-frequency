@@ -1,0 +1,30 @@
+Attached:
+A) ANDREAD's approved look. Copy this look EXACTLY.
+B) An OLD drawing of him pointing and laughing, in a different art style. Use it ONLY as a pose
+   reference (what he does). Do NOT copy its art style, hair or colors.
+
+ANIMATION: laugh (points at the fallen opponent and laughs), 8 frames, ONE sequence that starts
+and ends in his fighting guard, NORMAL grid (4 columns x 2 rows, cell 384x512),
+size 1536x1024, solid flat magenta #FF00FF background.
+
+1 GUARD    - his normal fighting guard, fists up (same as his idle)
+2 LOOK     - lowers the fists a little, looks down-forward at the opponent on the floor, smirk
+3 POINT    - right arm straight out forward and slightly down, index finger pointing at the floor
+             in front of him, left hand on his belly, mouth opening into a laugh
+4 LAUGH 1  - still pointing, head tilted back, mouth wide open laughing, eyes squeezed shut
+5 LAUGH 2  - bends forward a little holding his belly with the left hand, still pointing
+6 LAUGH 3  - same as 4 (head back, big laugh), shoulders shaking
+7 WIPE     - stops pointing, wipes an eye with the back of the right glove, smug grin
+8 GUARD    - back to the same guard as frame 1
+
+Rules:
+- Feet stay planted in the same place in every frame (no walking). Only the upper body moves.
+- His hips stay at the SAME horizontal position in the cell in every frame.
+- Same size in every frame: standing, about 440 px tall. Feet on a ground line 30 px above
+  the bottom of each cell.
+- Facing RIGHT. Same 16-bit pixel-art style, line work and colors as attachment A:
+  DARK MAROON/burgundy bomber jacket (NOT bright red) with TWO WHITE STRIPES on each upper sleeve,
+  ribbed cuffs and waistband, white tank top, black fingerless gloves, brown baggy cargo pants
+  with side pockets, white sneakers with maroon details, spiky brown hair.
+- Each frame stays inside its own cell. No text, no numbers, no grid lines, no floor, no shadow,
+  no speech bubbles, no "HA HA" letters.

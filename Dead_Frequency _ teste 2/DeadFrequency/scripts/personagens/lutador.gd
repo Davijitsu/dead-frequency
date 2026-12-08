@@ -103,6 +103,22 @@ const ACAO_CHUTE := &"chute"
 @export var ataque_chute_2: DadosAtaque
 @export var ataque_soco_voador: DadosAtaque
 @export var ataque_chute_voador: DadosAtaque
+## Soco no chão: com um oponente caído na frente, o soco vira este (golpe para baixo).
+@export var ataque_soco_chao: DadosAtaque
+## Alcance do soco no chão: à frente (px no tamanho 1.0) e diferença de profundidade.
+@export var alcance_soco_chao: float = 210.0
+@export var profundidade_soco_chao: float = 30.0
+## Distância (px no tamanho 1.0) em que ela para para socar quem está caído.
+@export var distancia_soco_chao: float = 130.0
+## Pulo e soco para baixo no caído: alterna com o soco no chão.
+@export var ataque_soco_chao_pulando: DadosAtaque
+## Chute alto: com um oponente pulando/atacando pelo ar na frente, o chute vira este.
+@export var ataque_chute_anti_aereo: DadosAtaque
+@export var alcance_anti_aereo: float = 220.0
+@export var profundidade_anti_aereo: float = 40.0
+var _alvo_no_chao: Node2D
+var _alvo_no_ar: Node2D
+var _soco_chao_pulando_vez := false
 
 @export_group("Agarrar")
 ## Agarrar (tecla U) e, segurando, soco = arremesso. Só quem tem a animação "grab".
@@ -117,6 +133,19 @@ const ACAO_CHUTE := &"chute"
 ## Quadro do arremesso em que o oponente bate no chão.
 @export var quadro_impacto_arremesso: int = 5
 var _agarrado: Node2D
+
+@export_group("Apanhando")
+## Agarrão do inimigo nela/nele: chance de pegar = base + por_dano × (vida perdida, 0..1)
+## + por_golpe × golpes seguidos recebidos. Sobe menos que a do inimigo.
+@export_range(0.0, 1.0, 0.05) var chance_ser_agarrado_base: float = 0.5
+@export_range(0.0, 2.0, 0.05) var chance_ser_agarrado_por_dano: float = 0.4
+@export_range(0.0, 1.0, 0.01) var chance_ser_agarrado_por_golpe: float = 0.08
+## Pancada seguida: com tantos golpes sem respiro (menos de janela_golpes_seguidos entre
+## um e outro) vai ao chão e levanta depois.
+@export var golpes_para_cair: int = 3
+@export var janela_golpes_seguidos: float = 1.4
+var _golpes_seguidos := 0
+var _ms_ultimo_dano := -100000
 
 @export_group("Counter e provocação")
 ## Golpe do counter de soco (tecla de soco enquanto segura). Vazio = soco mais forte com dano de counter.
@@ -210,6 +239,24 @@ var _proximo_e_chute_2 := false # alternância do chute
 var _tempo_pos_chute := 99.0    # segundos desde o fim do último chute
 var _baixando_guarda := false   # BLOCK: soltou o botão, tocando block_end
 var _ultima_defesa := {}         # tipo ("soco"/"chute") → índice da última defesa usada
+var _guarda_lida: DadosAtaque    # BLOCK: golpe do oponente para o qual a guarda já foi ajustada
+
+## Guarda dinâmica: para cada tipo de golpe que vem, as poses "guarda_*" que servem
+## (sorteia entre elas, sem repetir a anterior). Sem essas animações, fica no "block".
+const GUARDAS := {
+	"soco_alta": [&"guarda_soco_alta", &"guarda_soto_uke"],
+	"soco_media": [&"guarda_soco_media", &"guarda_uchi_uke"],
+	"soco_baixa": [&"guarda_soco_baixa", &"guarda_gedan"],
+	"soco_forte": [&"guarda_soco_cruzada", &"guarda_uchi_uke", &"guarda_soco_media"],
+	"chute_alta": [&"guarda_chute_alta", &"guarda_ushiro_geri"],
+	"chute_media": [&"guarda_chute_media", &"guarda_mae_geri"],
+	"chute_forte": [&"guarda_chute_lateral", &"guarda_yoko_geri", &"guarda_chute_alta"],
+	"chute_baixa": [&"guarda_chute_baixa", &"guarda_kakato_geri"],
+	"aereo_soco": [&"guarda_jodan", &"guarda_soco_cruzada"],
+	"aereo_chute": [&"guarda_jodan", &"guarda_ushiro_geri"],
+}
+## Até onde (px no tamanho 1.0) ela enxerga o golpe vindo para ajeitar a guarda.
+const ALCANCE_LER_GOLPE := 330.0
 var _atordoado := 0.0           # HURT: segundos até voltar a se mexer
 
 @export_group("Defesa")
@@ -441,9 +488,11 @@ func _mudar_estado(novo: Estado) -> void:
 		Estado.JUMP:
 			_entrar_pulo()
 		Estado.PUNCH:
-			_iniciar_ataque(_escolher_soco())
+			_alvo_no_chao = _procurar_caido()
+			_iniciar_ataque(_escolher_soco_chao() if _alvo_no_chao else _escolher_soco())
 		Estado.KICK:
-			_iniciar_ataque(_escolher_chute())
+			_alvo_no_ar = _procurar_no_ar()
+			_iniciar_ataque(ataque_chute_anti_aereo if _alvo_no_ar else _escolher_chute())
 		Estado.FLYING_PUNCH:
 			_iniciar_ataque(ataque_soco_voador)
 		Estado.FLYING_KICK:
@@ -452,6 +501,7 @@ func _mudar_estado(novo: Estado) -> void:
 			_tocar(ANIM_LANDING)
 		Estado.BLOCK:
 			_baixando_guarda = false
+			_guarda_lida = null
 			em_combate = true
 			_tocar(ANIM_BLOCK, true)
 		Estado.HURT:
@@ -567,6 +617,8 @@ func _tentar_acao_no_chao() -> bool:
 func _estado_golpe_chao(delta: float) -> void:
 	velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-frenagem_golpe * delta))
 	_atualizar_hitbox_por_quadro()
+	_checar_soco_no_chao()
+	_checar_anti_aereo()
 
 	# Golpe + Espaço quase juntos: vira golpe aéreo.
 	if _tem(ACAO_PULAR) and _tempo_no_estado <= janela_simultaneo:
@@ -785,6 +837,95 @@ func _iniciar_ataque(dados: DadosAtaque) -> void:
 	_talvez_gritar()
 
 
+## Oponente caído (que pode levar o soco no chão) à frente e no alcance; null se não há.
+func _procurar_caido() -> Node2D:
+	if ataque_soco_chao == null:
+		return null
+	return _procurar_na_frente(&"pode_levar_golpe_no_chao", alcance_soco_chao, profundidade_soco_chao)
+
+
+## Oponente pulando/atacando pelo ar à frente e no alcance do chute alto; null se não há.
+func _procurar_no_ar() -> Node2D:
+	if ataque_chute_anti_aereo == null or not sprite.sprite_frames.has_animation(ataque_chute_anti_aereo.animacao):
+		return null
+	return _procurar_na_frente(&"esta_pulando", alcance_anti_aereo, profundidade_anti_aereo)
+
+
+## O inimigo mais perto à frente (até `alcance` px no tamanho 1.0) em que `teste()` é verdade.
+func _procurar_na_frente(teste: StringName, alcance: float, profundidade: float) -> Node2D:
+	var melhor: Node2D = null
+	var melhor_dist := INF
+	var frente := -1.0 if olhando_esquerda else 1.0
+	for n in get_tree().get_nodes_in_group(&"inimigos"):
+		var alvo := n as Node2D
+		if alvo == null or not alvo.has_method(teste) or not alvo.call(teste):
+			continue
+		var dx := (alvo.global_position.x - global_position.x) * frente
+		var dy := absf(alvo.global_position.y - global_position.y)
+		if dx < -20.0 or dx > alcance * _escala_atual or dy > profundidade:
+			continue
+		if absf(dx) < melhor_dist:
+			melhor_dist = absf(dx)
+			melhor = alvo
+	return melhor
+
+
+## Soco no chão ou pulo e soco para baixo: alterna a cada vez (se houver os quadros do pulo).
+func _escolher_soco_chao() -> DadosAtaque:
+	if ataque_soco_chao_pulando == null or not sprite.sprite_frames.has_animation(ataque_soco_chao_pulando.animacao):
+		return ataque_soco_chao
+	_soco_chao_pulando_vez = not _soco_chao_pulando_vez
+	return ataque_soco_chao_pulando if _soco_chao_pulando_vez else ataque_soco_chao
+
+
+func _quadro_de_impacto(d: DadosAtaque) -> int:
+	return d.quadros_ativos[0] if not d.quadros_ativos.is_empty() else 1
+
+
+func _confirmar_acerto_direto(alvo: Node2D, d: DadosAtaque) -> void:
+	aplicar_hitstop(d.hitstop)
+	_som_golpe.stop()
+	_tocar_som(_som_acerto, d.som_acerto)
+	golpe_acertou.emit(alvo.get_node_or_null(^"Hurtbox") as Hurtbox, d)
+
+
+## No quadro de impacto do soco no chão, acerta quem está caído (a hurtbox dele está
+## desligada no chão, então o acerto é direto).
+func _checar_soco_no_chao() -> void:
+	var d := _ataque_atual
+	if _alvo_no_chao == null or d == null or (d != ataque_soco_chao and d != ataque_soco_chao_pulando):
+		return
+	if sprite.frame < _quadro_de_impacto(d):
+		# Dá um passo até ficar na distância do soco (o corpo deitado fica além dos pés).
+		if is_instance_valid(_alvo_no_chao):
+			var frente := -1.0 if olhando_esquerda else 1.0
+			var destino := _alvo_no_chao.global_position.x - frente * distancia_soco_chao * _escala_atual
+			velocity.x = clampf((destino - global_position.x) * 12.0, -500.0, 500.0)
+		return
+	var alvo := _alvo_no_chao
+	_alvo_no_chao = null
+	if is_instance_valid(alvo) and alvo.levar_golpe_no_chao(d, self):
+		_confirmar_acerto_direto(alvo, d)
+
+
+## No quadro de impacto do chute alto, acerta quem ainda está no ar (lá a hurtbox dele
+## não pega golpes do chão, então o acerto é direto). Se ele já pousou, vale a hitbox normal.
+func _checar_anti_aereo() -> void:
+	if _alvo_no_ar == null or _ataque_atual != ataque_chute_anti_aereo:
+		return
+	var d := ataque_chute_anti_aereo
+	if sprite.frame < _quadro_de_impacto(d):
+		return
+	var ultimo: int = d.quadros_ativos[d.quadros_ativos.size() - 1] if not d.quadros_ativos.is_empty() else 1
+	if sprite.frame > ultimo or not is_instance_valid(_alvo_no_ar):
+		_alvo_no_ar = null
+		return
+	if _alvo_no_ar.levar_golpe_no_ar(d, self):
+		var alvo := _alvo_no_ar
+		_alvo_no_ar = null
+		_confirmar_acerto_direto(alvo, d)
+
+
 ## Soco 1 ou soco 2: alterna enquanto os socos vierem em sequência.
 func _escolher_soco() -> DadosAtaque:
 	if ataque_soco_2 == null:
@@ -839,6 +980,72 @@ func _estado_bloqueio(delta: float) -> void:
 			_anim_terminou = true
 	if _baixando_guarda and _anim_terminou:
 		_mudar_estado(Estado.COMBAT_IDLE)
+		return
+	# Guarda dinâmica: com a guarda já alta, lê o golpe que vem e ajeita a pose antes do impacto.
+	if not _baixando_guarda and (sprite.animation != ANIM_BLOCK or _anim_terminou):
+		var vem := _golpe_vindo()
+		if vem != _guarda_lida:
+			_guarda_lida = vem
+			if vem:
+				_assumir_guarda(vem)
+
+
+## Golpe que o oponente mais perto à frente está dando agora (null se nenhum).
+func _golpe_vindo() -> DadosAtaque:
+	var melhor: DadosAtaque = null
+	var melhor_dist := INF
+	var frente := -1.0 if olhando_esquerda else 1.0
+	for n in get_tree().get_nodes_in_group(&"inimigos"):
+		var alvo := n as Node2D
+		if alvo == null or not alvo.has_method(&"ataque_em_curso"):
+			continue
+		var d: DadosAtaque = alvo.ataque_em_curso()
+		if d == null:
+			continue
+		var dx := (alvo.global_position.x - global_position.x) * frente
+		if dx < -20.0 or dx > ALCANCE_LER_GOLPE * _escala_atual or absf(alvo.global_position.y - global_position.y) > 60.0:
+			continue
+		if dx < melhor_dist:
+			melhor_dist = dx
+			melhor = d
+	return melhor
+
+
+## Que guarda serve para o golpe: soco/chute, alto/médio/baixo (pela altura da área dele),
+## forte ou vindo do alto (aéreo). "" para o que não se defende com pose (arremesso).
+func _tipo_de_guarda(d: DadosAtaque) -> String:
+	if d.categoria == DadosAtaque.Categoria.ARREMESSO:
+		return ""
+	var chute := d.categoria in [DadosAtaque.Categoria.CHUTE_FRACO, DadosAtaque.Categoria.CHUTE_FORTE]
+	if d.aereo:
+		return "aereo_chute" if chute else "aereo_soco"
+	var y := d.area.get_center().y
+	var zona := "alta" if y < -140.0 else ("baixa" if y > -80.0 else "media")
+	if zona == "media" and d.categoria == DadosAtaque.Categoria.CHUTE_FORTE:
+		return "chute_forte"
+	if zona != "baixa" and d.categoria == DadosAtaque.Categoria.SOCO_FORTE:
+		return "soco_forte"
+	return ("chute_" if chute else "soco_") + zona
+
+
+## Troca para uma das poses de guarda do tipo do golpe. false se não há pose para ele.
+func _assumir_guarda(d: DadosAtaque) -> bool:
+	var tipo := _tipo_de_guarda(d)
+	if tipo == "":
+		return false
+	var opcoes: Array[StringName] = []
+	for a: StringName in GUARDAS[tipo]:
+		if sprite.sprite_frames.has_animation(a):
+			opcoes.append(a)
+	if opcoes.is_empty():
+		return false
+	var anterior: int = _ultima_defesa.get(tipo, -1)
+	var n := randi() % opcoes.size()
+	if opcoes.size() > 1 and n == anterior:
+		n = (n + 1 + randi() % (opcoes.size() - 1)) % opcoes.size()
+	_ultima_defesa[tipo] = n
+	_tocar(opcoes[n], true)
+	return true
 
 
 ## Hurtbox pergunta: este golpe foi defendido? Só de frente e com a guarda alta.
@@ -863,6 +1070,12 @@ func _defende(dados: DadosAtaque, hb: Hitbox) -> bool:
 ## Alterna entre as do mesmo tipo, sem repetir a anterior, para a defesa ficar fluida.
 ## Cada uma termina de novo na guarda alta.
 func _reagir_defesa(dados: DadosAtaque) -> void:
+	# Guarda dinâmica: se a pose ainda não é a deste golpe (não deu para ler antes), ajeita agora.
+	if dados and dados == _guarda_lida and str(sprite.animation).begins_with("guarda_"):
+		return
+	if dados and _assumir_guarda(dados):
+		_guarda_lida = dados
+		return
 	var tipo := "chute" if dados and dados.categoria in [DadosAtaque.Categoria.CHUTE_FRACO, DadosAtaque.Categoria.CHUTE_FORTE] else "soco"
 	var opcoes: Array[StringName] = []
 	var i := 0
@@ -898,6 +1111,11 @@ func _ao_ser_atingido(dados: DadosAtaque, hb: Hitbox) -> void:
 	velocity = Vector2(lado * dados.knockback.x * fator_empurrao_recebido * _escala_atual, 0.0)
 	# Golpe aéreo forte (chute no ar do Andread) derruba.
 	if dados.aereo and dados.categoria == DadosAtaque.Categoria.CHUTE_FORTE and sprite.sprite_frames.has_animation(ANIM_FALL):
+		_derrubar(lado)
+		return
+	# Apanhou demais sem respiro: vai ao chão.
+	if _contar_golpe_seguido() >= golpes_para_cair and sprite.sprite_frames.has_animation(ANIM_FALL):
+		_golpes_seguidos = 0
 		_derrubar(lado)
 		return
 	var chute := dados.categoria == DadosAtaque.Categoria.CHUTE_FRACO or dados.categoria == DadosAtaque.Categoria.CHUTE_FORTE
@@ -1364,10 +1582,17 @@ func esta_bloqueando() -> bool:
 	return estado == Estado.BLOCK and not _baixando_guarda
 
 
+## Há quanto tempo (s) ela está parada na guarda (0 se não está defendendo).
+func tempo_na_guarda() -> float:
+	return _tempo_no_estado if esta_bloqueando() else 0.0
+
+
 ## Um inimigo agarrou: fica presa (sem apanhar de outros golpes) até ser derrubada ou solta.
 func ser_agarrada(por: Node2D) -> bool:
 	if derrotada or altura > piso + 1.0 or estado in [Estado.AGARRADA, Estado.CAIDA, Estado.LEVANTANDO]:
 		return false
+	if randf() >= chance_de_ser_agarrada():
+		return false  # escapou da pegada
 	velocity = Vector2.ZERO
 	if por:
 		_virar_para(signf(por.global_position.x - global_position.x))
@@ -1375,6 +1600,24 @@ func ser_agarrada(por: Node2D) -> bool:
 	_quem_segura = por
 	_colidir_com(por, false)  # corpos sobrepostos: sem empurrões da física
 	return true
+
+
+## Chance (0..1) de um agarrão pegar agora: sobe com a vida perdida e os golpes seguidos.
+func chance_de_ser_agarrada() -> float:
+	return clampf(chance_ser_agarrado_base + chance_ser_agarrado_por_dano * (1.0 - energia)
+			+ chance_ser_agarrado_por_golpe * float(_golpes_seguidos_agora()), 0.0, maxf(0.95, chance_ser_agarrado_base))
+
+
+func _contar_golpe_seguido() -> int:
+	_golpes_seguidos = _golpes_seguidos_agora() + 1
+	_ms_ultimo_dano = Time.get_ticks_msec()
+	return _golpes_seguidos
+
+
+func _golpes_seguidos_agora() -> int:
+	if Time.get_ticks_msec() - _ms_ultimo_dano > int(janela_golpes_seguidos * 1000.0):
+		return 0
+	return _golpes_seguidos
 
 
 ## Quem segura a posiciona (ponto no chão).

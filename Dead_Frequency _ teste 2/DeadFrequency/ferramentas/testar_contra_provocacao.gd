@@ -30,6 +30,7 @@ func _abrir(lutador: String) -> Node:
 	var cena := (load("res://scenes/main/academia.tscn") as PackedScene).instantiate()
 	cena.vida_infinita = false  # o teste confere o dano no lutador
 	cena.reaparecer_inimigo = false
+	cena.chegam_andread_ii_e_iii = false  # os testes usam o Andread comum
 	root.add_child(cena)
 	await quadros(5)
 	var a: Inimigo = cena.andread

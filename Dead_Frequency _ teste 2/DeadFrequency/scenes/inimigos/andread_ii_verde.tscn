@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/inimigos/andread.tscn" id="1"]
+
+[node name="AndreadII" instance=ExtResource("1")]
+nome = "ANDREAD II"
+vida_max = 140
+cor = Color(0.62, 1, 0.55, 1)
+fator_dano = 1.25
+recarga_min = 0.55
+recarga_max = 1.0
+recarga_inicial = 0.5
+chance_combo = 0.8
+max_golpes_combo = 3
+chance_bloqueio = 0.5
+max_bloqueios_seguidos = 3
+chance_ser_agarrado_base = 0.06
+chance_ser_agarrado_por_dano = 0.65
+chance_ser_agarrado_por_golpe = 0.09
+golpes_para_cair = 4
+chance_punir = 0.85
+chance_recuar = 0.4
+chance_anti_aereo = 0.75
+chance_variar = 0.75
+chance_agarrar = 0.0
+bloqueios_para_agarrar = 3
+velocidade = 150.0

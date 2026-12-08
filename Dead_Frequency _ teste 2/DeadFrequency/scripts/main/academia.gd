@@ -39,7 +39,7 @@ func _ready() -> void:
 	pausa.salvar_pedido.connect(_salvar)
 	_colocar_lutador()
 	_montar_hud()
-	_colocar_inimigo()
+	_colocar_inimigos()
 	_montar_camera()
 
 
@@ -73,26 +73,66 @@ func _seguir_jogador() -> void:
 		_camera.position = Vector2(j.position.x, 270.0)
 
 
-## Inimigo de teste: ANDREAD entra pela direita e segue o jogador.
+## Inimigos, um de cada vez: o ANDREAD comum entra sozinho; só depois que ele é derrotado (e
+## some do chão) chega o ANDREAD II (verde, mais esperto), e só depois dele o ANDREAD III (roxo,
+## o mais difícil). tempo_entre_inimigos = pausa entre um sumir e o próximo entrar.
+## Com chegam_andread_ii_e_iii = false fica só o Andread comum (os testes usam assim).
 const CENA_ANDREAD := "res://scenes/inimigos/andread.tscn"
+const CENA_ANDREAD_II := "res://scenes/inimigos/andread_ii_verde.tscn"
+const CENA_ANDREAD_III := "res://scenes/inimigos/andread_iii_roxo.tscn"
 @export var posicao_andread: Vector2 = Vector2(1120, 445)
+@export var chegam_andread_ii_e_iii: bool = true
+@export var tempo_entre_inimigos: float = 1.5
+@export var posicao_andread_ii: Vector2 = Vector2(1300, 480)
+@export var posicao_andread_iii: Vector2 = Vector2(1300, 410)
+## O primeiro inimigo (o Andread comum).
 var andread: Inimigo
 
 
-func _colocar_inimigo() -> void:
-	andread = (load(CENA_ANDREAD) as PackedScene).instantiate() as Inimigo
-	andread.position = posicao_andread
-	andread.alvo = jogador()
-	mundo.add_child(andread)
-	hud.mostrar_inimigo(andread.nome, andread.vida, andread.vida_max, true)
-	andread.vida_mudou.connect(func(v: int, m: int) -> void: hud.mostrar_inimigo(andread.nome, v, m))
-	andread.derrotado.connect(estado.registrar_inimigo_derrotado)
-	andread.sumiu.connect(hud.esconder_inimigo)
+func _colocar_inimigos() -> void:
+	andread = _colocar_inimigo(CENA_ANDREAD, posicao_andread)
+	if not chegam_andread_ii_e_iii:
+		return
+	# Carrega os próximos já aqui, junto com a fase: carregar o Andread II na hora em
+	# que ele entra travava o jogo ~0,35 s no meio da luta.
+	for c in [CENA_ANDREAD_II, CENA_ANDREAD_III]:
+		_cenas_prontas[c] = load(c)
+	var atual := andread
+	for proximo in [[CENA_ANDREAD_II, posicao_andread_ii], [CENA_ANDREAD_III, posicao_andread_iii]]:
+		await atual.sumiu  # derrotado e já saiu do chão
+		await get_tree().create_timer(tempo_entre_inimigos).timeout
+		if not is_inside_tree() or estado.encerrado:
+			return
+		atual = _colocar_inimigo(proximo[0], proximo[1])
+
+
+## Cenas de inimigos já carregadas no começo da fase (guardadas para não sair da memória).
+var _cenas_prontas: Dictionary = {}
+
+
+func _cena_pronta(cena: String) -> PackedScene:
+	if _cenas_prontas.has(cena):
+		return _cenas_prontas[cena]
+	return load(cena) as PackedScene
+
+
+func _colocar_inimigo(cena: String, pos: Vector2) -> Inimigo:
+	var ini := _cena_pronta(cena).instantiate() as Inimigo
+	ini.position = pos
+	ini.alvo = jogador()
+	mundo.add_child(ini)
+	hud.mostrar_inimigo(ini.nome, ini.vida, ini.vida_max, true)
+	ini.vida_mudou.connect(func(v: int, m: int) -> void: hud.mostrar_inimigo(ini.nome, v, m))
+	ini.derrotado.connect(estado.registrar_inimigo_derrotado)
+	ini.sumiu.connect(hud.esconder_inimigo)
 	if reaparecer_inimigo:
-		andread.sumiu.connect(func() -> void:
+		ini.sumiu.connect(func() -> void:
 			await get_tree().create_timer(tempo_reaparecer).timeout
 			if is_inside_tree():
-				_colocar_inimigo())
+				var novo := _colocar_inimigo(cena, pos)
+				if ini == andread:
+					andread = novo)
+	return ini
 
 
 func _montar_hud() -> void:
@@ -114,9 +154,11 @@ func _montar_hud() -> void:
 		# Só acertos confirmados pontuam: golpe_acertou vem da Hitbox, uma vez por alvo.
 		j.golpe_acertou.connect(func(_alvo: Hurtbox, dados: DadosAtaque) -> void:
 			estado.registrar_acerto(dados.categoria))
-		j.hurtbox.golpe_recebido.connect(func(dados: DadosAtaque, _hb: Hitbox) -> void:
+		j.hurtbox.golpe_recebido.connect(func(dados: DadosAtaque, hb: Hitbox) -> void:
+			# Inimigo mais forte (fator_dano) bate mais forte.
 			if not vida_infinita:
-				estado.receber_golpe(dados.categoria, j.fator_defesa))
+				var forca: float = hb.dono.fator_dano if hb and hb.dono is Inimigo else 1.0
+				estado.receber_golpe(dados.categoria, j.fator_defesa * forca))
 		# Defesa (tecla I): bloquear logo que o golpe chega = parry perfeito.
 		# Parry perfeito com KI suficiente = counter attack (segura o braço/perna e devolve).
 		j.golpe_bloqueado.connect(func(dados: DadosAtaque, tempo_na_guarda: float) -> void:
@@ -137,9 +179,9 @@ func _montar_hud() -> void:
 	estado.derrota.connect(func() -> void:
 		if j:
 			j.derrotar()
-		if is_instance_valid(andread):
-			andread.alvo = null
-			andread.rir())
+		for ini in get_tree().get_nodes_in_group(&"inimigos"):
+			ini.alvo = null
+			ini.rir())
 
 
 ## Atalhos de teste do HUD (só em build de depuração): ainda não há inimigos,

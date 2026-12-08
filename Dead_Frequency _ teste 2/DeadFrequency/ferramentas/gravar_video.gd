@@ -34,6 +34,7 @@ func _rodar() -> void:
 	await _corte_davi_defesa()
 	await _corte_akemi_soco_voador()
 	await _corte_davi_chute_voador()
+	await _corte_davi_counter()
 	await _corte_akemi_nocaute()
 	get_tree().quit()
 
@@ -210,6 +211,21 @@ func _corte_davi_chute_voador() -> void:
 	await _esperar(0.25)
 	await _segurar(&"soco", 1.0)
 	await _esperar(0.6)
+
+
+## Parry perfeito com KI: segura a perna do Andread e devolve com o counter de chute.
+func _corte_davi_counter() -> void:
+	await _abrir(DAVI, Vector2(620, Y), Vector2(700, Y))
+	_andread_passivo()
+	cena.estado.ki = 100
+	cena.estado.regras.janela_parry = 5.0
+	Input.action_press(&"bloquear")
+	await _esperar(0.3)
+	a._iniciar_golpe(a.ataque_chute)
+	await _esperar(0.45)
+	await _tocar(&"chute")
+	Input.action_release(&"bloquear")
+	await _esperar(2.0)
 
 
 func _corte_akemi_nocaute() -> void:

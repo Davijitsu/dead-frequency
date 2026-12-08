@@ -41,6 +41,7 @@ func _rodar() -> void:
 func _cena(lutador: String, golpe: StringName, texto: String) -> void:
 	root.get_node(^"Jogo").lutador_escolhido = lutador
 	var c: Node = (load("res://scenes/main/academia.tscn") as PackedScene).instantiate()
+	c.chegam_andread_ii_e_iii = false
 	root.add_child(c)
 	await _quadros(2)
 	var j: Lutador = c.jogador()
